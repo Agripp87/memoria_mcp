@@ -86,3 +86,69 @@ npx -y @agrippa87/memoria-mcp
 ## Contributing another client
 
 Open a PR that adds a section here (one client per PR is fine). Include the config snippet, client version, OS, and how you verified tools connect (e.g. listed in the client’s MCP UI or a successful `tools/list`).
+
+## Codex CLI
+
+**Tested with:** Codex CLI 0.172.0 on Linux, Memoria 0.3.2 over stdio and over HTTP with a bearer key. Codex connected, offered all 17 tools to the model and completed a `memory_list` call. The test ran against a stand-in model endpoint, so OpenAI's API itself did not see the tool definitions.
+
+```bash
+codex mcp add memoria -- npx -y @agrippa87/memoria-mcp
+```
+
+That writes this to `~/.codex/config.toml`, which you can also edit by hand:
+
+```toml
+[mcp_servers.memoria]
+command = "npx"
+args = ["-y", "@agrippa87/memoria-mcp"]
+
+# Optional: a store somewhere other than ~/.memoria
+[mcp_servers.memoria.env]
+MEMORIA_DIR = "/path/to/your/memory-store"
+```
+
+- **Tool approval.** Codex asks before each MCP tool call, and in non-interactive runs (`codex exec`) it refuses them. To let Memoria's tools run without a prompt, add `default_tools_approval_mode = "approve"` under `[mcp_servers.memoria]`.
+- **Remote server.** `codex mcp add memoria --url https://<your-host>/mcp --bearer-token-env-var MEMORIA_API_KEY` uses the static API key from that environment variable.
+- **Standing instruction.** The server sends a short note on when to search and when to record. For anything stricter, put it in `AGENTS.md`, the way the README suggests for `CLAUDE.md`.
+
+## Gemini CLI
+
+**Tested with:** Gemini CLI 0.71.1 on Linux, Memoria 0.3.2. `gemini mcp list` reported the server connected over stdio and over HTTP with a bearer key, and over stdio the CLI offered all 17 tools and completed a `memory_list` call. The test ran against a stand-in model endpoint, so Google's API itself did not see the tool definitions.
+
+```bash
+gemini mcp add -s user memoria npx -y @agrippa87/memoria-mcp
+```
+
+or in `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "memoria": {
+      "command": "npx",
+      "args": ["-y", "@agrippa87/memoria-mcp"]
+    }
+  }
+}
+```
+
+- **Trusted folders.** Gemini CLI disables MCP servers, user-level ones included, in a folder it does not trust. `gemini mcp list` then shows the server as "Disabled". Trust the folder when prompted.
+- **Tool approval.** Add `"trust": true` to the server entry to skip the confirmation on each tool call.
+- **Remote server.** `gemini mcp add -s user --transport http memoria https://<your-host>/mcp -H "Authorization: Bearer <MEMORIA_API_KEY>"`.
+- **Standing instruction.** As for Codex, in `GEMINI.md`.
+
+## Kimi Code
+
+**Not tested.** Kimi Code documents the same stdio setup as the clients above, so this should work, but nobody has run it:
+
+```bash
+kimi mcp add --transport stdio memoria -- npx -y @agrippa87/memoria-mcp
+```
+
+If you try it, an issue saying whether it worked is welcome.
+
+## What differs outside Claude Code
+
+- **Git sync hooks.** The session-start pull and the push when the agent stops ship in the Claude Code plugin. Other clients read and write the same store, but syncing it between machines needs their own hook mechanism or a scheduled job that runs [`scripts/sync/memoria-sync-pull.sh`](../scripts/sync/memoria-sync-pull.sh) and [`memoria-sync-push.sh`](../scripts/sync/memoria-sync-push.sh). Both are plain scripts.
+- **OAuth for web apps.** The HTTP server accepts OAuth redirects to `claude.ai`, `claude.com`, `anthropic.com` and `localhost` by default. A command-line client that signs in through a localhost callback works as is. A web app on another domain is refused with `redirect_uri not allowed` until its host is added to `MEMORIA_ALLOWED_REDIRECT_HOSTS`. The static bearer key works from anywhere.
+- **One store, several clients.** Each client starts its own server process on the same store. The first holds the store lock and runs background work; the others read and write as secondaries, exactly as several Claude Code windows do.

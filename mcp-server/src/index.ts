@@ -16,6 +16,7 @@ import {
   haltCollector,
   resumeCollectorIfConfigured,
   SERVER_DESCRIPTION,
+  SERVER_INSTRUCTIONS,
 } from "./tools.js";
 
 // Shared: every Claude Code window and Claude Desktop session starts its own
@@ -23,11 +24,14 @@ import {
 // secondaries (see MemoryStore).
 const store = new MemoryStore(DB_PATH, { shared: true });
 
-const server = new McpServer({
-  name: "memoria",
-  version: "0.3.2",
-  description: SERVER_DESCRIPTION,
-});
+const server = new McpServer(
+  {
+    name: "memoria",
+    version: "0.3.2",
+    description: SERVER_DESCRIPTION,
+  },
+  { instructions: SERVER_INSTRUCTIONS },
+);
 
 registerTools(server, store);
 registerCollectorTools(server, store);

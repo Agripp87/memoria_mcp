@@ -63,7 +63,8 @@ rebuilds the index; Apache-2.0 license.
 The same store serves Claude Code over stdio and claude.ai over HTTP with
 OAuth 2.1 (authorization code with PKCE, dynamic client registration, metadata
 discovery). A decision recorded in a terminal session can be found from a
-claude.ai chat. Other MCP clients work too; Cursor has a tested config.
+claude.ai chat. Other MCP clients work too: Cursor, Codex CLI and Gemini CLI
+have tested setups.
 
 *Evidence:* README "Remote access" section; `docs/clients.md`.
 
@@ -139,8 +140,11 @@ Safe to quote. Each is in the README or CHANGELOG as of 0.3.2.
   benchmarked against another memory server.
 - **A user count, a star count, or any testimonial** until one exists and the
   person has agreed to be quoted.
-- **"Works with every MCP client."** Claude Code, claude.ai and Cursor are
-  tested. Say "any MCP client should work; these three are tested."
+- **"Works with every MCP client."** Claude Code, claude.ai, Cursor, Codex CLI
+  and Gemini CLI are tested (see `docs/clients.md` for how). Say "any MCP
+  client should work; these five are tested." Codex and Gemini were run
+  against a stand-in model endpoint, so do not say they were tested with
+  OpenAI's or Google's models. Kimi Code is untested.
 - **"Secure" as a bare adjective.** Say what was done (two reviews, the
   specific hardening) and link `SECURITY.md`. The trust model is single-tenant
   with one static key, and the README says so.
