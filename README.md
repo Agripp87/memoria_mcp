@@ -152,7 +152,7 @@ npm run demo
 
 ### Register with Claude Code (manual install)
 
-Other MCP clients (e.g. **Cursor**) use the same stdio command and `MEMORIA_DIR` env var; see [docs/clients.md](docs/clients.md) for tested snippets.
+Other MCP clients use the same stdio command and `MEMORIA_DIR` env var. **Cursor**, **Codex CLI** and **Gemini CLI** have tested setups in [docs/clients.md](docs/clients.md), which also lists what differs outside Claude Code.
 
 ```bash
 claude mcp add memoria -s user -- node /absolute/path/to/memoria_mcp/mcp-server/scripts/mcp-start.mjs
@@ -182,7 +182,7 @@ The store defaults to `~/.memoria` (`MEMORIA_DIR` overrides it). The first `memo
 
 ### Tell Claude how to use it
 
-Memoria works best with a short standing instruction in your `CLAUDE.md` — e.g. *"At session start, `memory_search` for context relevant to the task. Record decisions, solved bugs and preferences with `memory_daily` during the session, `memory_write` for durable facts. Do not capture transactional work."* The server's own MCP instructions suggest logging what is worth keeping; they no longer require an entry every session.
+Memoria works best with a short standing instruction in your `CLAUDE.md` — e.g. *"At session start, `memory_search` for context relevant to the task. Record decisions, solved bugs and preferences with `memory_daily` during the session, `memory_write` for durable facts. Do not capture transactional work."* The server also sends a short note of its own on connect (when to search, what is worth recording), which Claude Code, Codex CLI and Gemini CLI pass to the model; it suggests and does not require.
 
 ### Remote access (claude.ai, other devices) with Docker
 

@@ -11,7 +11,31 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+Clients other than Claude. Codex CLI 0.172 and Gemini CLI 0.71 were run
+against the server; both connect, list all 17 tools and complete a tool
+call. The three changes below came out of those runs.
+
+### Fixed
+
+- **The server's guidance now reaches the model.** The note on when to
+  search and what to record was sent as `serverInfo.description`, a field
+  clients do not show a model, so no client ever passed it on. It is now
+  sent as the MCP `instructions` field, which Claude Code, Codex CLI and
+  Gemini CLI all put in front of the model. Sessions that had no standing
+  instruction of their own will see the model use memory a little more
+  readily; the text still suggests and does not require.
+- **`memory_sources` no longer publishes a `propertyNames` schema keyword.**
+  Some model APIs reject it, and Gemini CLI forwards tool schemas
+  unchanged, so one rejected declaration would fail every request. The
+  `config` argument accepts the same values as before.
+
 ### Changed
+
+- **The guidance and the server description name no client.** They said
+  "memory for Claude". The README's one-liner is unchanged.
+- **`docs/clients.md` covers Codex CLI and Gemini CLI**, with what was
+  tested and how, an untested entry for Kimi Code, and a section on what
+  differs outside Claude Code (git sync hooks, OAuth redirect hosts).
 
 - **One description everywhere.** npm, the Claude Code plugin, its
   marketplace entry and the MCP Registry now open with the README's

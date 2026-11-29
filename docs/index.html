@@ -330,7 +330,7 @@ Moved the Atlas API job queue to Postgres
         <ul class="plain">
           <li><b>Claude Code:</b> installs as a plugin, or with <code>claude mcp add</code>.</li>
           <li><b>claude.ai:</b> a custom connector. The HTTP transport implements OAuth 2.1 with PKCE, dynamic client registration and metadata discovery.</li>
-          <li><b>Other MCP clients:</b> any client should work. Cursor has a tested configuration.</li>
+          <li><b>Other MCP clients:</b> any client should work. Cursor, Codex CLI and Gemini CLI have <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">tested setups</a>.</li>
         </ul>
         <p class="note">The claude.ai side means running the HTTP server somewhere reachable, with your own TLS in front. A Docker Compose file and a Cloud Run template are in the repository.</p>
       </div>

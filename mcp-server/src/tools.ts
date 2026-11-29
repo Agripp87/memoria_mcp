@@ -751,11 +751,28 @@ export function drainCompileQueue(): string[] {
  * can still say so in their own instructions (a CLAUDE.md, a hook).
  */
 export const SERVER_DESCRIPTION =
-  "Persistent, plain-text memory for Claude: Markdown files the user owns, " +
-  "searchable across sessions and devices. Search it when earlier context " +
-  "would help. Record what is worth keeping — decisions, preferences, problems " +
+  "Persistent, plain-text memory for an AI assistant: Markdown files the user " +
+  "owns, searchable across sessions, devices and clients.";
+
+/**
+ * Guidance for the model, sent as the MCP `instructions` field of the
+ * initialize result. That field is the one clients put in front of the model;
+ * `serverInfo.description` above is not. Until 2026-11 this text lived only in
+ * the description, so no client (Claude Code, Codex and Gemini CLI were
+ * checked) ever showed it to a model.
+ *
+ * It names no client or model: the server is used from Claude, Codex, Gemini
+ * CLI and others. Still encouraging rather than mandatory, for the reason
+ * given above.
+ */
+export const SERVER_INSTRUCTIONS =
+  "Memoria is the user's long-term memory: Markdown files they own, " +
+  "searchable across sessions, devices and clients. Search it with " +
+  "memory_search when earlier context would help, such as at the start of a " +
+  "task. Record what is worth keeping — decisions, preferences, problems " +
   "solved, how a piece of work ended — with memory_daily, or memory_write for " +
-  "lasting facts. A short entry after substantial work is usually enough.";
+  "lasting facts. A short entry after substantial work is usually enough; do " +
+  "not record routine steps.";
 
 export function registerTools(server: McpServer, store: MemoryStore): void {
   // Tool 1: memory_search
@@ -2240,8 +2257,12 @@ export function registerCollectorTools(server: McpServer, store: MemoryStore): v
         .string()
         .optional()
         .describe("Source ID (required for enable/disable/remove/configure)"),
+      // looseObject, not z.record: a record is published with a
+      // `propertyNames` keyword, which some model APIs reject. Gemini CLI
+      // forwards tool schemas unchanged, and one rejected declaration fails
+      // the whole request.
       config: z
-        .record(z.string(), z.unknown())
+        .looseObject({})
         .optional()
         .describe(
           "Scheduling overrides for enable/configure: pollIntervalSec (>= 10) and importanceThreshold (1-10). Source settings such as hosts, credentials and paths can only be changed in the Memoria dashboard.",

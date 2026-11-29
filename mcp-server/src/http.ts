@@ -43,6 +43,7 @@ import {
   resumeCollectorIfConfigured,
   collectorInPrimaryMessage,
   SERVER_DESCRIPTION,
+  SERVER_INSTRUCTIONS,
 } from "./tools.js";
 import { createDashboardRouter } from "./dashboard.js";
 import { normalizeTimestamp } from "./daily-format.js";
@@ -296,11 +297,14 @@ interface AuthCodeEntry {
 export const store = new MemoryStore(DB_PATH, { shared: true });
 
 function createServer(): McpServer {
-  const server = new McpServer({
-    name: "memoria",
-    version: "0.3.2",
-    description: SERVER_DESCRIPTION,
-  });
+  const server = new McpServer(
+    {
+      name: "memoria",
+      version: "0.3.2",
+      description: SERVER_DESCRIPTION,
+    },
+    { instructions: SERVER_INSTRUCTIONS },
+  );
   registerTools(server, store);
   registerCollectorTools(server, store);
   return server;
