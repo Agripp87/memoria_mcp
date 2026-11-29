@@ -11,6 +11,8 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-11-29
+
 Clients other than Claude. Codex CLI 0.172 and Gemini CLI 0.71 were run
 against the server; both connect, list all 17 tools and complete a tool
 call. The three changes below came out of those runs.
@@ -817,7 +819,8 @@ so the public history starts here.
   from the SQLite index living on a FUSE mount — are listed in the
   [README](README.md#known-limitations) rather than glossed over.
 
-[Unreleased]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Agripp87/memoria_mcp/compare/v0.2.1...v0.3.1
 [0.3.0]: https://github.com/Agripp87/memoria_mcp/compare/v0.2.1...344fab6
