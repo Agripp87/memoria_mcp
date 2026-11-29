@@ -879,7 +879,13 @@ These are the known open items after the October 2026 review; [issues](https://g
 
 ## Recent updates
 
-What changed in 0.3.0 to 0.3.2, for anyone upgrading.
+What changed in 0.3.0 to 0.3.3, for anyone upgrading.
+
+**0.3.3** is for clients other than Claude. The server's note on when to
+search and what to record is now sent as the MCP `instructions` field, so
+Claude Code, Codex CLI and Gemini CLI show it to the model, and
+`memory_sources` no longer publishes a schema keyword some model APIs
+reject. Nothing in the store changes.
 
 **0.3.2** indexes daily logs one entry per chunk, so an answer inside a long
 log is found (`memory_daily` now writes each entry under a time heading).
