@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memoria: long-term memory for Claude, as a Markdown repo you own</title>
-<meta name="description" content="Memoria is an open-source MCP server that gives Claude Code and claude.ai a shared long-term memory, stored as Markdown files you own and sync with git.">
+<meta name="description" content="Memoria is an open-source MCP server that gives Claude Code and claude.ai a shared long-term memory, stored as Markdown files you own and sync with git. Also works with Codex CLI, Gemini CLI and Cursor.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0f14">
 <link rel="canonical" href="https://agripp87.github.io/memoria_mcp/">
@@ -134,7 +134,9 @@
   @media (max-width: 520px) { .bar-row { grid-template-columns: 112px minmax(0, 1fr) 44px; } }
 
   /* clients diagram */
-  .clients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .clients { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .clients .client { grid-column: span 2; }
+  .clients .client.half { grid-column: span 3; }
   .client { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; text-align: center; }
   .client b { display: block; font-size: 16px; }
   .client span { display: block; font: 12.5px var(--mono); color: var(--dim); margin-top: 4px; }
@@ -198,7 +200,7 @@
         <a class="btn" href="https://memoria-demo-hpb4luig7q-uc.a.run.app/dashboard">Try the live demo</a>
         <a class="btn" href="https://github.com/Agripp87/memoria_mcp">View on GitHub</a>
       </div>
-      <p class="meta">Apache-2.0 · Node 20+ · embeddings run locally · no account, no telemetry. Demo key: <code>memoria-demo</code></p>
+      <p class="meta">Apache-2.0 · Node 20+ · embeddings run locally · no account, no telemetry · also works with Codex CLI, Gemini CLI and Cursor. Demo key: <code>memoria-demo</code></p>
     </div>
     <div>
       <div class="frame">
@@ -326,11 +328,12 @@ Moved the Atlas API job queue to Postgres
     <div class="two">
       <div>
         <h2>One memory. Every Claude.</h2>
-        <p class="sub" style="margin-bottom:20px">The same store serves Claude Code over stdio and claude.ai over HTTP. A decision recorded in a terminal can be found from a chat on your phone.</p>
+        <p class="sub" style="margin-bottom:20px">The same store serves Claude Code over stdio and claude.ai over HTTP. A decision recorded in a terminal can be found from a chat on your phone. It is a standard MCP server, so other assistants can share that store too.</p>
         <ul class="plain">
           <li><b>Claude Code:</b> installs as a plugin, or with <code>claude mcp add</code>.</li>
           <li><b>claude.ai:</b> a custom connector. The HTTP transport implements OAuth 2.1 with PKCE, dynamic client registration and metadata discovery.</li>
-          <li><b>Other MCP clients:</b> any client should work. Cursor, Codex CLI and Gemini CLI have <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">tested setups</a>.</li>
+          <li><b>Codex CLI and Gemini CLI:</b> both were run against Memoria and connect, list all 17 tools and complete a tool call. One command each, under <a href="#install">Install</a>.</li>
+          <li><b>Other MCP clients:</b> any client should work. Cursor has a tested setup; Kimi Code is documented but untested. Details are in the <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">client guide</a>.</li>
         </ul>
         <p class="note">The claude.ai side means running the HTTP server somewhere reachable, with your own TLS in front. A Docker Compose file and a Cloud Run template are in the repository.</p>
       </div>
@@ -339,6 +342,8 @@ Moved the Atlas API job queue to Postgres
           <div class="client"><b>Claude Code</b><span>stdio · plugin</span></div>
           <div class="client"><b>claude.ai</b><span>HTTP · OAuth 2.1</span></div>
           <div class="client"><b>Cursor</b><span>stdio · npx</span></div>
+          <div class="client half"><b>Codex CLI</b><span>stdio or HTTP</span></div>
+          <div class="client half"><b>Gemini CLI</b><span>stdio or HTTP</span></div>
         </div>
         <div class="down">↓</div>
         <div class="store"><b>~/.memoria/memories/</b><span>Markdown files · the source of truth</span></div>
@@ -456,13 +461,35 @@ Moved the Atlas API job queue to Postgres
         </div>
       </div>
     </div>
+    <div class="two" style="margin-top:28px">
+      <div class="card">
+        <h3>Codex CLI</h3>
+        <p>Tested with Codex CLI 0.172. Codex asks before each tool call unless you pre-approve the server in its config.</p>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" data-copy="codex mcp add memoria -- npx -y @agrippa87/memoria-mcp">Copy</button></div>
+<pre><span class="g">$</span> codex mcp add memoria -- \
+    npx -y @agrippa87/memoria-mcp</pre>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Gemini CLI</h3>
+        <p>Tested with Gemini CLI 0.71. It only starts MCP servers in a folder you have marked as trusted.</p>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>terminal</span><button class="copy" type="button" data-copy="gemini mcp add -s user memoria npx -y @agrippa87/memoria-mcp">Copy</button></div>
+<pre><span class="g">$</span> gemini mcp add -s user memoria \
+    npx -y @agrippa87/memoria-mcp</pre>
+        </div>
+      </div>
+    </div>
+    <p class="note">The git sync hooks ship in the Claude Code plugin only. Other clients share the same store, and sync it with a scheduled job or their own hooks. Codex and Gemini were tested against a stand-in model endpoint, not against OpenAI's or Google's own models. See the <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">client guide</a>.</p>
     <div class="card" style="margin-top:28px">
-      <h3>Then tell Claude how to use it</h3>
-      <p>Add a standing instruction to your <code>CLAUDE.md</code>, for example:</p>
+      <h3>Then tell the assistant how to use it</h3>
+      <p>Add a standing instruction to your <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>GEMINI.md</code>, for example:</p>
       <div class="code">
         <div class="bar"><i></i><i></i><i></i><span>CLAUDE.md</span><button class="copy" type="button" data-copy="At session start, memory_search for context relevant to the task. Record decisions, solved bugs and preferences with memory_daily during the session, memory_write for durable facts. Do not capture transactional work.">Copy</button></div>
 <pre style="white-space:pre-wrap">At session start, memory_search for context relevant to the task. Record decisions, solved bugs and preferences with memory_daily during the session, memory_write for durable facts. Do not capture transactional work.</pre>
       </div>
+      <p style="margin:14px 0 0">Releases after 0.3.2 also send a short note of their own on when to search and what to record, so this is optional there.</p>
       <p style="margin:14px 0 0">For claude.ai, Docker, multi-device sync and every setting, see the <a href="https://github.com/Agripp87/memoria_mcp#quick-start">Quick Start in the README</a>.</p>
     </div>
   </div>
