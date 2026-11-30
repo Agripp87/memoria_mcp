@@ -127,7 +127,7 @@ Not planned: paid ads (no budget, and this audience blocks them), Product Hunt
 | L+1 | LinkedIn post | LinkedIn | |
 | L+2 | Discord showcase posts; newsletter pitches | Discord, email | |
 | L+3 | r/selfhosted post | Reddit | Different angle: Docker, OAuth, your own box. |
-| L+5 | Publish the launch blog post | dev.to / blog | Held back from launch day: it still has `[yours]` sentences to rewrite, and no launch-day post links to it. |
+| L+5 | Publish the launch blog post | dev.to / blog | Held back from launch day because no launch-day post links to it. Its `[yours]` sentences are rewritten; read the opening paragraph once before publishing. |
 | L+5 | Feature post: git union merge | X | Image: `card-sync`. |
 | L+7 | Technical post: "We measured our ranking weights. They were wrong." | dev.to / blog, then HN as a normal link | The second shot at HN, on substance. |
 | L+9 | Feature post: the eval | X | Image: `card-search`. |

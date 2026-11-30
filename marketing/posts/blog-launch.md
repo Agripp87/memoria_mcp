@@ -12,17 +12,20 @@ resolve once the marketing branch is merged. dev.to plays an uploaded video
 but not a linked .mp4: upload video/demo-30s.mp4 there and replace the GIF.
   canonical_url: set this if you also publish on your own site
 
-About 1,100 words. Sentences marked [yours] describe your own experience in
-words I guessed at from the README. Rewrite them so they are true.
+About 1,100 words. The Postgres-over-Mongo example is the README's demo data
+and the post says so. The opening paragraph still speaks for you (Claude Code
+most of the day, a laptop and a desktop, daily use since spring): read it once
+and change anything that is not how you work.
 -->
 
 # I keep Claude's memory in a git repo
 
 I use Claude Code for most of my working day, on a laptop and a desktop. For a
 long time the sessions had one thing in common: each began knowing nothing
-about the one before. [yours] On Monday we would settle on Postgres over Mongo
-and write down why. On Thursday, in a new session, the same question came back
-as if it had never been asked.
+about the one before. A decision would be settled in one session, reasons and
+all, and a few days later a new session would raise the same question as if it
+had never been asked. The example in this post, choosing Postgres over Mongo,
+comes from the project's demo data. The pattern is the real part.
 
 A `CLAUDE.md` file helps, and I still use one. But it is loaded whole into
 every session, so it has to stay short. It holds standing instructions. It
@@ -115,8 +118,10 @@ a custom connector.
 
 ![Claude Code, claude.ai, Cursor, Codex CLI and Gemini CLI all read and write one Markdown store, with a derived SQLite index beside it](https://raw.githubusercontent.com/Agripp87/memoria_mcp/main/marketing/images/card-everywhere.png)
 
-Both read and write the same folder. [yours] A decision I record in a terminal
-session is something I can ask about from a chat on my phone.
+Both read and write the same folder. A decision recorded in a terminal session
+can be found from a claude.ai chat, on a phone included, because the chat is
+searching the same files. Cursor, Codex CLI and Gemini CLI connect to that
+folder too.
 
 The remote side takes real setup: a Docker container somewhere reachable, with
 TLS in front. The local side takes two commands.
