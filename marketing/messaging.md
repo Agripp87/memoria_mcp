@@ -186,8 +186,8 @@ Paste-ready replies. Adjust the wording so it does not read as canned.
 > Claude Code's auto memory (`scripts/sync-from-claude-memory.sh`) if you
 > want to try both.
 
-*Checked on 25 November 2026 against the Claude Code memory docs and the
-claude.ai memory help article. What they say: auto memory is on by default in
+*Checked on 25 November 2026, and again on 30 November, against the Claude Code
+memory docs and the claude.ai memory help article. What they say: auto memory is on by default in
 local sessions, lives under `~/.claude/projects/<project>/memory/` as a
 `MEMORY.md` index plus topic files, is scoped per repository, and loads the
 first 200 lines or 25 KB of the index at session start. claude.ai memory is on
@@ -196,6 +196,13 @@ per project, and is included in data exports. Neither page says the two are
 shared, or that either is available to other MCP clients. Do not claim "files
 you can read" as a difference: both built-ins are readable and editable.
 Re-check before any later post; these features change.*
+
+*New on 30 November, none of it changing the answer: the help article now
+lists the Ultra plan too; claude.ai memory is shared with Cowork when Cowork
+runs in the cloud; a project can also use the account memory unless that is
+switched off; and there is an experimental import and export of claude.ai
+memory. If someone raises the export, agree that it exists: it is a one-off
+transfer, not a store that Claude Code and other clients read.*
 
 **"Why not just use CLAUDE.md?"**
 > I still do, for standing instructions. CLAUDE.md is loaded whole into every
