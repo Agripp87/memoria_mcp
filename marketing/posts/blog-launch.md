@@ -113,7 +113,7 @@ claude.ai it runs over HTTP and implements OAuth 2.1 (authorization code with
 PKCE, dynamic client registration), which is what claude.ai needs to add it as
 a custom connector.
 
-![Claude Code, claude.ai and Cursor all read and write one Markdown store, with a derived SQLite index beside it](https://raw.githubusercontent.com/Agripp87/memoria_mcp/main/marketing/images/card-everywhere.png)
+![Claude Code, claude.ai, Cursor, Codex CLI and Gemini CLI all read and write one Markdown store, with a derived SQLite index beside it](https://raw.githubusercontent.com/Agripp87/memoria_mcp/main/marketing/images/card-everywhere.png)
 
 Both read and write the same folder. [yours] A decision I record in a terminal
 session is something I can ask about from a chat on my phone.

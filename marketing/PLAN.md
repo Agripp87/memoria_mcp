@@ -71,7 +71,7 @@ and claude.ai.
 | # | Message | Answers | Proof |
 |---|---------|---------|-------|
 | 1 | **You own it.** Memories are Markdown with YAML frontmatter. Grep them, edit them, commit them. | "Where does my data go?" | The index is derived and rebuildable from the files; no hosted database; Apache-2.0. |
-| 2 | **One memory, every Claude.** stdio for Claude Code, OAuth 2.1 HTTP for claude.ai, the same store behind both. | "It only works in one place." | Works as a claude.ai custom connector; Cursor config tested in `docs/clients.md`. |
+| 2 | **One memory, every Claude.** stdio for Claude Code, OAuth 2.1 HTTP for claude.ai, the same store behind both. | "It only works in one place." | Works as a claude.ai custom connector; Cursor, Codex CLI and Gemini CLI setups tested in `docs/clients.md`. |
 | 3 | **Sync without a service.** The store is a git repo. Two machines writing the same day merge cleanly. | "How do I get it on my other machine?" | One `.gitattributes` line (`merge=union`) for append-only daily logs; the plugin wires the SessionStart and Stop hooks. |
 | 4 | **Search that is measured.** Hybrid vector + BM25, local embeddings by default, an eval in the repo. | "Does retrieval actually work?" | 83.7 nDCG@10 on the 175-document eval; every result reports how much of the store was scanned; the limits of the eval are written down next to the number. |
 | 5 | **Two commands to try.** | "Is this an afternoon of setup?" | `/plugin marketplace add Agripp87/memoria_mcp` then `/plugin install memoria@memoria`; a hosted demo with fake data needs no install at all. |

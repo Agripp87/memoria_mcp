@@ -152,6 +152,16 @@ Single static key. One writer per store. ~60% line coverage. Adapters tested aga
 If a tool will hold your memory, you should know where it is thin.
 ```
 
+**G. Other assistants** *(any gap, `card-everywhere.png`)*
+
+```
+Memoria 0.3.3 is for the people not on Claude.
+
+Ran it under Codex CLI and Gemini CLI: both connect, list all 17 tools and complete a call. Two bugs only showed up there and are fixed.
+
+Same Markdown store, one command each.
+```
+
 ## Replies and quote posts
 
 - When someone posts "how do you handle memory in Claude Code?", answer the
