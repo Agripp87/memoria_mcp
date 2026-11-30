@@ -182,7 +182,7 @@ The store defaults to `~/.memoria` (`MEMORIA_DIR` overrides it). The first `memo
 
 ### Tell Claude how to use it
 
-Memoria works best with a short standing instruction in your `CLAUDE.md` — e.g. *"At session start, `memory_search` for context relevant to the task. Record decisions, solved bugs and preferences with `memory_daily` during the session, `memory_write` for durable facts. Do not capture transactional work."* The server also sends a short note of its own on connect (when to search, what is worth recording), which Claude Code, Codex CLI and Gemini CLI pass to the model; it suggests and does not require.
+Memoria works best with a short standing instruction in your `CLAUDE.md` — e.g. *"At session start, `memory_search` for context relevant to the task. Record decisions, solved bugs and preferences with `memory_daily` during the session, `memory_write` for durable facts. Do not capture transactional work."* From 0.3.3 the server also sends a short note of its own on connect (when to search, what is worth recording), which Claude Code, Codex CLI and Gemini CLI pass to the model; it suggests and does not require.
 
 ### Remote access (claude.ai, other devices) with Docker
 

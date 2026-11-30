@@ -23,7 +23,7 @@
   branch (Settings → Pages → Deploy from a branch → main, /docs).
 
   Facts and numbers here come from the README and mcp-server/eval/README.md as
-  of 0.3.2. When one changes there, change it here. marketing/messaging.md
+  of 0.3.3. When one changes there, change it here. marketing/messaging.md
   lists each quoted fact with its source.
 -->
 <style>
@@ -481,7 +481,7 @@ Moved the Atlas API job queue to Postgres
         </div>
       </div>
     </div>
-    <p class="note">The git sync hooks ship in the Claude Code plugin only. Other clients share the same store, and sync it with a scheduled job or their own hooks. Codex and Gemini were tested against a stand-in model endpoint, not against OpenAI's or Google's own models. See the <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">client guide</a>.</p>
+    <p class="note">The git sync hooks ship in the Claude Code plugin only. Other clients share the same store, and sync it with a scheduled job or their own hooks. Codex and Gemini need Memoria 0.3.3 or later, which is what <code>npx -y</code> installs. Both were tested against a stand-in model endpoint, not against OpenAI's or Google's own models. See the <a href="https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md">client guide</a>.</p>
     <div class="card" style="margin-top:28px">
       <h3>Then tell the assistant how to use it</h3>
       <p>Add a standing instruction to your <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>GEMINI.md</code>, for example:</p>
