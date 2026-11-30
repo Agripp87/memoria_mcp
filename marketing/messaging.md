@@ -116,7 +116,7 @@ runs on generated fake data.
 
 ## Supporting facts
 
-Safe to quote. Each is in the README or CHANGELOG as of 0.3.2.
+Safe to quote. Each is in the README or CHANGELOG as of 0.3.3.
 
 | Fact | Source |
 |------|--------|

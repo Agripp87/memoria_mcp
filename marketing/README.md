@@ -200,7 +200,7 @@ publishing the plugin from a subdirectory, would fix it.
 - [ ] Publish the launch blog post and put its URL where the other posts say
       `[link …]` or `LINK-TO-EVAL-POST`.
 - [ ] Re-check every number against the README if a release has gone out
-      since 0.3.2.
+      since 0.3.3.
 
 ## Keeping this current
 
