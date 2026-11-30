@@ -174,8 +174,10 @@ publishing the plugin from a subdirectory, would fix it.
 
 - [ ] Read [messaging.md](messaging.md). Fix anything that is not how you
       would say it.
-- [ ] Rewrite the sentences marked `[yours]` in the two blog posts. They
-      describe your experience in words guessed from the README.
+- [x] Rewrite the sentences marked `[yours]` in the launch blog post. Done
+      on 30 November: they no longer claim a specific event, and the post
+      says its example is demo data. Still read the opening paragraph once;
+      it speaks for you.
 - [x] Check what Claude Code's and claude.ai's built-in memory currently do,
       and adjust the "Claude already has memory" answer to match. Done on
       25 November; see [messaging.md](messaging.md).
