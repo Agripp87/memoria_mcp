@@ -98,6 +98,12 @@
   .client b { display: block; font-size: 30px; font-weight: 650; letter-spacing: -.01em; }
   .client span { display: block; margin-top: 8px; font-family: "JetBrains Mono", monospace; font-size: 19px; color: var(--dim); }
   .wires { height: 74px; }
+  .tight .clients { gap: 14px; }
+  .tight .clients.two { grid-template-columns: repeat(2, 1fr); margin-top: 14px; }
+  .tight .client { padding: 16px 20px; }
+  .tight .client b { font-size: 27px; }
+  .tight .client span { margin-top: 6px; font-size: 18px; }
+  .tight .store { padding: 20px 30px; }
   .store { background: var(--panel-2); border: 1px solid #3a3a55; border-radius: 16px; padding: 26px 30px; text-align: center; }
   .store b { font-family: "JetBrains Mono", monospace; font-size: 30px; color: var(--accent); font-weight: 500; }
   .store span { display: block; margin-top: 10px; font-size: 23px; color: var(--muted); }
@@ -243,18 +249,20 @@ Moved the Atlas API job queue to Postgres (SKIP LOCKED). See decisions/job-queue
   <div>
     <div class="eyebrow">One store</div>
     <h2>One memory. Every Claude.</h2>
-    <p class="lede">stdio for Claude Code, <b>OAuth 2.1 over HTTP</b> for claude.ai. What one learns, the other can find.</p>
+    <p class="lede">stdio for Claude Code, <b>OAuth 2.1 over HTTP</b> for claude.ai. What one learns, the other can find. Cursor, Codex CLI and Gemini CLI read the same store.</p>
   </div>
-  <div>
+  <div class="tight">
     <div class="clients">
       <div class="client"><b>Claude Code</b><span>stdio · plugin</span></div>
       <div class="client"><b>claude.ai</b><span>HTTP · OAuth 2.1</span></div>
       <div class="client"><b>Cursor</b><span>stdio · npx</span></div>
     </div>
-    <svg class="wires" viewBox="0 0 780 74" width="100%" preserveAspectRatio="none" fill="none" stroke="#3a3a55" stroke-width="2">
-      <path d="M125 0 V30 Q125 44 139 44 H376 Q390 44 390 58 V74"/>
+    <div class="clients two">
+      <div class="client"><b>Codex CLI</b><span>stdio or HTTP</span></div>
+      <div class="client"><b>Gemini CLI</b><span>stdio or HTTP</span></div>
+    </div>
+    <svg class="wires" viewBox="0 0 780 74" width="100%" preserveAspectRatio="none" fill="none" stroke="#3a3a55" stroke-width="2" style="height:44px">
       <path d="M390 0 V74"/>
-      <path d="M655 0 V30 Q655 44 641 44 H404 Q390 44 390 58"/>
     </svg>
     <div class="store"><b>~/.memoria/memories/</b><span>Markdown files · the source of truth</span></div>
     <svg class="wires" viewBox="0 0 780 74" width="100%" preserveAspectRatio="none" fill="none" stroke="#3a3a55" stroke-width="2" style="height:48px">

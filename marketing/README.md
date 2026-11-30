@@ -38,7 +38,7 @@ dashboard is a real screenshot of it.
 | `card-own.png` | 1600×900 | "Your memory is a folder." |
 | `card-sync.png` | 1600×900 | "Sync is git. Same-day writes merge." The two entries are from the real two-machine run in the demo video. |
 | `card-search.png` | 1600×900 | "Hybrid search, measured in the open." Eval numbers as of 0.3.2. |
-| `card-everywhere.png` | 1600×900 | "One memory. Every Claude." |
+| `card-everywhere.png` | 1600×900 | "One memory. Every Claude." Shows the five tested clients. |
 | `card-dashboard.png` | 1600×900 | "Browse it like a wiki." A screenshot of the synced demo store, with the backlink to the new decision. |
 | `card-install.png` | 1600×900 | The two install commands. End card for the demo video. |
 

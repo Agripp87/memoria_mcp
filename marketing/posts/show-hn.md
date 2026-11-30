@@ -60,7 +60,9 @@ https://github.com/Agripp87/memoria_mcp
 >
 > **One store for Claude Code and claude.ai.** stdio locally; over HTTP it
 > implements OAuth 2.1 with PKCE and dynamic client registration, so it works
-> as a claude.ai custom connector.
+> as a claude.ai custom connector. Cursor, Codex CLI and Gemini CLI have
+> tested setups too (0.3.3 fixed two things that only showed up outside
+> Claude).
 >
 > How this differs from what Claude ships: Claude Code's auto memory is also
 > Markdown files, kept per repository on one machine, and claude.ai has a

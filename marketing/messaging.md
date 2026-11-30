@@ -180,7 +180,7 @@ Paste-ready replies. Adjust the wording so it does not read as canned.
 > neither follows you to another machine as files.
 >
 > Memoria is for that gap: one store across all your repos, your machines and
-> your clients (Claude Code, claude.ai, Cursor), with search over the whole
+> your clients (Claude Code, claude.ai, Cursor, Codex CLI, Gemini CLI), with search over the whole
 > thing and git for sync. If you work in one repo on one machine, the
 > built-in memory is probably all you need. There is a script that imports
 > Claude Code's auto memory (`scripts/sync-from-claude-memory.sh`) if you
