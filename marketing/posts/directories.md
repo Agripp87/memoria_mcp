@@ -46,10 +46,10 @@ The official MCP Registry listing is already done. For community directories
 | Field | Value |
 |-------|-------|
 | Name | Memoria |
-| Tagline | Persistent, plain-text memory for Claude — as a Markdown repo you own. |
+| Tagline | Persistent, plain-text memory for Claude and other MCP assistants — as a Markdown repo you own. |
 | Category | Memory / Knowledge |
 | Repository | `https://github.com/Agripp87/memoria_mcp` |
-| Website | `https://agripp87.github.io/memoria_mcp/` (once GitHub Pages is enabled) |
+| Website | `https://agripp87.github.io/memoria_mcp/` |
 | Package | `@agrippa87/memoria-mcp` (npm) |
 | Registry name | `io.github.Agripp87/memoria-mcp` |
 | License | Apache-2.0 |
@@ -61,8 +61,8 @@ The official MCP Registry listing is already done. For community directories
 
 **Description (about 60 words):**
 
-> Memoria gives Claude Code, claude.ai and other MCP clients one shared
-> long-term memory. Memories are Markdown files with YAML frontmatter in a
+> Memoria gives Claude Code, claude.ai, Codex CLI, Gemini CLI and Cursor one
+> shared long-term memory. Memories are Markdown files with YAML frontmatter in a
 > directory you control. A derived SQLite index provides hybrid semantic and
 > keyword search with local embeddings, and the store syncs across machines
 > with plain git. Apache-2.0, installs as a Claude Code plugin in two
@@ -125,7 +125,8 @@ such channels; check the current rules). One post per server. Attach
 > are `.md` files in `~/.memoria`, search is hybrid with local embeddings, and
 > the store syncs between machines with git (daily logs use `merge=union`, so
 > same-day writes never conflict). Works in Claude Code over stdio and in
-> claude.ai as a custom connector.
+> claude.ai as a custom connector; Codex CLI, Gemini CLI and Cursor connect
+> to the same store.
 >
 > ```
 > /plugin marketplace add Agripp87/memoria_mcp
@@ -142,12 +143,12 @@ submissions. Find each one's submission address or form; do not guess at
 personal addresses. Send two days after launch, when there is a thread to
 point at. Three sentences and a link is the right length.
 
-**Subject:** Open-source memory server for Claude that stores everything as Markdown
+**Subject:** Open-source memory server for coding assistants that stores everything as Markdown
 
 > Hi [name],
 >
-> I maintain Memoria, an open-source MCP server that gives Claude Code and
-> claude.ai a shared long-term memory, stored as plain Markdown files the user
+> I maintain Memoria, an open-source MCP server that gives Claude Code,
+> claude.ai, Codex CLI and Gemini CLI a shared long-term memory, stored as plain Markdown files the user
 > owns and syncs with git. Two things your readers might find interesting: the
 > one-line git trick that makes same-day writes from two machines merge
 > without conflicts, and a retrieval eval that showed my hand-picked ranking
