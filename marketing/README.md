@@ -162,6 +162,7 @@ Run the evening before launch, on Linux only.
 | `docker compose` | Not run: no Docker daemon in the test environment. CI builds the image on every pull request and was green. |
 | macOS and Windows | Not run. |
 | Hosted demo | On 25 November it was up but on an old build (key kept in `localStorage`, 29 files as 29 chunks). **Redeployed and re-checked on 27 November:** it runs the current build, the key `memoria-demo` logs in through the session-cookie flow, nothing is kept in `localStorage`, the 29 files index as 93 chunks, the content security policy and the CSRF guard are active, and the address used in the posts still works. It is limited to one instance. |
+| Re-check after the 0.3.3 release, 30 November | Passed. The plugin installed at 0.3.3 into a new home directory, and `npx -y @agrippa87/memoria-mcp` answered as 0.3.3 with all 17 tools. |
 | Narration of both videos | A speech-to-text pass over all 14 narration clips (five in the 30-second cut, twelve in the full one, three shared) returned the script word for word, "Memoria" included. This checks the words, not how the voice sounds. |
 
 One thing the plugin check turned up: the plugin is installed from the
@@ -181,11 +182,12 @@ publishing the plugin from a subdirectory, would fix it.
 - [x] Check what Claude Code's and claude.ai's built-in memory currently do,
       and adjust the "Claude already has memory" answer to match. Done on
       25 November; see [messaging.md](messaging.md).
-- [ ] Enable GitHub Pages from `main` `/docs` (see Landing page above), check
+- [x] Enable GitHub Pages from `main` `/docs` (see Landing page above), check
       the page at its public URL on a phone and a laptop, then set it as the
-      repository's Website.
-- [ ] Merge this branch, then open the repository page on github.com and
-      check that the demo GIF plays and every image loads.
+      repository's Website. Done; the Website link was confirmed on
+      6 December.
+- [x] Merge this branch, then open the repository page on github.com and
+      check that the demo GIF plays and every image loads. Done.
 - [ ] Listen to both videos. The narration was generated and placed by cue
       time but has not been judged by ear.
 - [ ] Watch `video/demo.mp4` and decide whether it is enough on its own, or
@@ -195,12 +197,18 @@ publishing the plugin from a subdirectory, would fix it.
       all three routes: the plugin, `npx`, and `docker compose`.
 - [x] Confirm the hosted demo is up and its key works, and cap its maximum
       instances. Redeployed and verified on 27 November.
-- [ ] Set the repository topics and pin the "Start here" discussion
+- [x] Set the repository topics. Eight are set. Five from the draft list are
+      not: `mcp-server`, `claude-code-plugin`, `ai-memory`, `semantic-search`
+      and `self-hosted`
       ([posts/directories.md](posts/directories.md#github-repository-settings)).
-- [ ] Label three to five issues `good first issue`.
+- [ ] Pin the "Start here" discussion (same file).
+- [x] Label three to five issues `good first issue`. Done on 30 November:
+      four are open.
 - [ ] Open the awesome-list pull requests and directory submissions.
-- [ ] Publish the launch blog post and put its URL where the other posts say
-      `[link …]` or `LINK-TO-EVAL-POST`.
+- [ ] Publish the launch blog post (L+5).
+- [ ] Publish the eval post (L+7) and put its address where the other drafts
+      say `[link to the eval post]`: X follow-up B and the newsletter pitch.
+      Then link it from the launch blog post too.
 - [ ] Re-check every number against the README if a release has gone out
       since 0.3.3.
 

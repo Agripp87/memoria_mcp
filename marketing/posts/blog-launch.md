@@ -1,6 +1,10 @@
 <!--
-Launch post. Publish two days before launch on dev.to or your own blog, so the
-Show HN and Reddit threads can link to it.
+Launch post. Publish five days after launch (L+5) on dev.to or your own blog.
+No launch-day post links to it, so it does not have to be out first.
+
+The eval post goes out two days later (L+7). Until then this post points at
+the eval write-up in the repository only. Once the eval post has an address,
+link it from the sentence "That story is long enough for a post of its own".
 
 dev.to front matter:
   title: I keep Claude's memory in a git repo
@@ -139,7 +143,7 @@ on.
 
 I picked the first ranking weights by hand and later built an eval to check
 them. They were wrong, in a way I would not have found by using the tool. That
-story has [its own post](LINK-TO-EVAL-POST). The short version: the current
+story is long enough for a post of its own. The short version: the current
 default scores 83.7 nDCG@10 on a 175-document synthetic set, keyword search
 alone scores 67.3, and the
 [eval write-up](https://github.com/Agripp87/memoria_mcp/blob/main/mcp-server/eval/README.md)
