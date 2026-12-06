@@ -185,7 +185,12 @@ In Claude Code:
 /plugin install memoria@memoria
 ```
 
-The first start builds from source and takes about a minute. Then add a line
+In Codex CLI, Gemini CLI or Cursor, add `npx -y @agrippa87/memoria-mcp` as an
+MCP server;
+[docs/clients.md](https://github.com/Agripp87/memoria_mcp/blob/main/docs/clients.md)
+has the line for each.
+
+In Claude Code the first start builds from source and takes about a minute. Then add a line
 to your `CLAUDE.md` so Claude knows when to use it:
 
 > At session start, `memory_search` for context relevant to the task. Record

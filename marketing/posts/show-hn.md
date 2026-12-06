@@ -11,12 +11,13 @@ the post buried.
 
 Pick one. All are under 80 characters.
 
-1. `Show HN: Memoria – Claude's long-term memory as a Markdown repo you own`
+1. `Show HN: Memoria – memory for coding assistants, as a Markdown repo you own`
 2. `Show HN: Memoria – an MCP memory server where the database is a git repo`
-3. `Show HN: Memoria – plain-text memory for Claude Code, synced with git`
+3. `Show HN: Memoria – Claude's long-term memory as a Markdown repo you own`
 
-The first is the default. Use the second if the week's front page is tired of
-Claude posts: it leads with the design choice.
+The first is the default: it does not tie the project to one assistant. The
+second leads with the design choice. Use the third if you would rather speak
+to Claude users first, which is where the plugin and the connector are.
 
 ## URL
 
@@ -58,11 +59,11 @@ https://github.com/Agripp87/memoria_mcp
 > **Embeddings are local by default** (MiniLM, about 23 MB once). Nothing goes
 > to a remote API unless you set `MEMORIA_EMBEDDINGS=openai`.
 >
-> **One store for Claude Code and claude.ai.** stdio locally; over HTTP it
-> implements OAuth 2.1 with PKCE and dynamic client registration, so it works
-> as a claude.ai custom connector. Cursor, Codex CLI and Gemini CLI have
-> tested setups too (0.3.3 fixed two things that only showed up outside
-> Claude).
+> **One store for every client.** It is a standard MCP server: Claude Code,
+> Codex CLI, Gemini CLI and Cursor connect over stdio. Over HTTP it implements
+> OAuth 2.1 with PKCE and dynamic client registration, so it also works as a
+> claude.ai custom connector. I use it with Claude; 0.3.3 fixed two things
+> that only showed up under Codex CLI and Gemini CLI.
 >
 > How this differs from what Claude ships: Claude Code's auto memory is also
 > Markdown files, kept per repository on one machine, and claude.ai has a
@@ -80,6 +81,10 @@ https://github.com/Agripp87/memoria_mcp
 >
 >     /plugin marketplace add Agripp87/memoria_mcp
 >     /plugin install memoria@memoria
+>
+> In Codex CLI, Gemini CLI or Cursor it is one command,
+> `npx -y @agrippa87/memoria-mcp`, added as an MCP server; docs/clients.md
+> has the line for each.
 >
 > Or look at the dashboard on fake data without installing anything:
 > https://memoria-demo-hpb4luig7q-uc.a.run.app/dashboard (key: memoria-demo)

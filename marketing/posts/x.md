@@ -133,7 +133,7 @@ Useful for the question every memory tool should answer: what does it think it k
 ```
 Memoria over HTTP speaks OAuth 2.1 with PKCE and dynamic client registration, so claude.ai takes it as a custom connector.
 
-Same Markdown store as Claude Code. Self-hosted with docker compose; put your own TLS in front.
+Same Markdown store Claude Code, Codex CLI and Gemini CLI use. Self-hosted with docker compose; put your own TLS in front.
 ```
 
 **E. Local embeddings** *(any gap)*
@@ -166,9 +166,9 @@ Same Markdown store, one command each.
 
 ## Replies and quote posts
 
-- When someone posts "how do you handle memory in Claude Code?", answer the
-  question first and mention Memoria in one sentence at the end. A reply that
-  is only a link reads as spam.
+- When someone posts "how do you handle memory in Claude Code?" (or in Codex
+  CLI, or Gemini CLI), answer the question first and mention Memoria in one
+  sentence at the end. A reply that is only a link reads as spam.
 - Quote-post people who build something on it or file a good bug, and thank
   them by name.
 - Tags: none in the body. If you tag anyone, tag once, in a reply.

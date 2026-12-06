@@ -52,6 +52,8 @@ What that looks like in use:
   Same-day entries from two machines merge without conflicts.
 - Search is semantic plus keyword, and the embeddings run locally. Nothing is
   sent anywhere unless you opt in.
+- It is a standard MCP server, so if you also use Codex CLI, Gemini CLI or
+  Cursor, they can read and write the same store.
 
 Install, in Claude Code:
 
@@ -205,6 +207,13 @@ credential at another host.
 built an eval they scored far below plain relevance. The eval, the sweeps and
 the caveats are in `mcp-server/eval/`.
 
+**5. Run it under a client you do not use.** I had only tested with Claude.
+Under Codex CLI and Gemini CLI two bugs appeared. My usage guidance was in
+`serverInfo.description`, which no client shows the model; it belongs in the
+MCP `instructions` field. And one tool schema used `propertyNames`, which
+some model APIs reject; Gemini CLI forwards schemas unchanged, so that one
+declaration could fail every request. Both are fixed in 0.3.3.
+
 The tool surface is 17 tools; the core ones are `memory_search`,
 `memory_read`, `memory_write`, `memory_daily`, `memory_list`, plus maintenance
 tools (`memory_lint`, `memory_optimize`, `memory_compact`, `memory_entities`).
@@ -227,13 +236,13 @@ and I am not sure the maintenance tools should all be separate.
 
 Post three days after launch. Lead with what runs on their box.
 
-**Title:** Memoria: self-hosted long-term memory for Claude. Markdown files on
-a volume, Docker Compose, OAuth 2.1, no external services
+**Title:** Memoria: self-hosted long-term memory for AI assistants. Markdown
+files on a volume, Docker Compose, OAuth 2.1, no external services
 
 **Body:**
 
-Memoria is an MCP server that gives Claude (Claude Code, claude.ai, other MCP
-clients) a persistent memory. I built it to self-host, and these are the parts
+Memoria is an MCP server that gives an AI assistant (Claude Code, claude.ai,
+Codex CLI, Gemini CLI, Cursor) a persistent memory. I built it to self-host, and these are the parts
 this subreddit usually asks about:
 
 - **Storage is a directory of Markdown files** on a volume you mount. The
