@@ -18,7 +18,7 @@ Post on launch day, about two hours after the Show HN. Pin it.
 ```
 I use Claude Code all day on two machines and got tired of re-explaining Monday's decisions on Thursday.
 
-So I built Memoria: long-term memory for Claude, stored as a Markdown repo you own.
+So I built Memoria: long-term memory for coding assistants (Claude, Codex CLI, Gemini CLI, Cursor), stored as a Markdown repo you own.
 
 Open source, two commands to install.
 ```
@@ -40,15 +40,15 @@ Sync is git. No service.
 
 Daily logs are append-only, so one .gitattributes line sets merge=union on them. Two machines writing the same day merge with no conflict.
 
-The plugin wires the pull and push into SessionStart and Stop hooks.
+In Claude Code, the plugin wires the pull and push into SessionStart and Stop hooks.
 ```
 
 **4/** *(attach `card-everywhere.png`)*
 
 ```
-One store, every Claude.
+One store, every assistant.
 
-stdio for Claude Code. OAuth 2.1 over HTTP for claude.ai, as a custom connector.
+stdio for Claude Code, Codex CLI, Gemini CLI and Cursor. OAuth 2.1 over HTTP for claude.ai, as a custom connector.
 
 A decision I record in the terminal is there when I open a chat on my phone.
 ```
@@ -69,7 +69,9 @@ In Claude Code:
 /plugin marketplace add Agripp87/memoria_mcp
 /plugin install memoria@memoria
 
-Apache-2.0. Solo project, used daily since spring. The README has a Known Limitations section and I meant it.
+Codex CLI, Gemini CLI, Cursor: npx -y @agrippa87/memoria-mcp
+
+Apache-2.0, solo project. The README has a Known Limitations section and I meant it.
 
 https://github.com/Agripp87/memoria_mcp
 ```
