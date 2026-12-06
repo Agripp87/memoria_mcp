@@ -26,7 +26,7 @@ Taglines for posts and images, in order of preference:
 1. **A memory you can `git diff`.**
 2. Long-term memory for Claude, as a Markdown repo you own.
 3. Your memory is a folder.
-4. One memory. Every Claude.
+4. One memory. Every assistant.
 5. Sync is git.
 
 Short description (about 25 words), for directories and bios:
@@ -58,7 +58,7 @@ no hosted database.
 *Evidence:* README "Memory File Format" and "Design Decisions"; `memory_index`
 rebuilds the index; Apache-2.0 license.
 
-### 2. One memory, every Claude
+### 2. One memory, every assistant
 
 The same store serves Claude Code over stdio and claude.ai over HTTP with
 OAuth 2.1 (authorization code with PKCE, dynamic client registration, metadata

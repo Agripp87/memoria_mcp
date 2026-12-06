@@ -113,7 +113,7 @@ is a real disagreement and I should look at it.
 
 There is no sync server and nothing to pay for.
 
-## One memory for every Claude
+## One memory for every assistant
 
 The server speaks MCP two ways. Claude Code talks to it over stdio. For
 claude.ai it runs over HTTP and implements OAuth 2.1 (authorization code with
