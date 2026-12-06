@@ -26,7 +26,7 @@ Memoria is an [MCP](https://modelcontextprotocol.io) server that gives Claude Co
     <td width="50%"><a href="#multi-device-sync"><img src="marketing/images/card-sync.png" alt="Sync is git, and same-day writes merge: a laptop and a desktop each append an entry to the same daily log, and after a push and a pull the file holds both, because .gitattributes sets merge=union on daily logs."></a></td>
   </tr>
   <tr>
-    <td><a href="#remote-access-claudeai-other-devices-with-docker"><img src="marketing/images/card-everywhere.png" alt="One memory, every Claude: Claude Code over stdio, claude.ai over HTTP with OAuth 2.1, and Cursor, Codex CLI and Gemini CLI over stdio all read and write the same Markdown store, with a derived SQLite index beside it."></a></td>
+    <td><a href="#remote-access-claudeai-other-devices-with-docker"><img src="marketing/images/card-everywhere.png" alt="One memory, every assistant: Claude Code over stdio, claude.ai over HTTP with OAuth 2.1, and Cursor, Codex CLI and Gemini CLI over stdio all read and write the same Markdown store, with a derived SQLite index beside it."></a></td>
     <td><a href="#search-algorithm"><img src="marketing/images/card-search.png" alt="Hybrid search, measured in the open: on the retrieval eval the shipped default scores 83.7 nDCG@10, against 83.0 for vectors only and 67.3 for keywords only, on 175 synthetic documents with local embeddings."></a></td>
   </tr>
 </table>
