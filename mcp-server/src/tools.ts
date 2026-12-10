@@ -201,6 +201,14 @@ export function readMemoryFile(filePath: string): { content: string; exists: boo
   }
 }
 
+export function memoryUpdatedDate(metadata: Record<string, unknown>, filePath: string): string {
+  for (const date of [metadata.updated, metadata.created]) {
+    if (typeof date === "string" && date.trim()) return date;
+  }
+  const stat = fs.statSync(filePath, { throwIfNoEntry: false });
+  return stat?.mtime.toISOString().slice(0, 10) ?? "unknown";
+}
+
 export function getAllMemoryFiles(): string[] {
   const files: string[] = [];
   function walk(dir: string) {
@@ -1012,7 +1020,7 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
           name: (metadata.name as string) || path.basename(f, ".md"),
           type: memType,
           importance: (metadata.importance as number) || 5,
-          updated: (metadata.updated as string) || "unknown",
+          updated: memoryUpdatedDate(metadata, f),
         });
       }
 
@@ -1865,7 +1873,7 @@ export function rebuildMarkdownIndex(): string {
       description: String(metadata.description || ""),
       type: String(metadata.type || "unknown"),
       importance: typeof metadata.importance === "number" ? metadata.importance : 5,
-      updated: String(metadata.updated || "unknown"),
+      updated: memoryUpdatedDate(metadata, file),
       linkCount: 0, // filled below
     });
   }

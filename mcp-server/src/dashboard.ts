@@ -23,6 +23,7 @@ import { MemoryStore } from "./store.js";
 import {
   MEMORIES_DIR,
   getAllMemoryFiles,
+  memoryUpdatedDate,
   readMemoryFile,
   getRelativePath,
   resolveMemoryPath,
@@ -181,7 +182,7 @@ export function createDashboardRouter(store: MemoryStore): Router {
           name: (metadata.name as string) || path.basename(f, ".md"),
           type: (metadata.type as string) || "unknown",
           importance: (metadata.importance as number) || 5,
-          updated: (metadata.updated as string) || "unknown",
+          updated: memoryUpdatedDate(metadata, f),
           tags: frontmatterTags(metadata.tags),
           accessCount: (metadata.access_count as number) || 0,
         };
