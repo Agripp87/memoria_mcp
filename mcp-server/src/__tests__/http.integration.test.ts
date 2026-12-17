@@ -51,6 +51,15 @@ describe("http app — smoke + routing", () => {
     expect(r.body).toEqual({ status: "ok" });
   });
 
+  it("lists the file modification date for a memory without frontmatter dates", async () => {
+    const modified = new Date("2026-01-15T12:34:56Z");
+    fs.utimesSync(path.join(ROOT, "memories", "user", "demo.md"), modified, modified);
+    const r = await request(app).get("/dashboard/api/memories").set(auth).expect(200);
+    expect(r.body).toContainEqual(
+      expect.objectContaining({ file: "user/demo.md", updated: "2026-01-15" }),
+    );
+  });
+
   it("GET / -> 302 redirect to /dashboard", async () => {
     const r = await request(app).get("/");
     expect(r.status).toBe(302);
