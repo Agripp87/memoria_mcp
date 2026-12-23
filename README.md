@@ -1,6 +1,6 @@
 # Memoria
 
-**Persistent, plain-text memory for Claude — as a Markdown repo you own.**
+**Persistent, plain-text memory for Claude and other coding assistants — as a Markdown repo you own.**
 
 **[memoria website](https://agripp87.github.io/memoria_mcp/)** · [30-second demo](https://agripp87.github.io/memoria_mcp/#top) · [install](#quick-start) · [live demo dashboard](https://memoria-demo-hpb4luig7q-uc.a.run.app/dashboard) (key: `memoria-demo`)
 

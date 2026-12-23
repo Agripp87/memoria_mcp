@@ -5,7 +5,8 @@ import { fileURLToPath } from "url";
 
 // Memoria is described in six places a newcomer can land on: the two READMEs,
 // npm, the Claude Code plugin and its marketplace entry, and the MCP Registry.
-// They drifted apart once (four wordings, one of which did not name Claude),
+// They drifted apart once (four wordings, one of which did not name Claude;
+// the line now names Claude and other coding assistants),
 // and each carries the version by hand. The root README's bold first line is
 // the source; every other surface must open with it.
 

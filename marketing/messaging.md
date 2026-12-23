@@ -19,7 +19,7 @@ The canonical description, already used on npm, the plugin, the marketplace
 entry and the MCP Registry (a test keeps them identical, so do not reword it
 there):
 
-> Persistent, plain-text memory for Claude — as a Markdown repo you own.
+> Persistent, plain-text memory for Claude and other coding assistants — as a Markdown repo you own.
 
 Taglines for posts and images, in order of preference:
 

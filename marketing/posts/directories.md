@@ -46,7 +46,7 @@ The official MCP Registry listing is already done. For community directories
 | Field | Value |
 |-------|-------|
 | Name | Memoria |
-| Tagline | Persistent, plain-text memory for Claude and other MCP assistants — as a Markdown repo you own. |
+| Tagline | Persistent, plain-text memory for Claude and other coding assistants — as a Markdown repo you own. |
 | Category | Memory / Knowledge |
 | Repository | `https://github.com/Agripp87/memoria_mcp` |
 | Website | `https://agripp87.github.io/memoria_mcp/` |
@@ -78,7 +78,7 @@ Set under the repository's About panel.
 **Description:**
 
 ```
-Persistent, plain-text memory for Claude — as a Markdown repo you own.
+Persistent, plain-text memory for Claude and other coding assistants — as a Markdown repo you own.
 ```
 
 **Topics:**
