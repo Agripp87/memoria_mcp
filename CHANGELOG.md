@@ -11,6 +11,15 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The one-line description names other coding assistants.** It read
+  "Persistent, plain-text memory for Claude — as a Markdown repo you own."
+  and now reads "Persistent, plain-text memory for Claude and other coding
+  assistants — as a Markdown repo you own." The READMEs, the npm package,
+  the Claude Code plugin, its marketplace entry and `server.json` all carry
+  it. npm and the MCP Registry show the new line from the next release.
+
 ## [0.3.3] — 2026-11-29
 
 Clients other than Claude. Codex CLI 0.172 and Gemini CLI 0.71 were run
