@@ -11,6 +11,10 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+## [0.3.4] — 2026-12-24
+
+A listing-only release: no server code changed since 0.3.3.
+
 ### Changed
 
 - **The one-line description names other coding assistants.** It read
@@ -18,7 +22,7 @@ existing store gets a migration note here.
   and now reads "Persistent, plain-text memory for Claude and other coding
   assistants — as a Markdown repo you own." The READMEs, the npm package,
   the Claude Code plugin, its marketplace entry and `server.json` all carry
-  it. npm and the MCP Registry show the new line from the next release.
+  it.
 
 ## [0.3.3] — 2026-11-29
 
@@ -828,7 +832,8 @@ so the public history starts here.
   from the SQLite index living on a FUSE mount — are listed in the
   [README](README.md#known-limitations) rather than glossed over.
 
-[Unreleased]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Agripp87/memoria_mcp/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Agripp87/memoria_mcp/compare/v0.2.1...v0.3.1

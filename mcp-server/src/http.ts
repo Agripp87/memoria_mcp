@@ -300,7 +300,7 @@ function createServer(): McpServer {
   const server = new McpServer(
     {
       name: "memoria",
-      version: "0.3.3",
+      version: "0.3.4",
       description: SERVER_DESCRIPTION,
     },
     { instructions: SERVER_INSTRUCTIONS },
