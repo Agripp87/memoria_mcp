@@ -10,8 +10,11 @@ dev.to front matter:
 The one image in the body is linked from the repository's main branch, so it
 resolves once the marketing branch is merged.
 
-About 1,400 words. Every number is from mcp-server/eval/README.md as of 0.3.2.
-If you re-run the eval before publishing, update the numbers from your run.
+About 1,500 words. The numbers are from mcp-server/eval/README.md as of 0.3.2,
+except three that were measured on 0.3.4 on 30 December 2026: the old weights
+against the new ones at the end of Finding 2, the second sweep in Finding 3, and
+the mean top scores near the end. ../series/facts.md has the commands. If you
+re-run the eval before publishing, update the numbers from your run.
 The order of events is reconstructed from that file: correct the narrative
 where you remember it differently.
 -->
@@ -79,8 +82,8 @@ n-gram embeddings, which are lexical:
 | 0.1 / 0.1 / 0.8 (new) | 60.4 | 51.9 | 63.2 |
 | no priors at all | 68.3 | 52.6 | 74.9 |
 
-Re-run later with the real model (local MiniLM), the shipped default went from
-71.7 under the old weights to 91.0.
+Re-run later with the real model (local MiniLM), on the same 51 documents and
+with nothing else changed, the old weights score 64.6 and the new ones 91.0.
 
 The reason is visible once you look at the distributions. Relevance scores for
 plausible candidates fall in a narrow band. Recency and importance span the
@@ -128,16 +131,23 @@ Sweeping the vector share of relevance on the larger set:
 *The card shows the current table, after the chunking change described below;
 the sweep above was measured before it.*
 
-The hybrid beats both of its halves. Keywords alone lose 17 points. Vectors
-alone lose 4.0, with a 95% interval of −7.8 to −0.3 from a paired bootstrap
-over the queries. The table shows why: vectors alone drop to 76.8 on
+In that sweep the hybrid beat both of its halves. Keywords alone lost 17 points.
+Vectors alone lost 4.0, with a 95% interval of −7.8 to −0.3 from a paired
+bootstrap over the queries. The table shows why: vectors alone drop to 76.8 on
 exact-term queries, where keywords alone score 98.6.
 
-0.8 looks slightly better than 0.7. The difference is +0.6 with an interval of
-−1.1 to +2.2, which is not distinguishable from nothing, so the default
-stayed. The real trade between them is visible in the columns: paraphrase
-gains, exact-term loses. Which matters more depends on what people actually
-ask, and a synthetic corpus does not know that.
+The win over vectors alone did not last. After the chunking change, the same
+sweep has them losing 3.5, with an interval that reaches zero (−7.1 to 0.0). On
+the card, where vectors alone run without recency and importance, it is 83.7
+against 83.0, which is a tie. Keywords alone still lose 16 points. What keywords
+add to the mix is exact terms: on those queries it scores 92.9 and vectors alone
+80.6, and the interval on that gap is 5 to 21.
+
+In the table, 0.8 looks slightly better than 0.7. The difference is +0.6 with an
+interval of −1.1 to +2.2, which is not distinguishable from nothing, so the
+default stayed. The real trade between them is visible in the columns:
+paraphrase gains, exact-term loses. Which matters more depends on what people
+actually ask, and a synthetic corpus does not know that.
 
 ## Finding 4: my corpus was flattering the priors
 
@@ -194,8 +204,8 @@ log entries on the same subject.
   wrote it. It can show that a configuration is broken. It cannot show that
   one is right for your notes.
 - **What importance is worth.**
-- **When to say "I don't know."** The mean top score is 0.449 for answerable
-  queries and 0.322 for unanswerable ones, and the ranges overlap. There is no
+- **When to say "I don't know."** The mean top score is 0.474 for answerable
+  queries and 0.338 for unanswerable ones, and the ranges overlap. There is no
   threshold that separates them, so the server cannot abstain reliably.
 
 ## What I would tell someone building retrieval
@@ -214,6 +224,7 @@ log entries on the same subject.
 
 The harness, both corpora and the full tables are in
 [`mcp-server/eval/`](https://github.com/Agripp87/memoria_mcp/tree/main/mcp-server/eval).
-`npm run eval` reproduces the numbers. If you see a flaw in the method, I
+`npm run eval` prints the current table and `npm run eval:sweep` the current
+sweep. If you see a flaw in the method, I
 would like to hear about it in an
 [issue](https://github.com/Agripp87/memoria_mcp/issues).

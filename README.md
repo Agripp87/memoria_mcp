@@ -17,7 +17,7 @@ Memoria is an [MCP](https://modelcontextprotocol.io) server that gives Claude Co
 - **You own the data.** Plain Markdown in a folder — grep it, edit it, commit it, diff it. The SQLite index is derived and fully rebuildable. No hosted database, no proprietary format, no lock-in.
 - **Multi-device without a service.** Keep the store in a private git repo; daily logs are append-only and merge with git's union driver, so two machines writing the same day never clobber each other ([Multi-device sync](#multi-device-sync)).
 - **Agentic self-maintenance.** Write-time dedup, reflection, contradiction lint, decay/promotion, and a deterministic "compile, don't retrieve" loop that rolls the daily firehose into linked entity pages.
-- **Spec-complete remote transport.** OAuth 2.1 with PKCE, client credentials, dynamic client registration and metadata discovery — works as a claude.ai custom connector out of the box.
+- **Remote transport with OAuth 2.1.** PKCE, client credentials, dynamic client registration and metadata discovery, on the 2025-11-25 revision of MCP (not the newer 2026-07-28) — works as a claude.ai custom connector out of the box.
 - **Honest about search.** Three embedding providers (local MiniLM → n-gram fallback, plus OpenAI as an explicit opt-in), three-signal scoring, and every result reports its scan coverage.
 
 <table>

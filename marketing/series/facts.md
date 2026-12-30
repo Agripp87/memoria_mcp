@@ -85,7 +85,7 @@ right note lands."
 | D11 | The cost: with the default settings, questions about short notes lost 3.3 points (interval 1.5 to 5.3), because newer log entries on the same subject can now outrank them. With recency and importance off, the loss is 0.4. | | Ran on both versions |
 | D12 | On 36 questions that contain an exact name or number, keywords alone put the right note first 36 times, the mix 30 times, vectors alone 22 times. As scores: 100.0, 92.9, 77.2. | | Ran |
 | D13 | Asked for `INC-2291`, vectors alone put incident 2188 first. Keywords and the mix both put 2291 first. | | Ran |
-| D14 | Over all 144 questions the mix and vectors alone are tied, 83.7 and 83.0 (interval −3.7 to 5.1). If someone asks where vectors do better: on the 51 reworded questions, 80.0 to 72.8, which could still be chance (interval −14.9 to 0.1). | | Ran |
+| D14 | Over all 144 questions the mix and vectors alone are tied, 83.7 and 83.0 (interval −3.7 to 5.1). If someone asks where vectors do better: on the 51 reworded questions, 80.0 to 72.8, which could still be chance (interval −14.9 to 0.1). `npm run eval:sweep` keeps recency and importance on for both, and prints 83.7 and 80.2. That interval reaches zero too (0.0 to 7.1). | | Ran |
 | D15 | The first test set had 51 documents and 26 questions. The default scored 91.0 and vectors alone 96.2. Every question had been written to avoid its answer's wording. | Eval README | Ran, Docs |
 | D16 | On the larger set the same search scored 82.6, before the log change. | | Ran |
 | D17 | The notes that hold answers were on average 67 days newer than the others. As written, the default led the search without recency and importance by 82.6 to 78.5. With the dates shuffled it trailed, 77.0 to 78.5 (mean of five shuffles, before the log change). | | Ran |
@@ -290,6 +290,9 @@ do not commit it. The script treats the first entry as the shipped default.
 ```js
 { name: "original weights", note: "", weights: { recency: 0.2, importance: 0.3, relevance: 0.5 }, vectorMix: 0.7 },
 ```
+
+With `--original` the same entry scores 64.6, against 91.0 for the default. That
+is the comparison in the draft [eval post](../posts/blog-eval.md).
 
 The "before" numbers in D10, D11, D16 and D17 come from commit `26c46b2`. The
 tables in the [eval README](../../mcp-server/eval/README.md) show the same

@@ -233,9 +233,11 @@ repository, and claude.ai and other clients do not read it.*
 > git, and can be fixed by hand when the model writes something wrong.
 
 **"Does my data leave my machine?"**
-> Not by default. Embeddings are computed locally. OpenAI embeddings exist as
-> an option and need an explicit `MEMORIA_EMBEDDINGS=openai`; setting an
-> OpenAI key alone does not turn them on.
+> The notes your assistant reads do: they go to its model provider, like any
+> tool result. Memoria itself sends nothing by default. Embeddings are computed
+> locally. OpenAI embeddings exist as an option and need an explicit
+> `MEMORIA_EMBEDDINGS=openai`; setting an OpenAI key alone does not turn them
+> on. If you set up sync, the store goes to the git remote you chose.
 
 **"Is the search any good?"**
 > 83.7 nDCG@10 on a 175-document synthetic eval that is in the repo, against

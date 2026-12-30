@@ -323,16 +323,10 @@ repository:
 1. npm still has 0.3.3, while the plugin installs 0.3.4 from `main`. The server
    code is the same. Publish 0.3.4, which is already on the
    [launch checklist](../README.md), or say which version is on screen.
-2. The [README](../../README.md) calls the remote transport "spec-complete".
-   Since the July 2026 revision that is no longer right. Name the revision it
-   speaks. [E3, E5]
-3. The draft [eval post](../posts/blog-eval.md) concludes "The hybrid beats both
-   of its halves" from a run before the daily-log change. In today's version it
-   ties with vectors alone. The average top scores in the post, 0.449 and 0.322,
-   are from that run too. They are now 0.474 and 0.338. [D14, D18]
-4. The same post credits the new weights with going from 71.7 to 91.0. The dates
-   and the keyword matching changed between those two runs as well. [D6]
-5. The [X](../posts/x.md), [LinkedIn](../posts/linkedin.md) and
-   [Reddit](../posts/reddit.md) posts and the search card say that nothing leaves
-   your machine, or is sent anywhere, unless you opt in. The search is local, but
-   what the assistant reads goes to its model provider. [D2, D3]
+2. The [README](../../README.md), the [website](../../docs/index.html), the
+   [messaging guide](../messaging.md) and the [launch plan](../PLAN.md) say that
+   every search result reports how much of the store was scanned. It says so only
+   when it scanned part of the store. [C14]
+3. The draft [LinkedIn post](../posts/linkedin.md) says that with git "there is
+   no service to trust". Unless you host the remote yourself, you trust whoever
+   does. [C15, D3]

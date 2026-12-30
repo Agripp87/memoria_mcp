@@ -237,7 +237,7 @@ Moved the Atlas API job queue to Postgres (SKIP LOCKED). See decisions/job-queue
       <div class="row"><div class="lab">Keyword only</div><div class="track"><div class="fill" style="width:67.3%"></div></div><div class="val">67.3</div></div>
       <div class="row"><div class="lab">Vector only</div><div class="track"><div class="fill" style="width:83.0%"></div></div><div class="val">83.0</div></div>
       <div class="row on"><div class="lab">Shipped default</div><div class="track"><div class="fill" style="width:83.7%"></div></div><div class="val">83.7</div></div>
-      <div class="note">175 synthetic documents, 144 queries, local all-MiniLM-L6-v2. Nothing leaves the machine unless you opt in to remote embeddings. Every result reports how much of the store was scanned.</div>
+      <div class="note">175 synthetic documents, 144 queries, local all-MiniLM-L6-v2. Embeddings are computed on your machine by default. If a search scans only part of the store, it says so.</div>
     </div>
   </div>
   <div class="foot"><span class="a">mcp-server/eval/README.md</span></div>
