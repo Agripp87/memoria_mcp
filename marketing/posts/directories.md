@@ -121,7 +121,7 @@ such channels; check the current rules). One post per server. Attach
 
 > **Memoria: long-term memory for Claude as a Markdown repo you own**
 >
-> An open-source MCP server I have been running daily since spring. Memories
+> An open-source MCP server I have been running daily since last spring. Memories
 > are `.md` files in `~/.memoria`, search is hybrid with local embeddings, and
 > the store syncs between machines with git (daily logs use `merge=union`, so
 > same-day writes never conflict). Works in Claude Code over stdio and in

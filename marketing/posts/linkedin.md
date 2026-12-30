@@ -7,7 +7,7 @@ shows link posts to fewer people.
 
 ---
 
-For most of this year I have been building a memory for the AI assistant I
+For most of the past year I have been building a memory for the AI assistant I
 work with every day, and today it is ready for other people to use.
 
 The problem is a small one that adds up. I use Claude Code for hours a day

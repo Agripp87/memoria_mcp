@@ -82,7 +82,7 @@ reachable, which is a Docker container and not a single click.
 
 Repo: https://github.com/Agripp87/memoria_mcp (Apache-2.0)
 
-It is a solo project and I have used it daily since spring. I would like to
+It is a solo project and I have used it daily since last spring. I would like to
 know what you would want it to remember that it does not.
 
 ---
@@ -96,7 +96,7 @@ syncs it with git via SessionStart/Stop hooks
 
 **Body:**
 
-Sharing a plugin I have been running daily since spring. It adds an MCP memory
+Sharing a plugin I have been running daily since last spring. It adds an MCP memory
 server and two hooks.
 
 **What the plugin sets up**

@@ -17,7 +17,7 @@ change what does not sound like you. Nothing here has been posted anywhere.
 | [demo-video-script.md](demo-video-script.md) | Shot list for an optional live screen recording of the same story. |
 | [posts/show-hn.md](posts/show-hn.md) | Show HN title options and the maintainer's first comment. |
 | [posts/reddit.md](posts/reddit.md) | Separate posts for r/ClaudeAI, r/ClaudeCode, r/mcp and r/selfhosted. |
-| [posts/x.md](posts/x.md) | A seven-post launch thread and six follow-ups, each matched to an image. |
+| [posts/x.md](posts/x.md) | A launch thread (seven posts and an optional eighth) and seven follow-ups, most matched to an image. |
 | [posts/linkedin.md](posts/linkedin.md) | One post and its first comment. |
 | [posts/blog-launch.md](posts/blog-launch.md) | "I keep Claude's memory in a git repo", about 1,100 words. |
 | [posts/blog-eval.md](posts/blog-eval.md) | "I picked my search ranking weights by hand. Then I measured them.", about 1,400 words. |
@@ -163,6 +163,7 @@ Run the evening before launch, on Linux only.
 | macOS and Windows | Not run. |
 | Hosted demo | On 25 November it was up but on an old build (key kept in `localStorage`, 29 files as 29 chunks). **Redeployed and re-checked on 27 November:** it runs the current build, the key `memoria-demo` logs in through the session-cookie flow, nothing is kept in `localStorage`, the 29 files index as 93 chunks, the content security policy and the CSRF guard are active, and the address used in the posts still works. It is limited to one instance. |
 | Re-check after the 0.3.3 release, 30 November | Passed. The plugin installed at 0.3.3 into a new home directory, and `npx -y @agrippa87/memoria-mcp` answered as 0.3.3 with all 17 tools. |
+| Re-check, 30 December | Passed on Linux. The plugin installed at 0.3.4 from `main` and its first start answered in 11 seconds with all 17 tools; `npx` answered as 0.3.3. A write and a search worked in both. The demo logs in with its key (29 files, 93 chunks), the landing page matches `main`, and every link in the posts that could be reached from the test environment opens. macOS, Windows and `docker compose` are still not run. |
 | Narration of both videos | A speech-to-text pass over all 14 narration clips (five in the 30-second cut, twelve in the full one, three shared) returned the script word for word, "Memoria" included. This checks the words, not how the voice sounds. |
 
 One thing the plugin check turned up: the plugin is installed from the
@@ -201,7 +202,12 @@ publishing the plugin from a subdirectory, would fix it.
       not: `mcp-server`, `claude-code-plugin`, `ai-memory`, `semantic-search`
       and `self-hosted`
       ([posts/directories.md](posts/directories.md#github-repository-settings)).
-- [ ] Pin the "Start here" discussion (same file).
+- [ ] Set the repository description (same file). On 30 December it still
+      read "memory for Claude over MCP", and link previews show it.
+- [ ] Upload `docs/images/social-preview.png` under Settings → Social
+      preview. On 30 December GitHub was still serving its generated card.
+- [ ] Post and pin the "Start here" discussion (same file). On 30 December
+      the repository had no discussions.
 - [x] Label three to five issues `good first issue`. Done on 30 November:
       four are open.
 - [ ] Open the awesome-list pull requests and directory submissions.
@@ -209,8 +215,15 @@ publishing the plugin from a subdirectory, would fix it.
 - [ ] Publish the eval post (L+7) and put its address where the other drafts
       say `[link to the eval post]`: X follow-up B and the newsletter pitch.
       Then link it from the launch blog post too.
-- [ ] Re-check every number against the README if a release has gone out
-      since 0.3.3.
+- [ ] Publish 0.3.4, or accept that npm and the MCP Registry say 0.3.3 and
+      "memory for Claude" while `main`, the plugin and the CHANGELOG say
+      0.3.4. If it is published, update the "Current release" line in
+      `docs/index.html`.
+- [x] Re-check every number against the README if a release has gone out
+      since 0.3.3. Done on 30 December: the eval scores, tool count, tested
+      clients and post lengths all match. Test coverage does not: the README
+      and two drafts say about 60%, and CI measured 77.6% on 16 December
+      (issue 149).
 
 ## Keeping this current
 

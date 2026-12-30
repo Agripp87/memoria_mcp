@@ -1,6 +1,6 @@
 # X
 
-A launch thread and six follow-up posts. Every post is under 280 characters
+A launch thread and seven follow-up posts. Every post is under 280 characters
 with its link counted (X counts any URL as 23). Attach the named image from
 [../images/](../images/), or the video where it says so. Posts with a video or
 image travel much further than text alone. Upload the video file itself: a
