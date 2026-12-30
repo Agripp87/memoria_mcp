@@ -38,7 +38,7 @@ preferences that matter once every few weeks.
 
 So I built a memory for it. It is called
 [Memoria](https://github.com/Agripp87/memoria_mcp), it is open source, and I
-have used it daily since spring. This post is about the one decision that
+have used it daily since last spring. This post is about the one decision that
 shaped everything else: the memory is a folder of Markdown files.
 
 ![A 30-second demo: Claude records a decision, the memory is shown as a Markdown file, a session on a second machine finds it after a git pull, and the dashboard shows it in the wiki](https://raw.githubusercontent.com/Agripp87/memoria_mcp/main/marketing/video/demo-30s.gif)

@@ -29,7 +29,7 @@ https://github.com/Agripp87/memoria_mcp
 
 > I use Claude Code most of the day, on two machines, and I got tired of
 > re-explaining the same decisions to a fresh session. Memoria is what I built
-> for that, and I have run it daily since spring.
+> for that, and I have run it daily since last spring.
 >
 > It is an MCP server. Memories are Markdown files with YAML frontmatter in a
 > folder (`~/.memoria` by default). A SQLite index with FTS5 and vectors sits

@@ -15,9 +15,10 @@ search index can be deleted and rebuilt.
 
 ## One-liners
 
-The canonical description, already used on npm, the plugin, the marketplace
-entry and the MCP Registry (a test keeps them identical, so do not reword it
-there):
+The canonical description, used in the README, `package.json`, the plugin, the
+marketplace entry and `server.json` (a test keeps them identical, so do not
+reword it there). npm and the MCP Registry show it once 0.3.4 is published;
+until then they carry the older "memory for Claude" wording:
 
 > Persistent, plain-text memory for Claude and other coding assistants — as a Markdown repo you own.
 
@@ -177,7 +178,8 @@ Paste-ready replies. Adjust the wording so it does not read as canned.
 > kept per repository on the machine you are working on. claude.ai has its
 > own memory, organised by topic, that you can view and edit in settings. As
 > far as I can tell from the docs, those two do not share anything, and
-> neither follows you to another machine as files.
+> neither follows you to another machine as files unless you set that up
+> yourself.
 >
 > Memoria is for that gap: one store across all your repos, your machines and
 > your clients (Claude Code, claude.ai, Cursor, Codex CLI, Gemini CLI), with search over the whole
@@ -203,6 +205,13 @@ runs in the cloud; a project can also use the account memory unless that is
 switched off; and there is an experimental import and export of claude.ai
 memory. If someone raises the export, agree that it exists: it is a one-off
 transfer, not a store that Claude Code and other clients read.*
+
+*Checked again on 30 December: the answer holds. Auto memory is still on by
+default in local sessions and still one directory per repository. The Claude
+Code page does not say whether it syncs between machines, so say "by default"
+and do not say it cannot. If someone points out that `autoMemoryDirectory` can
+move the folder somewhere synced, agree: it is still one directory per
+repository, and claude.ai and other clients do not read it.*
 
 **"Why not just use CLAUDE.md?"**
 > I still do, for standing instructions. CLAUDE.md is loaded whole into every

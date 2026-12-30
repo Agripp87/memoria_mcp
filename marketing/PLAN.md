@@ -149,7 +149,7 @@ All drafted here. "Must" means the launch does not go without it.
 | Positioning, taglines, claims table, objections | [messaging.md](messaging.md) | Must |
 | Show HN title, body and first comment | [posts/show-hn.md](posts/show-hn.md) | Must |
 | Reddit posts for four subreddits | [posts/reddit.md](posts/reddit.md) | Must |
-| X launch thread and six follow-up posts | [posts/x.md](posts/x.md) | Must |
+| X launch thread and seven follow-up posts | [posts/x.md](posts/x.md) | Must |
 | Launch blog post | [posts/blog-launch.md](posts/blog-launch.md) | Must |
 | Animated demo with narration: 84-second and 30-second cuts, GIF, poster | [video/](video/) | Must |
 | README visuals: demo GIF, feature cards, dashboard screenshots | [../README.md](../README.md) | Must |
