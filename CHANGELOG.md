@@ -13,12 +13,28 @@ existing store gets a migration note here.
 
 ### Fixed
 
+- **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
+  was used unchecked: `abc` made every `memory_search` and dashboard search
+  fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
+  number in digits is now ignored with a warning at startup, and the default
+  of 5000 is used. `0` still turns the semantic scan off; the README now says
+  so.
 - **Taking over a store no longer leaves files out of search.** When the
   last server used another embedding provider, the session that takes over
   rebuilds the index. If its periodic reindex was running at that moment,
   the files that pass had already checked were not indexed again until the
   next one, 5 minutes later by default. The rebuild now covers every file,
   and `memory_search` says it is unfinished until the last one is back.
+
+### Changed
+
+- **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
+  It now sets `required = true`: without it, Codex waits about a second for
+  the server and then starts without the memory, silently. With the
+  documented `npx` command that happened in 6 of 20 runs. The section also
+  says to run the server once before adding it, how to check that the memory
+  is there, and that the model gets one line about the server, not all 17
+  tools.
 
 ## [0.3.4] — 2026-12-24
 
