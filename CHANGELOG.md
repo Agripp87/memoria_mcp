@@ -45,6 +45,10 @@ existing store gets a migration note here.
   stayed in place.
 - Settings saved in the dashboard while the source was still being enabled
   were overwritten with the previous ones.
+- **After a change of server, port, user or mailbox, the email source starts
+  from the newest message.** It went on from the place it had reached in the
+  old mailbox, so it could skip new mail without an error, or read in old
+  mail. A source already stuck like that picks up new mail again by itself.
 
 ## [0.3.4] — 2026-12-24
 
