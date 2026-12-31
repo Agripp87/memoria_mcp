@@ -11,6 +11,15 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
+  was used unchecked: `abc` made every `memory_search` and dashboard search
+  fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
+  number in digits is now ignored with a warning at startup, and the default
+  of 5000 is used. `0` still turns the semantic scan off; the README now says
+  so.
+
 ### Changed
 
 - **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
