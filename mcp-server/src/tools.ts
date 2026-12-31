@@ -2305,10 +2305,15 @@ export function registerCollectorTools(server: McpServer, store: MemoryStore): v
               const status = s.enabled ? "enabled" : "disabled";
               const installed = s.installed ? "installed" : "not installed";
               const error = s.error ? ` | ERROR: ${s.error}` : "";
+              // Over stdio nobody sees the dashboard, and the source just
+              // stops: say here too why, and where to switch it back on.
+              const lapsed = s.consentLapsed
+                ? `\n  Off until the user agrees again in the Memoria dashboard (Sources tab). ${s.consentLapsed}`
+                : "";
               return (
                 `- **${s.name}** (\`${s.id}\`) — ${status}, ${installed}\n` +
                 `  ${s.description}\n` +
-                `  Platforms: ${s.platforms.join(", ")} | Events: ${s.eventCount} | Last poll: ${s.lastPoll ?? "never"}${error}`
+                `  Platforms: ${s.platforms.join(", ")} | Events: ${s.eventCount} | Last poll: ${s.lastPoll ?? "never"}${error}${lapsed}`
               );
             })
             .join("\n\n");

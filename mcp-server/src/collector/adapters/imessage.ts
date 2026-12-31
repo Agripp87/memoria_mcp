@@ -19,6 +19,7 @@ export class IMessageAdapter implements SourceAdapter {
     dependencies: [], // uses better-sqlite3 already in project
     requiredPermissions: ["Full Disk Access (System Preferences > Privacy & Security)"],
     builtIn: true,
+    shownSettings: ["contactFilter", "excludeGroupChats"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 30,

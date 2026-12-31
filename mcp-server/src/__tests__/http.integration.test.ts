@@ -1169,6 +1169,83 @@ describe("custom source consent over the dashboard API (2026-10 re-review F16)",
   });
 });
 
+describe("built-in source consent over the dashboard API (2026-12)", () => {
+  let registry: any;
+  let ip = 0;
+  const from = (req: any) => req.set("X-Forwarded-For", `10.66.4.${++ip}`);
+  const list = (as: Record<string, string> = auth) =>
+    from(request(app).get("/dashboard/api/sources")).set(as);
+  const post = (route: string, body: object) =>
+    from(request(app).post(`/dashboard/api/sources/${route}`))
+      .set(auth)
+      .send(body);
+  const listed = (r: any, id: string) => r.body.find((s: any) => s.id === id);
+
+  beforeAll(async () => {
+    const { getCollector } = await import("../tools.js");
+    registry = (await getCollector({ isPrimary: true } as any)).registry;
+    await post("email/configure", { host: "imap.stored.example", user: "alex@example.com" });
+  });
+
+  it("needs the fingerprint of the settings that were shown", async () => {
+    const shown = listed(await list(), "email");
+    expect(shown.settings.host).toBe("imap.stored.example");
+    expect((await post("email/agree", {})).status).toBe(400);
+    // A tab left open from before an update sends this one back. That page
+    // does not show the stored server, so it must not get a usable one.
+    expect(shown.consentFingerprint).toBeNull();
+
+    const saved = await post("email/configure", { port: 1143 });
+    const agree = (fingerprint: string) => post("email/agree", { fingerprint });
+    expect((await agree(shown.settingsFingerprint)).status).toBe(409);
+    expect(registry.hasAgreement("email")).toBe(false);
+    expect((await agree(saved.body.consentFingerprint)).status).toBe(200);
+    expect(registry.hasAgreement("email")).toBe(true);
+  });
+
+  it("never lists a password or token, whatever name or place it was stored under", async () => {
+    const secrets = {
+      password: "leak-1",
+      google_client_secret: "leak-2",
+      google_refresh_token: "leak-3",
+      clientSecret: "leak-4",
+      refreshToken: "leak-5",
+    };
+    for (const s of (await list()).body) {
+      expect((await post(`${s.id}/configure`, secrets)).status).toBe(200);
+      // The enable action of 0.2.x left settings outside `settings`.
+      Object.assign(registry.state.configs[s.id], secrets);
+    }
+    const r = await list();
+    expect(r.text).not.toContain("leak-");
+    expect(listed(r, "email").secrets).toEqual({ password: true });
+  });
+
+  it("tells an MCP client nothing about the settings, only why a source is off", async () => {
+    registry.state.agreement = { agreedAt: "x", sources: ["email"], version: 1 };
+    const token = await from(request(app).post("/token")).type("form").send({
+      grant_type: "client_credentials",
+      client_id: "memoria",
+      client_secret: OAUTH_SECRET,
+    });
+    const r = await list({ Authorization: `Bearer ${token.body.access_token}` });
+    expect(r.status).toBe(200);
+    expect(r.text).not.toMatch(/imap\.stored\.example|alex@example\.com/);
+    expect(listed(r, "email")).toMatchObject({
+      consentLapsed: expect.stringMatching(/older version/),
+      settingsFingerprint: null,
+    });
+
+    const { registerCollectorTools } = await import("../tools.js");
+    const handlers = new Map<string, any>();
+    const server = { tool: (name: string, _d: any, _s: any, h: any) => handlers.set(name, h) };
+    registerCollectorTools(server as any, { isPrimary: true } as any);
+    const { text } = (await handlers.get("memory_sources")({ action: "list" })).content[0];
+    expect(text).toMatch(/Off until the user agrees again in the Memoria dashboard/);
+    expect(text).not.toMatch(/imap\.stored\.example|alex@example\.com/);
+  });
+});
+
 describe("a fenced instance serves nothing from the store (2026-10 final review)", () => {
   it("answers 503 whatever the path's case", async () => {
     const { store } = await import("../http.js");

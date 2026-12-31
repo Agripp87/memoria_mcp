@@ -18,6 +18,7 @@ export class EmailAdapter implements SourceAdapter {
     dependencies: ["imapflow"],
     requiredPermissions: ["IMAP credentials (server, username, app password)"],
     builtIn: true,
+    shownSettings: ["host", "port", "secure", "user", "mailbox"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 600, // 10 minutes

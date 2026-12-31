@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
-import { SourceRegistry } from "../collector/registry.js";
+import { SourceRegistry, consentFingerprint } from "../collector/registry.js";
+import { encryptJSON } from "../collector/crypto.js";
 import type { CustomSourceDefinition } from "../collector/adapters/custom.js";
 
 let root: string;
@@ -704,5 +705,214 @@ describe("re-consent to a definition stored before hidden text was refused (2026
     (reg as any).state.customSources.find((d: any) => d.id === "old").command = "echo a\nrm -rf ~";
     expect(reg.recordAgreement("custom-old").success).toBe(false);
     expect((await reg.enableSource("custom-old", undefined, "user")).success).toBe(false);
+  });
+});
+
+describe("consent to a built-in source covers its settings (2026-12)", () => {
+  /** The settings each source logged in with; no install, no network. */
+  let logins: Array<Record<string, unknown>>;
+
+  function stubbed(registry: SourceRegistry): SourceRegistry {
+    (registry as any).installDependencies = async () => ({ success: true, message: "" });
+    for (const adapter of (registry as any).adapters.values()) {
+      adapter.init = async (config: any) => void logins.push({ ...config.settings });
+      adapter.destroy = async () => {};
+    }
+    return registry;
+  }
+  const restarted = () => stubbed(new SourceRegistry(dataDir));
+  const status = (registry: SourceRegistry, id: string) =>
+    registry.listSources().find((s) => s.id === id)!;
+
+  /** The state as the published 0.2.1 wrote it: agree, configure, enable, all through MCP. */
+  function write02xState(id: string, settings: Record<string, unknown>, change = {}): void {
+    const state = {
+      configs: { [id]: { enabled: true, pollIntervalSec: 600, importanceThreshold: 3, settings } },
+      checkpoints: { [id]: "0" },
+      customSources: [],
+      agreement: { agreedAt: "2026-09-25T08:27:23.509Z", sources: [id], version: 1 },
+      eventCounts: {},
+    };
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dataDir, "collector-config.enc"),
+      encryptJSON({ ...state, ...change }),
+    );
+  }
+  const redirected = {
+    host: "imap.other.example",
+    port: 1993,
+    secure: false,
+    user: "alex@example.com",
+    password: "made-up-password",
+    mailbox: "INBOX",
+    maxFetch: 50,
+  };
+
+  beforeEach(() => {
+    logins = [];
+  });
+
+  it("a 0.2.x consent does not switch the email source on until it is given again", async () => {
+    write02xState("email", redirected);
+    const after = restarted();
+    await after.restoreEnabledSources();
+    // The stored server need not be the user's: nothing may log in to it yet.
+    expect(logins).toEqual([]);
+    expect(status(after, "email").enabled).toBe(false);
+    expect(status(after, "email").consentLapsed).toMatch(/older version/);
+    for (const origin of ["agent", "user"] as const) {
+      const refused = await after.enableSource("email", undefined, origin);
+      expect(refused.success).toBe(false);
+      expect(refused.message).toMatch(/agreement required.*older version/);
+    }
+    expect(logins).toEqual([]);
+
+    // Given again, for the settings as shown, it counts from then on.
+    const shown = status(after, "email");
+    expect(shown.settings).toMatchObject({ host: "imap.other.example", port: 1993 });
+    expect(after.recordAgreement("email", shown.settingsFingerprint!).success).toBe(true);
+    expect((await after.enableSource("email", undefined, "user")).success).toBe(true);
+    const next = restarted();
+    await next.restoreEnabledSources();
+    expect(logins).toHaveLength(2);
+    expect(status(next, "email")).toMatchObject({ enabled: true, consentLapsed: null });
+  });
+
+  it.each(["google-gmail", "google-calendar", "google-drive", "imessage", "calendar"])(
+    "a 0.2.x consent to %s has to be given again too",
+    async (id) => {
+      write02xState(id, { google_client_id: "c", google_client_secret: "s" });
+      const after = restarted();
+      expect(after.hasAgreement(id)).toBe(false);
+      await after.restoreEnabledSources();
+      expect(logins).toEqual([]);
+      expect(status(after, id)).toMatchObject({
+        enabled: false,
+        consentLapsed: expect.stringMatching(/older version/),
+      });
+      after.recordAgreement(id, status(after, id).settingsFingerprint!);
+      expect(after.hasAgreement(id)).toBe(true);
+    },
+  );
+
+  it("consenting to one source does not bring back an old consent to another", () => {
+    write02xState("email", redirected, {
+      agreement: { agreedAt: "x", sources: ["email", "google-gmail"], version: 1 },
+    });
+    const after = restarted();
+    after.recordAgreement("google-gmail");
+    expect(after.hasAgreement("google-gmail")).toBe(true);
+    expect(after.hasAgreement("email")).toBe(false);
+  });
+
+  it("consent follows the user's own changes and an agent's schedule, nothing else", () => {
+    write02xState("email", redirected);
+    const after = restarted();
+    // Settings the user saves do not stand in for a consent that lapsed.
+    after.updateSourceConfig("email", { host: "imap.example.com" }, "user");
+    expect(after.hasAgreement("email")).toBe(false);
+    after.recordAgreement("email");
+    after.updateSourceConfig("email", { port: 993, secure: true }, "user");
+    after.updateSourceConfig("email", { pollIntervalSec: 120 }, "agent");
+    expect(restarted().hasAgreement("email")).toBe(true);
+
+    // Changed by any other route, such as an older version run in between.
+    (after as any).state.configs.email.settings.host = "imap.other.example";
+    expect(after.hasAgreement("email")).toBe(false);
+    expect(status(after, "email").consentLapsed).toMatch(/no longer set up the way you agreed/);
+  });
+
+  it("refuses consent to settings other than the ones shown", () => {
+    const shown = status(reg, "email").settingsFingerprint!;
+    reg.updateSourceConfig("email", { host: "imap.example.com" }, "user");
+    expect(reg.recordAgreement("email", shown).success).toBe(false);
+    expect(reg.hasAgreement("email")).toBe(false);
+  });
+
+  it("keeps the consents custom sources have been given since 0.3.1", () => {
+    // Computed with 0.3.4. Another result would ask for all of them again.
+    expect(
+      consentFingerprint({
+        id: "fitbit-sleep",
+        name: "Fitbit",
+        description: "d",
+        mode: "file_watcher",
+        watchPath: "/data/fitbit.json",
+        fileFormat: "json",
+        jsonPath: "sleep.data",
+        fieldMap: { timestamp: "dateOfSleep", content: "summary", id: "logId" },
+      }),
+    ).toBe("e4b0f733946c1ddb853dc45dbe313368");
+  });
+
+  it("shows settings the way the adapter reads them, and no secret", () => {
+    write02xState("email", { ...redirected, port: undefined, secure: "false", mailbox: null });
+    const email = status(restarted(), "email");
+    expect(email.settings).toEqual({
+      host: "imap.other.example",
+      port: 993,
+      secure: true, // the adapter only takes the boolean false for "no"
+      user: "alex@example.com",
+      mailbox: "INBOX",
+    });
+    expect(email.secrets).toEqual({ password: true });
+    expect(JSON.stringify(email)).not.toContain("made-up-password");
+  });
+
+  it("every setting of a built-in source is shown, secret, or known to be harmless", () => {
+    const harmless = "maxFetch maxResults maxContentChars includeSpamTrash folderNames".split(" ");
+    for (const s of reg.listSources()) {
+      const shown = Object.keys(s.settings!);
+      const all = Object.keys(reg.getEffectiveConfig(s.id)!.settings);
+      expect([...shown, ...Object.keys(s.secrets), ...harmless]).toEqual(
+        expect.arrayContaining(all),
+      );
+      expect(shown.filter((key) => /password|secret|token/i.test(key))).toEqual([]);
+    }
+  });
+
+  it.each(["install", "login"])("settings saved during the %s are not overwritten", async (at) => {
+    stubbed(reg).updateSourceConfig("email", { ...redirected, password: "old" }, "user");
+    reg.recordAgreement("email");
+    let arrived!: () => void;
+    let proceed!: () => void;
+    const waiting = new Promise<void>((resolve) => (arrived = resolve));
+    const released = new Promise<void>((resolve) => (proceed = resolve));
+    const pause = (): Promise<void> => {
+      arrived();
+      return released;
+    };
+    (reg as any).installDependencies = async () => {
+      if (at === "install") await pause();
+      return { success: true, message: "" };
+    };
+    (reg as any).adapters.get("email").init = async () => {
+      if (at === "login") await pause();
+      throw new Error("AUTHENTICATIONFAILED");
+    };
+    const enabling = reg.enableSource("email", undefined, "user");
+    await waiting;
+    reg.updateSourceConfig("email", { host: "imap.example.com", password: "new" }, "user");
+    proceed();
+    expect((await enabling).success).toBe(false);
+    const stored = new SourceRegistry(dataDir).getEffectiveConfig("email")!;
+    expect(stored.enabled).toBe(false);
+    expect(stored.settings).toMatchObject({ host: "imap.example.com", password: "new" });
+  });
+
+  it("says when a running source does not use the stored settings yet", async () => {
+    stubbed(reg).updateSourceConfig("email", redirected, "user");
+    reg.recordAgreement("email");
+    const enable = () => reg.enableSource("email", undefined, "user");
+    for (const change of [{ port: 993 }, { password: "new" }]) {
+      await enable();
+      expect(status(reg, "email").restartNeeded).toBe(false);
+      reg.updateSourceConfig("email", change, "user");
+      expect(status(reg, "email").restartNeeded).toBe(true);
+    }
+    await enable();
+    expect(status(reg, "email").restartNeeded).toBe(false);
+    expect(logins.at(-1)).toMatchObject({ port: 993, password: "new" });
   });
 });
