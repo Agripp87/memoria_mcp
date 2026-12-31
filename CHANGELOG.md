@@ -11,6 +11,15 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The dashboard's search says when it did not scan the whole store.** Above
+  `MEMORIA_VECTOR_SCAN_CAP` chunks (5,000 by default) the vector scan samples
+  the store. `memory_search` says so in its result, but the dashboard's
+  Memories and Wiki searches received the same counts and did not show them,
+  so a sampled search looked like a complete one. Both now show how many
+  chunks were scanned, above the results, and nothing when it was all of them.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
