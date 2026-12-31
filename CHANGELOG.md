@@ -11,6 +11,15 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Taking over a store no longer leaves files out of search.** When the
+  last server used another embedding provider, the session that takes over
+  rebuilds the index. If its periodic reindex was running at that moment,
+  the files that pass had already checked were not indexed again until the
+  next one, 5 minutes later by default. The rebuild now covers every file,
+  and `memory_search` says it is unfinished until the last one is back.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
