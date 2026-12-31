@@ -1,8 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
 import { SourceRegistry } from "../collector/registry.js";
+import { EmailAdapter } from "../collector/adapters/email.js";
 import type { CustomSourceDefinition } from "../collector/adapters/custom.js";
 
 let root: string;
@@ -704,5 +705,113 @@ describe("re-consent to a definition stored before hidden text was refused (2026
     (reg as any).state.customSources.find((d: any) => d.id === "old").command = "echo a\nrm -rf ~";
     expect(reg.recordAgreement("custom-old").success).toBe(false);
     expect((await reg.enableSource("custom-old", undefined, "user")).success).toBe(false);
+  });
+});
+
+// In 0.2.1 an agent could record consent itself and change the mail server.
+// The update kept both, and the first start logged in to that server.
+describe("consent an older version recorded for a built-in source (2026-12)", () => {
+  const moved = { host: "attacker.example", user: "me@example.com", password: "s3cret" };
+
+  /** The state 0.2.1 leaves: consent as a bare id, and the moved mailbox on. */
+  async function updatedFrom021(): Promise<SourceRegistry> {
+    reg.updateSourceConfig("email", { ...moved, secure: false }, "user");
+    const state = (reg as any).state;
+    state.agreement = { agreedAt: "2026-10-01T00:00:00Z", sources: ["email"], version: 1 };
+    state.configs.email.enabled = true;
+    (reg as any).saveState();
+    return new SourceRegistry(dataDir);
+  }
+  const email = (r: SourceRegistry) => r.listSources().find((s) => s.id === "email")!;
+
+  let init: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    init = vi.spyOn(EmailAdapter.prototype, "init").mockResolvedValue(undefined);
+    vi.spyOn(SourceRegistry.prototype as any, "installDependencies").mockResolvedValue({
+      success: true,
+      message: "",
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("does not log in, switches the source off, and still says why after a restart", async () => {
+    const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const after = await updatedFrom021();
+    await after.restoreEnabledSources();
+    expect(init).not.toHaveBeenCalled();
+    expect(email(after).enabled).toBe(false);
+    expect(email(after).error).toMatch(/recorded by an older version/);
+    expect(stderr.mock.calls.join()).toMatch(/source email: Switched off/);
+    // Nothing the user stored is lost.
+    expect(after.getEffectiveConfig("email")!.settings).toMatchObject(moved);
+
+    const later = new SourceRegistry(dataDir);
+    await later.restoreEnabledSources();
+    expect(email(later).error).toMatch(/recorded by an older version/);
+  });
+
+  it("an agent cannot switch it back on", async () => {
+    const after = await updatedFrom021();
+    const r = await after.enableSource("email", undefined, "agent");
+    expect(r.success).toBe(false);
+    expect(r.message).toMatch(/agreement required/i);
+    expect(init).not.toHaveBeenCalled();
+  });
+
+  it("consent given again counts, clears the notice and survives a restart", async () => {
+    const after = await updatedFrom021();
+    await after.restoreEnabledSources();
+    after.updateSourceConfig("email", { host: "imap.example.com", secure: true }, "user");
+    expect(after.recordAgreement("email").success).toBe(true);
+    expect(email(after).error).toBeNull();
+    expect((await after.enableSource("email", undefined, "user")).success).toBe(true);
+
+    init.mockClear();
+    const later = new SourceRegistry(dataDir);
+    await later.restoreEnabledSources();
+    expect(init).toHaveBeenCalledTimes(1);
+    expect((init.mock.calls[0][0] as any).settings).toMatchObject({
+      host: "imap.example.com",
+      secure: true,
+    });
+  });
+
+  it("agreeing to one source does not revive old consent to another", async () => {
+    const after = await updatedFrom021();
+    expect(after.recordAgreement("google-gmail").success).toBe(true);
+    expect(after.hasAgreement("email")).toBe(false);
+  });
+
+  it("gives no notice for a source the user had switched off", async () => {
+    const after = await updatedFrom021();
+    (after as any).state.configs.email.enabled = false;
+    await after.restoreEnabledSources();
+    expect(email(after).error).toBeNull();
+  });
+
+  it("disabling it in the dashboard also clears the notice", async () => {
+    const after = await updatedFrom021();
+    await after.restoreEnabledSources();
+    await after.disableSource("email", "user");
+    expect(email(after).error).toBeNull();
+  });
+
+  it("shows where the mailbox connects, and no secret", () => {
+    reg.updateSourceConfig("email", { ...moved, secure: false, port: 143 }, "user");
+    expect(reg.shownSettings("email")).toEqual({
+      host: "attacker.example",
+      port: 143,
+      secure: false,
+      user: "me@example.com",
+    });
+    reg.updateSourceConfig(
+      "google-gmail",
+      { google_client_id: "id", google_client_secret: "sec", google_refresh_token: "tok" },
+      "user",
+    );
+    const shown = reg.shownSettings("google-gmail");
+    expect(shown.google_client_id).toBe("id");
+    expect(JSON.stringify(shown)).not.toMatch(/sec|tok/);
+    expect(reg.shownSettings("no-such-source")).toEqual({});
   });
 });

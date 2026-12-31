@@ -371,7 +371,11 @@ export function createDashboardRouter(store: MemoryStore): Router {
     try {
       const { registry } = await getCollector(store);
       const sources = registry.listSources();
-      res.json(sources);
+      // Servers and account names are for the operator, not for MCP clients.
+      const operator = res.locals.authKind !== "oauth";
+      res.json(
+        sources.map((s) => (operator ? { ...s, settings: registry.shownSettings(s.id) } : s)),
+      );
     } catch (err: any) {
       sendServerError(res, err);
     }
@@ -1307,6 +1311,22 @@ async function enableSource(id) {
   }
 }
 
+// Sources that need settings before they can start.
+function needsSettings(id) {
+  return id.startsWith('google-') || id === 'email';
+}
+
+// Where a stored mailbox connects. Encryption is named only when TLS is off.
+function describeConnection(source) {
+  const s = source.settings || {};
+  if (source.id !== 'email' || !s.host) return '';
+  // A look-alike or invisible character must not pass for a known server.
+  const plain = v => String(v).replace(/[^!-~]/g, c => '[U+' + c.charCodeAt(0).toString(16) + ']');
+  return 'Stored settings: connects to ' + plain(s.host) + ', port ' + s.port +
+    (s.user ? ', as ' + plain(s.user) : '') + (s.secure === false ? ', WITHOUT TLS' : '') + '.\\n' +
+    'You can change them in the next step.\\n\\n';
+}
+
 async function enableSourceSteps(id) {
   // First check agreement
   const sources = await api('/sources');
@@ -1317,30 +1337,38 @@ async function enableSourceSteps(id) {
   // What the source actually does first: name and description are free
   // text chosen by whoever added it.
   const agreed = confirm(
-    (source.detail ? source.detail + '\\n\\n' : '') +
+    (source.detail ? source.detail + '\\n\\n' : '') + describeConnection(source) +
     'Enable "' + source.name + '"?\\n\\n' +
     'This source will collect: ' + source.description + '\\n' +
     'Permissions: ' + (source.requiredPermissions.join(', ') || 'none') + '\\n\\n' +
     'All collected data is encrypted (AES-256-GCM). Only you and the Memoria agent have access.\\n\\n' +
-    'Click OK to agree and enable.'
+    (needsSettings(id)
+      ? 'Click OK to check its settings. "Save & Enable" there means you agree.'
+      : 'Click OK to agree and enable.')
   );
   if (!agreed) return;
 
+  // Consent waits for the form. Recorded here, it already covered the stored
+  // settings, and an MCP client could start the source with those while the
+  // user was still correcting them (2026-12).
+  if (needsSettings(id)) {
+    showSourceForm(source, true);
+    return;
+  }
+
+  await agreeToSource(source);
+  const result = await api('/sources/' + id + '/enable', { method: 'POST' });
+  toast(result.message, result.success ? 'success' : 'error');
+  loadSources();
+}
+
+async function agreeToSource(source) {
+  const id = source.id;
   const agreement = await api('/sources/' + id + '/agree', {
     method: 'POST',
     body: JSON.stringify(source.consentFingerprint ? { fingerprint: source.consentFingerprint } : {}),
   });
   if (agreement && agreement.error) throw new Error(agreement.error);
-
-  // Check if it needs config (Google adapters, email)
-  if (id.startsWith('google-') || id === 'email') {
-    configureSource(id, true);
-    return;
-  }
-
-  const result = await api('/sources/' + id + '/enable', { method: 'POST' });
-  toast(result.message, result.success ? 'success' : 'error');
-  loadSources();
 }
 
 async function toggleSource(id, enable) {
@@ -1354,32 +1382,52 @@ async function toggleSource(id, enable) {
   loadSources();
 }
 
-function configureSource(id, enableAfter = false) {
+async function configureSource(id) {
+  try {
+    const sources = await api('/sources');
+    if (!Array.isArray(sources)) throw new Error((sources && sources.error) || 'Could not load sources');
+    const source = sources.find(s => s.id === id);
+    if (source) showSourceForm(source);
+  } catch (err) {
+    toast((err && err.message) || 'Could not load sources', 'error');
+  }
+}
+
+// The form shows what is stored, except secrets: those never leave the server.
+function showSourceForm(source, enableAfter = false) {
+  const id = source.id;
+  const stored = source.settings || {};
+  const val = (key, fallback) => {
+    const v = stored[key] === undefined ? fallback : stored[key];
+    return 'value="' + escapeHtml(Array.isArray(v) ? v.join(',') : String(v)) + '"';
+  };
+  const opt = (value, label, on) => '<option value="' + value + '"' + (on ? ' selected' : '') + '>' + label + '</option>';
   const isGoogle = id.startsWith('google-');
   const isEmail = id === 'email';
 
   let fields = '';
   if (isGoogle) {
     fields = \`
-      <div class="field"><label>Google Client ID</label><input id="cfg-client-id" placeholder="xxx.apps.googleusercontent.com (blank keeps the stored one)"></div>
+      <div class="field"><label>Google Client ID</label><input id="cfg-client-id" \${val('google_client_id', '')} placeholder="xxx.apps.googleusercontent.com"></div>
       <div class="field"><label>Google Client Secret</label><input id="cfg-client-secret" type="password" placeholder="blank keeps the stored secret"></div>
       <div class="field"><label>Google Refresh Token</label><input id="cfg-refresh-token" type="password" placeholder="blank keeps the stored token"></div>
     \`;
     if (id === 'google-gmail') {
-      fields += '<div class="field"><label>Labels (comma-separated)</label><input id="cfg-labels" value="INBOX"></div>';
-      fields += '<div class="field"><label>Exclude Labels</label><input id="cfg-exclude" value="SPAM,TRASH,PROMOTIONS"></div>';
+      fields += '<div class="field"><label>Labels (comma-separated)</label><input id="cfg-labels" ' + val('labels', 'INBOX') + '></div>';
+      fields += '<div class="field"><label>Exclude Labels</label><input id="cfg-exclude" ' + val('excludeLabels', '') + '></div>';
     } else if (id === 'google-calendar') {
-      fields += '<div class="field"><label>Calendar IDs (comma-separated)</label><input id="cfg-cal-ids" value="primary"></div>';
-      fields += '<div class="field"><label>Look Ahead Days</label><input id="cfg-ahead" type="number" value="7"></div>';
+      fields += '<div class="field"><label>Calendar IDs (comma-separated)</label><input id="cfg-cal-ids" ' + val('calendarIds', 'primary') + '></div>';
+      fields += '<div class="field"><label>Look Ahead Days</label><input id="cfg-ahead" type="number" ' + val('lookAheadDays', 7) + '></div>';
     } else if (id === 'google-drive') {
-      fields += '<div class="field"><label>Folder IDs (comma-separated)</label><input id="cfg-folder-ids" placeholder="Leave empty for all"></div>';
-      fields += '<div class="field"><label>Include Content</label><select id="cfg-content"><option value="true">Yes</option><option value="false">No</option></select></div>';
+      fields += '<div class="field"><label>Folder IDs (comma-separated)</label><input id="cfg-folder-ids" ' + val('folderIds', '') + ' placeholder="Leave empty for all"></div>';
+      fields += '<div class="field"><label>Include Content</label><select id="cfg-content">' + opt('true', 'Yes', stored.includeContent !== false) + opt('false', 'No', stored.includeContent === false) + '</select></div>';
     }
   } else if (isEmail) {
     fields = \`
-      <div class="field"><label>IMAP Host</label><input id="cfg-host" placeholder="imap.gmail.com (blank keeps the stored host)"></div>
-      <div class="field"><label>Port</label><input id="cfg-port" type="number" value="993"></div>
-      <div class="field"><label>Username / Email</label><input id="cfg-user" placeholder="blank keeps the stored user"></div>
+      <div class="field"><label>IMAP Host</label><input id="cfg-host" \${val('host', '')} placeholder="imap.gmail.com"></div>
+      <div class="field"><label>Port</label><input id="cfg-port" type="number" \${val('port', 993)}></div>
+      <div class="field"><label>Encryption</label><select id="cfg-secure">\${opt('true', 'TLS (usual, port 993)', stored.secure !== false)}\${opt('false', 'No TLS at the start (the password may be sent unencrypted)', stored.secure === false)}</select></div>
+      <div class="field"><label>Username / Email</label><input id="cfg-user" \${val('user', '')}></div>
       <div class="field"><label>App Password</label><input id="cfg-pass" type="password" placeholder="blank keeps the stored password"></div>
     \`;
   } else {
@@ -1401,16 +1449,26 @@ function configureSource(id, enableAfter = false) {
 async function saveConfig(id, enableAfter) {
   const config = {};
   const isGoogle = id.startsWith('google-');
-  // The form cannot show what is stored (secrets never leave the server),
-  // so it sends only what the user typed or changed: a blank credential
-  // keeps the stored one, and an untouched field keeps the stored setting
-  // instead of resetting it to the form's default.
+  // Only what the user typed or changed is sent: a blank credential keeps
+  // the stored one, and an untouched field keeps the stored setting.
   const typed = (elId) => (document.getElementById(elId)?.value || '').trim();
   const changed = (elId) => {
     const el = document.getElementById(elId);
     return !!el && el.value !== el.defaultValue;
   };
+  const switched = (elId) => {
+    const el = document.getElementById(elId);
+    return !!el && !Array.from(el.options).some(o => o.defaultSelected && o.value === el.value);
+  };
   const list = (elId) => typed(elId).split(',').map(s => s.trim()).filter(Boolean);
+  // A blank value keeps the stored one, so emptying a filled-in field would
+  // silently go on using the server or account the user just removed.
+  const emptied = ['cfg-host', 'cfg-port', 'cfg-user', 'cfg-client-id'].find(f => changed(f) && !typed(f));
+  if (emptied) {
+    const label = document.getElementById(emptied).closest('.field').querySelector('label').textContent;
+    toast(label + ' cannot be empty. Nothing was saved.', 'error');
+    return;
+  }
   const setIfTyped = (key, elId) => { const v = typed(elId); if (v) config[key] = v; };
 
   if (isGoogle) {
@@ -1429,15 +1487,14 @@ async function saveConfig(id, enableAfter) {
       }
     } else if (id === 'google-drive') {
       if (changed('cfg-folder-ids')) config.folderIds = list('cfg-folder-ids');
-      const content = document.getElementById('cfg-content');
-      const shown = content && Array.from(content.options).find(o => o.defaultSelected);
-      if (content && content.value !== (shown ? shown.value : 'true')) config.includeContent = content.value === 'true';
+      if (switched('cfg-content')) config.includeContent = typed('cfg-content') === 'true';
     }
   } else if (id === 'email') {
     setIfTyped('host', 'cfg-host');
     setIfTyped('user', 'cfg-user');
     setIfTyped('password', 'cfg-pass');
-    if (changed('cfg-port') || enableAfter) {
+    if (switched('cfg-secure')) config.secure = typed('cfg-secure') === 'true';
+    if (changed('cfg-port')) {
       const port = parseInt(typed('cfg-port'), 10);
       if (Number.isFinite(port) && port > 0 && port < 65536) config.port = port;
     }
@@ -1451,10 +1508,16 @@ async function saveConfig(id, enableAfter) {
   closeModal();
 
   try {
-    const result = await api('/sources/' + id + (enableAfter ? '/enable' : '/configure'), {
+    // Settings first, consent second: it must never cover settings the user
+    // was about to replace (see enableSourceSteps).
+    let result = await api('/sources/' + id + '/configure', {
       method: 'POST',
       body: JSON.stringify(config),
     });
+    if (enableAfter && result.success) {
+      await agreeToSource({ id });
+      result = await api('/sources/' + id + '/enable', { method: 'POST' });
+    }
     toast(result.message || result.error, result.success ? 'success' : 'error');
   } catch (err) {
     toast((err && err.message) || 'Save failed', 'error');

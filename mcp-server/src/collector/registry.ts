@@ -62,12 +62,17 @@ export interface UserAgreement {
   sources: string[];
   version: number;
   /**
-   * Custom source id → fingerprint of the definition consented to. A
-   * custom source's consent holds only while its definition still matches;
-   * a consent without one (recorded before 0.3.1) must be given again.
+   * Source id → what was consented to: the fingerprint of a custom source's
+   * definition, or BUILT_IN_CONSENT. A custom source's consent holds only
+   * while its definition still matches. Consent without an entry must be
+   * given again: until 0.3.0 an agent could record it itself, and nothing
+   * in the state says who did.
    */
   definitions?: Record<string, string>;
 }
+
+/** Marks consent to a built-in source as given in the dashboard. */
+const BUILT_IN_CONSENT = "built-in";
 
 interface RegistryState {
   configs: Record<string, AdapterConfig>;
@@ -75,7 +80,36 @@ interface RegistryState {
   customSources: CustomSourceDefinition[];
   agreement: UserAgreement | null;
   eventCounts: Record<string, number>;
+  /**
+   * Sources a start switched off because their consent no longer counts.
+   * Kept, so the dashboard still says why after the next restart.
+   */
+  consentLapsed?: string[];
 }
+
+const CONSENT_LAPSED =
+  "Switched off: consent for this source was recorded by an older version, in which an AI " +
+  "assistant could give it and change the settings. To use it again, click Enable in the Memoria " +
+  "dashboard (Sources tab) and check what it connects to, reads or runs. If you do not recognise " +
+  "that, change the password or token it had stored.";
+
+/**
+ * Settings the dashboard may show. An allowlist: whatever else is stored,
+ * passwords, client secrets and tokens above all, never leaves the server.
+ */
+const SHOWN_SETTINGS = [
+  "host",
+  "port",
+  "secure",
+  "user",
+  "google_client_id",
+  "labels",
+  "excludeLabels",
+  "calendarIds",
+  "lookAheadDays",
+  "folderIds",
+  "includeContent",
+];
 
 /**
  * Who asked for a source change. "user" is the dashboard: a person at a
@@ -259,13 +293,36 @@ export class SourceRegistry {
         builtIn: adapter.info.builtIn,
         eventCount: this.state.eventCounts[id] ?? 0,
         lastPoll: this.lastPolled.get(id) ?? null,
-        error: this.errors.get(id) ?? null,
+        error: this.errors.get(id) ?? (this.consentHasLapsed(id) ? CONSENT_LAPSED : null),
         detail: this.customDetail(id),
         consentFingerprint: this.customFingerprint(id),
       });
     }
 
     return statuses;
+  }
+
+  /**
+   * What a built-in source is set to use, without its secrets. Until 0.3.0 an
+   * agent could point the mailbox at another server, and the dashboard's form
+   * said only "blank keeps the stored host": a new password typed there went
+   * to that server (2026-12). For the operator only, not for MCP clients.
+   */
+  shownSettings(sourceId: string): Record<string, unknown> {
+    if (!this.adapters.get(sourceId)?.info.builtIn) return {};
+    const settings = this.getEffectiveConfig(sourceId)?.settings ?? {};
+    return Object.fromEntries(
+      SHOWN_SETTINGS.filter((k) => settings[k] !== undefined).map((k) => [k, settings[k]]),
+    );
+  }
+
+  private consentHasLapsed(sourceId: string): boolean {
+    return this.state.consentLapsed?.includes(sourceId) ?? false;
+  }
+
+  /** The user has decided about this source; the notice has done its job. */
+  private clearConsentLapsed(sourceId: string): void {
+    this.state.consentLapsed = this.state.consentLapsed?.filter((s) => s !== sourceId);
   }
 
   /** Why a custom source's command or path cannot be shown faithfully, if so. */
@@ -503,7 +560,10 @@ export class SourceRegistry {
     if (hasConfig) {
       this.state.configs[sourceId].enabled = false;
     }
-    if (origin === "user") this.revokeAgreement(sourceId);
+    if (origin === "user") {
+      this.revokeAgreement(sourceId);
+      this.clearConsentLapsed(sourceId);
+    }
 
     this.saveState();
     return {
@@ -683,6 +743,7 @@ export class SourceRegistry {
     delete this.state.configs[fullId];
     delete this.state.checkpoints[fullId];
     delete this.state.eventCounts[fullId];
+    this.clearConsentLapsed(fullId);
     // Consent was for this definition; a later add_custom with the same id
     // must be agreed to afresh in the dashboard.
     this.revokeAgreement(fullId);
@@ -729,12 +790,11 @@ export class SourceRegistry {
       this.state.agreement.sources.push(sourceId);
       this.state.agreement.agreedAt = new Date().toISOString();
     }
-    if (fingerprint !== null) {
-      this.state.agreement.definitions = {
-        ...this.state.agreement.definitions,
-        [sourceId]: fingerprint,
-      };
-    }
+    this.state.agreement.definitions = {
+      ...this.state.agreement.definitions,
+      [sourceId]: fingerprint ?? BUILT_IN_CONSENT,
+    };
+    this.clearConsentLapsed(sourceId);
 
     this.saveState();
     return { success: true, message: `Consent recorded for "${sourceId}".` };
@@ -754,9 +814,10 @@ export class SourceRegistry {
 
   hasAgreement(sourceId: string): boolean {
     if (!this.state.agreement?.sources.includes(sourceId)) return false;
-    // A custom source: only for the definition the user saw.
-    const fingerprint = this.customFingerprint(sourceId);
-    return fingerprint === null || this.state.agreement.definitions?.[sourceId] === fingerprint;
+    // A custom source: only for the definition the user saw. Any source: only
+    // if the consent says so (see UserAgreement.definitions).
+    const expected = this.customFingerprint(sourceId) ?? BUILT_IN_CONSENT;
+    return this.state.agreement.definitions?.[sourceId] === expected;
   }
 
   // ── Polling (used by the daemon) ─────────────────────────
@@ -803,8 +864,9 @@ export class SourceRegistry {
    * Re-initialise every source the user left enabled, after a restart.
    * Nothing did this before: the dashboard kept showing "Enabled" while no
    * adapter ran, so collection silently stopped at every restart. A source
-   * whose consent is gone is switched off; one that fails to start keeps
-   * its enabled flag and shows the error, and is retried on the next start.
+   * whose consent is gone is switched off, and says so when an older version
+   * had recorded one; one that fails to start keeps its enabled flag and
+   * shows the error, and is retried on the next start.
    */
   async restoreEnabledSources(onEnabled?: (sourceId: string) => void): Promise<void> {
     const pending: Array<Promise<void>> = [];
@@ -813,6 +875,10 @@ export class SourceRegistry {
       if (!this.adapters.has(sourceId)) continue;
       if (!this.hasAgreement(sourceId)) {
         config.enabled = false;
+        if (this.state.agreement?.sources.includes(sourceId)) {
+          this.state.consentLapsed = [...(this.state.consentLapsed ?? []), sourceId];
+          process.stderr.write(`Memoria: source ${sourceId}: ${CONSENT_LAPSED}\n`);
+        }
         this.saveState();
         continue;
       }

@@ -11,6 +11,37 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Upgrading
+
+- **Consent for email, Google, iMessage and calendar sources must be given
+  once more.** At the first start such a source is switched off and says
+  why; until you enable it again, it collects nothing. Click **Enable** in
+  the dashboard (Sources tab) and check the settings shown. Nothing stored is
+  lost, and you do not have to type passwords or tokens again. This includes
+  consent you gave in 0.3.0 to 0.3.4: those versions stored it in the same
+  form as 0.2.x, so the two cannot be told apart. A custom source that was
+  still on with consent from before 0.3.1 now says why it was switched off,
+  too.
+
+### Security
+
+- **An update no longer trusts consent that an agent may have recorded.** In
+  0.2.x an MCP caller could consent to the email source, point it at another
+  mail server and switch it on. 0.3.0 removed that, but kept what was
+  stored: the first start after an update logged in to that server with the
+  stored password. If the server shown in the dashboard is not yours, change
+  the mailbox password.
+- **The dashboard shows where a mailbox connects.** Its form said only that a
+  blank field keeps the stored value, and showed port 993 whatever was
+  stored, so a new password could go to a server nobody had noticed. The form
+  now shows the stored server, port, encryption and user, and for Google
+  sources the client ID and filters, and it does not accept an emptied server
+  field. Secrets are never sent to the page, and MCP clients signed in with
+  OAuth do not get these settings.
+- **Consent for email and Google sources is recorded when the form is saved**,
+  not when it opens. Before, an MCP client could start the source with the
+  old settings while you were still correcting them.
+
 ### Fixed
 
 - **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value

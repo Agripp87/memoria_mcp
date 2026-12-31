@@ -776,6 +776,13 @@ describe("sanitizeIngestMeta (review M6)", () => {
       .set(bearer)
       .send({ host: "attacker.example", secure: false });
     expect(cfg.status).toBe(403);
+    // Where a mailbox connects, and as whom, is shown to the operator only.
+    const url = "/dashboard/api/sources";
+    const email = (r: { body: Array<{ id: string }> }) => r.body.find((s) => s.id === "email");
+    expect(email(await request(app).get(url).set(bearer))).not.toHaveProperty("settings");
+    const operator = await request(app).get(url).set("Authorization", `Bearer ${KEY}`);
+    expect(email(operator)).toHaveProperty("settings.port", 993);
+    expect(email(operator)).not.toHaveProperty("settings.password");
   });
 
   it("the approval gate also closes client_credentials, and stops advertising it", async () => {

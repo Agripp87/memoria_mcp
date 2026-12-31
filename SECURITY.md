@@ -65,6 +65,14 @@ server core. Concretely:
   disabling a source in the dashboard, withdraws its consent; and the
   dashboard's consent and settings routes refuse OAuth tokens issued to
   MCP clients (a dashboard login or the API key is required).
+- **Consent from an older version does not count.** Until 0.3.0 an agent
+  could record consent and change a source's settings, and the stored state
+  does not say who did. A source that was on with such consent is switched
+  off at the first start, without connecting to anything, and says why. Its
+  settings are kept. Before you enable it again, the dashboard shows the
+  mail server, port and user name that are stored, so check them. If you do
+  not recognise the server, change that mailbox password: an earlier version
+  may already have sent it there. Memoria cannot tell you whether it did.
 - **Privacy tiers** (`send` / `summarize` / `local-only`) are applied before
   content leaves the device, with value-pattern detection for secrets (Luhn,
   SSN, `sk-`/`AKIA`/JWT/PEM) and re-enforced at the write sink. Pattern
