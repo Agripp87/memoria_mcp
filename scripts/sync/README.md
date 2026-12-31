@@ -130,6 +130,14 @@ look at it.
 > append-only log that has proven to be a non-issue in practice — everything is
 > timestamped in the text — but it is worth knowing.
 
+## If a password or key was synced
+
+Deleting the note is not enough. Every machine and the git server keep the old
+version in their history. Rewriting the history on one machine is not enough
+either: the pull script merges, so a machine that still has the old history can
+bring it back. The steps, in the order that works, are in
+[SECURITY.md](../../SECURITY.md#if-a-secret-was-saved-in-a-note).
+
 ## Object storage (optional)
 
 If you also run a hosted instance backed by a bucket (Cloud Run + GCS FUSE, a
