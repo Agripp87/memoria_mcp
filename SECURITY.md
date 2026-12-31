@@ -102,8 +102,9 @@ worthless. The rest cleans up, and some copies stay out of reach (see the end
 of this section).
 
 Put the old secret into a file outside the store, here `~/old-secret.txt`, one
-per line if there are several. Then search the store for it (`~/.memoria`,
-unless you set `MEMORIA_DIR`):
+per line if there are several. Leave no blank lines in it: the searches would
+match everything. Then search the store for it (`~/.memoria`, unless you set
+`MEMORIA_DIR`):
 
 ```bash
 cd ~/.memoria
