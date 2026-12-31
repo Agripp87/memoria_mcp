@@ -830,10 +830,19 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
       // couldn't cover the whole store, say so instead of implying full recall.
       const cov = results[0];
       if (cov && cov.scannedChunks < cov.totalChunks) {
-        output +=
-          `\n\n*Coverage note: semantic scan sampled ${cov.scannedChunks}/${cov.totalChunks} chunks ` +
-          `(store exceeds MEMORIA_VECTOR_SCAN_CAP). Keyword (FTS) matching still covered everything; ` +
-          `raise the cap for exhaustive semantic recall.*`;
+        // Ask the store why: nothing is scanned under a cap of 0, but also
+        // when another server rebuilt the index with its own provider. The
+        // note blamed the cap for both, and raising it does nothing about
+        // the second (2026-12).
+        const foreign = cov.scannedChunks === 0 ? store.foreignIndexProvider() : undefined;
+        output += foreign
+          ? `\n\n*Coverage note: semantic search was skipped, because another Memoria server ` +
+            `rebuilt the index with a different embedding provider (${foreign}). Only keyword (FTS) ` +
+            `matching ran. For semantic recall, set MEMORIA_EMBEDDINGS to the same provider on both ` +
+            `servers and restart the one you change.*`
+          : `\n\n*Coverage note: semantic scan sampled ${cov.scannedChunks}/${cov.totalChunks} chunks ` +
+            `(store exceeds MEMORIA_VECTOR_SCAN_CAP). Keyword (FTS) matching still covered everything; ` +
+            `raise the cap for exhaustive semantic recall.*`;
       }
       if (rebuilding) output += `\n\n*${rebuilding}*`;
 

@@ -19,6 +19,13 @@ existing store gets a migration note here.
   Memories and Wiki searches received the same counts and did not show them,
   so a sampled search looked like a complete one. Both now show how many
   chunks were scanned, above the results, and nothing when it was all of them.
+- **`memory_search` gives the right reason when it skips semantic search.**
+  When another server on the store rebuilds the index with a different
+  embedding provider, this one cannot compare its queries with the new
+  vectors and skips them. The note under the results blamed
+  `MEMORIA_VECTOR_SCAN_CAP` and advised raising it, which changes nothing. It
+  now names the other provider and says how to get semantic search back. The
+  note for a store above the limit is unchanged.
 
 ## [0.3.4] — 2026-12-24
 

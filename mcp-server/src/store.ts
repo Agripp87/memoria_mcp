@@ -42,8 +42,10 @@ export interface SearchResult {
   relevanceScore: number;
   importanceScore: number;
   /** How many chunks the semantic candidate scan actually covered vs the store
-   *  total. When scanned < total the store exceeded MEMORIA_VECTOR_SCAN_CAP and
-   *  recall is partial — surfaced so recall loss is visible, never silent. */
+   *  total. When scanned < total, recall is partial — surfaced so recall loss
+   *  is visible, never silent. Either the store exceeded
+   *  MEMORIA_VECTOR_SCAN_CAP, or another server rebuilt the index with its own
+   *  provider and nothing was scanned (see foreignIndexProvider). */
   scannedChunks: number;
   totalChunks: number;
 }
@@ -486,6 +488,17 @@ export class MemoryStore {
       stored.provider === undefined ||
       (stored.provider === getProvider() && stored.dim === String(this.dimension))
     );
+  }
+
+  /**
+   * The embedding provider another server rebuilt this index with, by its
+   * MEMORIA_EMBEDDINGS name, or undefined while the index is this process's
+   * own. Its vectors cannot be compared with ours, so search skips them.
+   */
+  foreignIndexProvider(): string | undefined {
+    if (this.indexMatchesProvider()) return undefined;
+    const { provider } = this.storedIndexFormat();
+    return provider === "local" ? "hash" : provider;
   }
 
   /**
