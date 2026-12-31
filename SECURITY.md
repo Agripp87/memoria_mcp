@@ -59,12 +59,15 @@ server core. Concretely:
   grant consent — an earlier design let the same agent that enables a
   source also record the agreement, so a prompt injection could consent
   on your behalf. That action was removed from `memory_sources`. Consent
-  is also bound to what you agreed to: through MCP an agent can change only
-  a source's schedule (poll interval, importance threshold), never its
-  hosts, credentials, paths or labels; removing a custom source, or
-  disabling a source in the dashboard, withdraws its consent; and the
-  dashboard's consent and settings routes refuse OAuth tokens issued to
-  MCP clients (a dashboard login or the API key is required).
+  is also bound to what you agreed to: it counts only for the settings (or
+  a custom source's command or path) that you were shown, or changed in the
+  dashboard since, so one recorded without them must be given again;
+  through MCP an agent can change only a source's schedule (poll interval,
+  importance threshold), never its hosts, credentials, paths or labels;
+  removing a custom source, or disabling a source in the dashboard,
+  withdraws its consent; and the dashboard's consent and settings routes
+  refuse OAuth tokens issued to MCP clients (a dashboard login or the API
+  key is required).
 - **Privacy tiers** (`send` / `summarize` / `local-only`) are applied before
   content leaves the device, with value-pattern detection for secrets (Luhn,
   SSN, `sk-`/`AKIA`/JWT/PEM) and re-enforced at the write sink. Pattern

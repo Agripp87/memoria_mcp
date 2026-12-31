@@ -11,6 +11,41 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+**Changes you will notice:**
+
+- **Built-in sources need their consent given once more.** Email, Gmail,
+  Google Calendar, Google Drive, iMessage and macOS Calendar stay off after
+  the update until you click Enable in the dashboard (Sources tab) again.
+  Before 0.3.0 an assistant could record consent and change a source's
+  settings, and the store does not say who did.
+- **If you used the email source before 0.3.0, change the mail password and
+  check the server.** The source's card in the dashboard now shows the stored
+  server, port and user.
+- **Scripts that consent to a built-in source** with a POST to
+  `/dashboard/api/sources/<id>/agree` must send the `settingsFingerprint`
+  that `GET /dashboard/api/sources` lists for it as `fingerprint`.
+
+### Changed
+
+- **The dashboard shows each built-in source's stored settings**, except
+  passwords and tokens, and says when a running source does not use them yet.
+  "Configure" starts with them, and has fields for the ones that had none,
+  such as TLS and the mailbox.
+
+### Security
+
+- **Consent to a built-in source is bound to its settings**, as consent to a
+  custom source has been since 0.3.1. It stops counting when they change in
+  any way other than by you in the dashboard.
+
+### Fixed
+
+- **"Configure" could save something else than it showed.** It always showed
+  port 993 and sent the port only if you changed it, so another stored port
+  stayed in place.
+- Settings saved in the dashboard while the source was still being enabled
+  were overwritten with the previous ones.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
