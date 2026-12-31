@@ -294,19 +294,31 @@ export async function indexAfterWrite(
   }
 }
 
-/** The sweep in progress, if any, and how far it has got. */
+/** The sweep in progress, if any. */
 let sweepInFlight: Promise<{ files: number; chunks: number; failed: string[] }> | null = null;
-const sweepProgress = { done: 0, total: 0 };
 
 /**
- * While a rebuild (provider or index format change) is still re-embedding
- * the store, a line saying search results may be incomplete; else null.
- * The server answers the client before that sweep finishes.
+ * While a rebuild (a first index, or a provider or index format change) is
+ * still re-embedding the store, a line saying search results may be
+ * incomplete; else null. The server answers the client before that sweep
+ * finishes.
+ *
+ * Read from the store, not from this process: the rebuild may be running in
+ * another server on the store. Until 2026-12 only the server doing it said
+ * so, and every other session went from results to "No matching memories
+ * found." without a reason.
  */
 export function indexRebuildNote(store: MemoryStore): string | null {
-  if (!store.needsReindex || !sweepInFlight) return null;
+  const progress = store.rebuildProgress(() => {
+    try {
+      return getAllMemoryFiles().map(getRelativePath);
+    } catch {
+      return []; // a folder that cannot be listed must not fail the search
+    }
+  });
+  if (!progress) return null;
   return (
-    `Note: the search index is being rebuilt (${sweepProgress.done} of ${sweepProgress.total} ` +
+    `Note: the search index is being rebuilt (${progress.done} of ${progress.total} ` +
     `files done); results may be incomplete until it finishes.`
   );
 }
@@ -336,11 +348,13 @@ async function sweep(
   store: MemoryStore,
   shouldStop?: () => boolean,
 ): Promise<{ files: number; chunks: number; failed: string[] }> {
+  // Before the first file: if another server clears the index while this pass
+  // runs, the files it has already been through are gone again, and getting to
+  // the end does not finish that rebuild.
+  const rebuild = store.pendingRebuild();
   const files = getAllMemoryFiles();
   let chunks = 0;
   const failed: string[] = [];
-  sweepProgress.done = 0;
-  sweepProgress.total = files.length;
   for (const f of files) {
     if (shouldStop?.() || store.fenced) break;
     try {
@@ -351,7 +365,6 @@ async function sweep(
         `Memoria: indexing ${getRelativePath(f)} failed (skipped, retried on the next sweep): ${(err as Error).message}\n`,
       );
     }
-    sweepProgress.done++;
     // Let I/O in between files: with a synchronous provider (hash) the
     // awaits above never reach the event loop, and a whole-store sweep held
     // off the client's requests, the handshake included, until it finished.
@@ -365,7 +378,19 @@ async function sweep(
     // user had since removed, was never dropped.
     const fresh = new Set(getAllMemoryFiles().map(getRelativePath));
     store.retainFiles(files.map(getRelativePath), (rel) => fresh.has(rel));
-    if (failed.length === 0) store.needsReindex = false;
+    if (failed.length === 0) {
+      store.needsReindex = false;
+      try {
+        if (rebuild !== undefined) store.finishRebuild(rebuild);
+      } catch (err) {
+        // Another process held the write lock for longer than busy_timeout.
+        // The files are indexed all the same, and at startup an error here
+        // would exit the server.
+        process.stderr.write(
+          `Memoria: marking the index rebuild as finished failed (retried on the next sweep): ${(err as Error).message}\n`,
+        );
+      }
+    }
   }
   return { files: files.length, chunks, failed };
 }
@@ -1299,6 +1324,7 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
         );
       }
 
+      const rebuilding = indexRebuildNote(store);
       const output = [
         `**Memory Store Health**`,
         ``,
@@ -1324,7 +1350,7 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
         ...(warnings.length > 0
           ? [``, `**Health warnings:**`, ...warnings]
           : [``, `No health warnings.`]),
-        ...(indexRebuildNote(store) ? [``, indexRebuildNote(store)!] : []),
+        ...(rebuilding ? [``, rebuilding] : []),
       ].join("\n");
 
       return { content: [{ type: "text" as const, text: output }] };

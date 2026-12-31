@@ -11,6 +11,16 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Every server on a store says when the search index is being rebuilt.**
+  Only the server doing the rebuild did. A second session on the store went
+  from results to "No matching memories found." and then to partial results,
+  with no reason given, for as long as the rebuild took. `memory_search` and
+  `memory_stats` now read this from the store. The note also survives a
+  restart in the middle of a rebuild, and stays while a file that failed to
+  index waits for its retry.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
