@@ -11,6 +11,15 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
+  was used unchecked: `abc` made every `memory_search` and dashboard search
+  fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
+  number in digits is now ignored with a warning at startup, and the default
+  of 5000 is used. `0` still turns the semantic scan off; the README now says
+  so.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
