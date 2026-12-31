@@ -90,6 +90,28 @@ describe("rebuildMarkdownIndex (P1)", () => {
     expect(txt).not.toContain("](MEMORY_INDEX.md)");
   });
 
+  it("uses updated, then created, then the file modification date", () => {
+    const timestamp = new Date("2026-01-15T12:34:56Z");
+    const cases = [
+      {
+        name: "both",
+        dates: { created: "2026-02-01", updated: "2026-03-01" },
+        expected: "2026-03-01",
+      },
+      { name: "created", dates: { created: "2026-02-01" }, expected: "2026-02-01" },
+      { name: "undated", dates: {}, expected: "2026-01-15" },
+    ];
+    for (const { name, dates } of cases) {
+      const file = writeMemory(name + ".md", { name, type: "user", ...dates }, "Date fixture");
+      fs.utimesSync(file, timestamp, timestamp);
+    }
+    rebuildMarkdownIndex();
+    const rows = fs.readFileSync(indexPath(), "utf-8").split("\n");
+    for (const { name, expected } of cases) {
+      expect(rows.find((row) => row.includes(`](${name}.md)`))).toContain(`| ${expected} |`);
+    }
+  });
+
   it("is idempotent — a second rebuild reports unchanged and doesn't rewrite", () => {
     rebuildMarkdownIndex();
     const before = fs.statSync(indexPath()).mtimeMs;
