@@ -95,6 +95,113 @@ server core. Concretely:
 If you are unsure, run the server without enabling any sources. Everything
 else (MCP tools, dashboard, daily logs, search) works without the collector.
 
+## If a secret was saved in a note
+
+**Change the password, key or token first.** Only that makes every copy
+worthless. The rest cleans up, and some copies stay out of reach (see the end
+of this section).
+
+Put the old secret into a file outside the store, here `~/old-secret.txt`, one
+per line if there are several. Then search the store for it (`~/.memoria`,
+unless you set `MEMORIA_DIR`):
+
+```bash
+cd ~/.memoria
+grep -rlFf ~/old-secret.txt .                    # files that have it
+git log --all -p | grep -cFf ~/old-secret.txt    # with git: lines in the history
+```
+
+If neither search finds anything, the file does not match what was in the note.
+Expect more than one hit: the daily log often repeats a note, `MEMORY_INDEX.md`
+copies its description, and the search index (`data/memoria.sqlite`) can keep
+the text after the note is gone.
+
+**Without git sync,** take the secret out of the files under `memories/`, close
+every assistant that uses Memoria, and delete the index:
+`rm ~/.memoria/data/memoria.sqlite*`. The next start builds a new one; only the
+record of when and how often each note was read is lost. `memory_index` with
+`force=true` is not enough: the old text can stay in unused parts of the file.
+
+**With [git sync](README.md#multi-device-sync),** the history on every machine
+and on the git server has it too, and one forgotten machine can bring it back:
+its next sync merges the old history in again. So keep to this order. You need
+[`git filter-repo`](https://github.com/newren/git-filter-repo/blob/main/INSTALL.md),
+which does not come with git.
+
+1. **On every machine, close all assistants and Memoria servers, and pause any
+   scheduled sync,** until step 5 is done.
+
+2. **Sync every machine one last time.** End with the one you will use in
+   step 4, so that it has everything.
+
+   ```bash
+   cd ~/.memoria
+   git add memories && git commit -m "Last sync before the cleanup"
+   git pull --no-rebase --no-edit origin main && git push origin main
+   ```
+
+   "Nothing to commit" is fine. Fix any other error before you go on: what a
+   machine has not pushed is lost in step 3.
+
+3. **Delete the copy on every machine except that last one.** Keep the rest of
+   `data/`: the collector's key and saved logins are in it, and not in git.
+
+   ```bash
+   cd ~/.memoria && rm -rf .git memories data/memoria.sqlite*
+   ```
+
+4. **Rewrite the history on the last machine.** This replaces the secret with
+   `***REMOVED***` in every version of every file. The diff shows what changed
+   in your current notes; until you push, `git reset --hard origin/main` undoes
+   it.
+
+   ```bash
+   cd ~/.memoria && git filter-repo --force --refs main --replace-text ~/old-secret.txt
+   git diff origin/main
+   ```
+
+   **The next command overwrites the history on the git server. You cannot undo
+   it.** If git refuses with `stale info`, a machine has synced since step 2: go
+   back there.
+
+   ```bash
+   git push --force-with-lease origin main
+   ```
+
+   Then delete what git and the index still keep on this machine:
+
+   ```bash
+   git reflog expire --expire=now --all && git gc --prune=now
+   rm -f data/memoria.sqlite*
+   ```
+
+5. **Clone it afresh on the other machines:**
+
+   ```bash
+   git clone git@github.com:you/my-memoria-store.git ~/memoria-fresh
+   cp -R ~/memoria-fresh/. ~/.memoria/ && rm -rf ~/memoria-fresh
+   ```
+
+The two searches now print nothing and `0`. Repeat them once every machine has
+synced again: if you forgot one, the secret is back, and you start over. Then
+delete `~/old-secret.txt`.
+
+**What these steps do not reach:**
+
+- **The git server** hands out the old commits to anyone with access who knows
+  their hash, until it cleans up. On your own server, run `git gc --prune=now`
+  in the repository. A hosted service decides that itself; GitHub describes what
+  it keeps in [Removing sensitive data from a
+  repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+- **Backups** of the machines and the server.
+- **Chat histories.** Claude Code keeps them in `~/.claude/projects/`, Codex CLI
+  in `~/.codex/sessions/`, Gemini CLI in `~/.gemini/tmp/`. The assistant's model
+  provider has received the text as well.
+- **A bucket** that mirrors the store. Clean its files too, or the next pull
+  brings a deleted note back. With versioning on, it also keeps old versions.
+- **`data/raw/`,** if the collector brought the secret in: it archives the
+  original, encrypted.
+
 ## Deployment checklist
 
 - [ ] `MEMORIA_API_KEY`, `MEMORIA_OAUTH_CLIENT_SECRET`, `MEMORIA_ENCRYPTION_KEY` set, all distinct, generated with a CSPRNG, injected from a secret manager — never committed, never on a command line.
@@ -102,7 +209,7 @@ else (MCP tools, dashboard, daily logs, search) works without the collector.
 - [ ] TLS terminated in front of the server; `HOST_BIND` left on loopback unless LAN exposure is intended.
 - [ ] The store directory / bucket / private repo is access-controlled; `data/` and `memories/` are **not** in the code repo.
 - [ ] `MEMORIA_ALLOW_SHELL_SOURCES` unset.
-- [ ] Secret scanning (gitleaks) on any repo that holds your store, if you version it.
+- [ ] Secret scanning (gitleaks) on any repo that holds your store, if you version it. When it finds something: [If a secret was saved in a note](#if-a-secret-was-saved-in-a-note).
 - [ ] If you run the reference Cloud Run template: single instance, resource-scoped runtime service account, encryption key in Secret Manager (not on the bucket).
 
 ## Supported versions
