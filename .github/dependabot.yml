@@ -16,8 +16,9 @@ updates:
         dependency-type: production
         update-types: ["minor", "patch"]
     ignore:
-      # better-sqlite3 majors need a native rebuild and a Docker image check;
-      # bump it deliberately, not automatically.
+      # better-sqlite3 majors can raise the lowest Node or glibc that works
+      # (src/native-module.ts, `engines`); bump it deliberately, not
+      # automatically.
       - dependency-name: better-sqlite3
         update-types: ["version-update:semver-major"]
       # TypeScript 7 is not installable here yet: typescript-eslint (8.70.0,

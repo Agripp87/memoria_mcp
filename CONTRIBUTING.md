@@ -46,9 +46,10 @@ npm run build
 npm test
 ```
 
-Node 20+ is required (`better-sqlite3` supports nothing older); CI builds on
-Node 22 on both Ubuntu and Windows, and the Docker image runs Node 26. `better-sqlite3` is a native module, so a first install
-needs a working toolchain (build-essential / Xcode CLT / MSVC Build Tools).
+Node 22.14+ is required (`better-sqlite3` supports nothing older); CI builds on
+Node 22 on both Ubuntu and Windows, and the Docker image runs Node 26. No
+compiler is needed: `better-sqlite3` ships its compiled module for Linux, macOS
+and Windows on x64 and arm64.
 
 Useful commands, all from `mcp-server/`:
 
@@ -103,7 +104,7 @@ licensed the same way.
 
 ## Code conventions
 
-- **TypeScript, ESM, Node 20+ APIs.** `type: "module"`, `Node16` resolution —
+- **TypeScript, ESM, Node 22+ APIs.** `type: "module"`, `Node16` resolution —
   relative imports need the `.js` extension.
 - **Comments explain *why*.** The codebase's convention is a short paragraph
   above non-obvious code describing the failure it prevents (often with the date

@@ -94,9 +94,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Nothing else in CI touches the Dockerfile, so a base-image bump or a
       # native-module break reached main unverified -- the tests run on the
-      # runner's own Node, never on the image that actually ships. better-sqlite3
-      # compiles from source in the builder stage, which is exactly the step a
-      # Node major is most likely to break.
+      # runner's own Node, never on the image that actually ships. The compiled
+      # module in better-sqlite3 has to load on the image's Node and glibc.
       - name: Build the image
         run: docker build -t memoria:ci .
       # What the Dockerfile promises about the runtime image, checked as the

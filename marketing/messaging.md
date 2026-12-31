@@ -125,7 +125,7 @@ Safe to quote. Each is in the README or CHANGELOG as of 0.3.3.
 | Runs as the maintainer's daily driver since spring 2026 | README status note |
 | Two adversarial security reviews and a full code review | README status note |
 | CI runs the test suite on Ubuntu and Windows | README status note |
-| Node 20 or newer | README "Prerequisites" |
+| Node 22.14 or newer (0.3.4 and older: Node 20) | README "Prerequisites" |
 | Write-time dedup checks the three most similar memories before a write | README "Features" |
 | `memory_lint` checks contradictions, orphans, stale cross-references and index drift | README "MCP Tools" |
 | Collector data is encrypted with AES-256-GCM | README "Encryption" |
