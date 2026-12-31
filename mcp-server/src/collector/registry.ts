@@ -98,6 +98,8 @@ export interface UserAgreement {
 interface RegistryState {
   configs: Record<string, AdapterConfig>;
   checkpoints: Record<string, string>;
+  /** Source id → which mailbox its checkpoint counts in (see cursorScope). */
+  checkpointScopes?: Record<string, string>;
   customSources: CustomSourceDefinition[];
   agreement: UserAgreement | null;
   eventCounts: Record<string, number>;
@@ -235,8 +237,8 @@ export class SourceRegistry {
   private sourceOps = new Map<string, Promise<unknown>>();
   private resumeErrorsLogged = new Map<string, string>();
   private lastPolled = new Map<string, string>();
-  /** What each running source was started with (see runningSettings). */
-  private startedWith = new Map<string, string>();
+  /** What each running source was started with (see runningSettings, cursorScope). */
+  private startedWith = new Map<string, { settings: string; scope: string | undefined }>();
 
   /**
    * @param adapterModulesDir where optional adapter dependencies (imapflow,
@@ -306,7 +308,8 @@ export class SourceRegistry {
         secrets: this.storedSecrets(id),
         configured: Object.hasOwn(this.state.configs, id),
         restartNeeded:
-          this.activeAdapters.has(id) && this.startedWith.get(id) !== this.runningSettings(id),
+          this.activeAdapters.has(id) &&
+          this.startedWith.get(id)?.settings !== this.runningSettings(id),
         pollIntervalSec: config.pollIntervalSec,
         importanceThreshold: config.importanceThreshold,
       });
@@ -377,6 +380,17 @@ export class SourceRegistry {
     const settings = this.state.configs[sourceId]?.settings;
     const secrets = [...SECRET_KEYS].map((key) => settings?.[key] ?? "");
     return hashOf([this.fingerprintOf(sourceId), secrets]);
+  }
+
+  /**
+   * Which mailbox a source's cursor counts in, as a hash; undefined for a
+   * source that has no such thing. UIDVALIDITY in the cursor does not tell
+   * two servers or accounts apart: it may be the same number in both.
+   */
+  private cursorScope(sourceId: string): string | undefined {
+    const keys = this.adapters.get(sourceId)?.info.cursorSettings;
+    const settings = this.shownSettings(sourceId);
+    return keys && settings ? hashOf(keys.map((key) => String(settings[key]))) : undefined;
   }
 
   private customDetail(sourceId: string): string | null {
@@ -512,7 +526,10 @@ export class SourceRegistry {
     const wasEnabled = this.state.configs[sourceId]?.enabled === true;
     const config: AdapterConfig = { ...resolved, enabled: true };
     this.storeConfig(sourceId, config);
-    const startedWith = this.runningSettings(sourceId);
+    const startedWith = {
+      settings: this.runningSettings(sourceId),
+      scope: this.cursorScope(sourceId),
+    };
 
     // Re-enabling a running source: release the old instance (its IMAP
     // connection or SQLite handle) before re-initialising. Its live cursor
@@ -533,7 +550,8 @@ export class SourceRegistry {
     try {
       // Restore checkpoint
       const savedCheckpoint = this.state.checkpoints[sourceId];
-      if (savedCheckpoint) {
+      const otherMailbox = this.state.checkpointScopes?.[sourceId] !== startedWith.scope;
+      if (savedCheckpoint && !otherMailbox) {
         adapter.setCheckpoint(savedCheckpoint);
       } else if (adapter instanceof CustomAdapter && (this.state.eventCounts[sourceId] ?? 0) > 0) {
         // A custom source that collected under 0.2.x, which kept no record
@@ -543,6 +561,14 @@ export class SourceRegistry {
       }
 
       await adapter.init(config);
+      if (otherMailbox) {
+        // A cursor from another mailbox made the source skip new mail without
+        // an error, or read in old mail (2026-12). Cleared after the login,
+        // because a poll that the restart cut off puts its cursor back when it
+        // fails. The stored cursor stays until this mailbox has been read: a
+        // typo in the server name must not cost the place in the right one.
+        adapter.setCheckpoint("");
+      }
       this.activeAdapters.set(sourceId, adapter);
       this.startedWith.set(sourceId, startedWith);
       this.errors.delete(sourceId);
@@ -626,6 +652,10 @@ export class SourceRegistry {
    */
   private storeConfig(sourceId: string, config: AdapterConfig): void {
     const agreed = this.hasAgreement(sourceId);
+    // Older versions did not store where a cursor counts. It was read with
+    // the settings that are about to be replaced.
+    const scope = this.cursorScope(sourceId);
+    if (scope) this.state.checkpointScopes = { [sourceId]: scope, ...this.state.checkpointScopes };
     this.state.configs[sourceId] = config;
     if (agreed) this.bindAgreement(sourceId);
   }
@@ -926,8 +956,16 @@ export class SourceRegistry {
     const adapter = this.activeAdapters.get(sourceId);
     if (!adapter) return;
     const cursor = adapter.getCheckpoint();
-    if (this.state.checkpoints[sourceId] === cursor) return;
+    // Of the settings the source was started with; the stored ones may be newer.
+    const scope = this.startedWith.get(sourceId)?.scope;
+    if (
+      this.state.checkpoints[sourceId] === cursor &&
+      this.state.checkpointScopes?.[sourceId] === scope
+    ) {
+      return;
+    }
     this.state.checkpoints[sourceId] = cursor;
+    if (scope) this.state.checkpointScopes = { ...this.state.checkpointScopes, [sourceId]: scope };
     this.saveState();
   }
 

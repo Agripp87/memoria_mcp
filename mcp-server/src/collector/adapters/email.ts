@@ -19,6 +19,7 @@ export class EmailAdapter implements SourceAdapter {
     requiredPermissions: ["IMAP credentials (server, username, app password)"],
     builtIn: true,
     shownSettings: ["host", "port", "secure", "user", "mailbox"],
+    cursorSettings: ["host", "port", "user", "mailbox"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 600, // 10 minutes
@@ -136,7 +137,14 @@ export class EmailAdapter implements SourceAdapter {
             .filter((uid) => uid > this.checkpoint)
             .sort((a, b) => a - b)
             .slice(0, maxFetch);
-          if (fresh.length === 0) return events;
+          if (fresh.length === 0) {
+            // Go on from that one. UIDs only grow, so nothing is read twice.
+            // A cursor far above it was read in another mailbox (kept by older
+            // versions when the server was changed) and hid all new mail
+            // without an error (2026-12).
+            if (found && found.length > 0) this.checkpoint = Math.max(...found);
+            return events;
+          }
           range = fresh.join(",");
         }
 

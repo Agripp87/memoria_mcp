@@ -901,6 +901,111 @@ describe("consent to a built-in source covers its settings (2026-12)", () => {
     expect(stored.settings).toMatchObject({ host: "imap.example.com", password: "new" });
   });
 
+  describe("a mail position counts in the mailbox it was read in", () => {
+    const mine = { ...redirected, host: "imap.example.com", port: 993, secure: true };
+    const position = (registry: SourceRegistry) =>
+      (registry as any).adapters.get("email").getCheckpoint();
+    const enable = (registry: SourceRegistry, settings: Record<string, unknown> = {}) => {
+      registry.updateSourceConfig("email", settings, "user");
+      registry.recordAgreement("email");
+      return registry.enableSource("email", undefined, "user");
+    };
+    /** As the daemon does once a poll's events are stored. */
+    const polledUpTo = (registry: SourceRegistry, uid: string) => {
+      (registry as any).adapters.get("email").setCheckpoint(uid);
+      registry.saveCheckpoint("email");
+    };
+
+    it.each([
+      ["host", { host: "imap.new.example" }, "0"],
+      ["port", { port: 143 }, "0"],
+      ["user", { user: "kim@example.com" }, "0"],
+      ["mailbox", { mailbox: "Archive" }, "0"],
+      ["password", { password: "new" }, "1:500"],
+      ["TLS switch", { secure: false }, "1:500"],
+      ["schedule", { pollIntervalSec: 120 }, "1:500"],
+      ["way to write the port", { port: "993" }, "1:500"],
+    ])("a new %s: goes on from the right place", async (_what, change, expected) => {
+      stubbed(reg);
+      await enable(reg, mine);
+      polledUpTo(reg, "1:500");
+      await reg.disableSource("email", "user");
+      // Once in the same process and once after a restart.
+      const next = restarted();
+      for (const registry of [reg, next]) {
+        expect((await enable(registry, change)).success).toBe(true);
+        expect(position(registry)).toBe(expected);
+      }
+    });
+
+    it("a position from an older version belongs to the server stored with it", async () => {
+      write02xState("email", redirected, { checkpoints: { email: "999999" } });
+      const same = restarted();
+      await enable(same, { password: "new" });
+      expect(position(same)).toBe("999999");
+
+      write02xState("email", redirected, { checkpoints: { email: "999999" } });
+      const corrected = restarted();
+      await enable(corrected, mine);
+      expect(position(corrected)).toBe("0");
+    });
+
+    it("is still there after a typo in the server or the mailbox", async () => {
+      write02xState("email", mine, { checkpoints: { email: "500" } });
+      const after = restarted();
+      const email = (after as any).adapters.get("email");
+      const login = email.init;
+      email.init = async () => {
+        throw new Error("getaddrinfo ENOTFOUND imap.exmaple.com");
+      };
+      expect((await enable(after, { host: "imap.exmaple.com" })).success).toBe(false);
+      email.init = login;
+      expect((await enable(after, { host: "imap.example.com" })).success).toBe(true);
+      expect(position(after)).toBe("500");
+
+      // This one passes the login; only the polls fail, so nothing is saved.
+      expect((await enable(after, { mailbox: "Archvie" })).success).toBe(true);
+      expect(position(after)).toBe("0");
+      expect((await enable(after, { mailbox: "INBOX" })).success).toBe(true);
+      expect(position(after)).toBe("500");
+    });
+
+    it("is not brought back by a poll that the restart cut off", async () => {
+      stubbed(reg);
+      await enable(reg, redirected);
+      polledUpTo(reg, "1:999999");
+      const email = (reg as any).adapters.get("email");
+      const login = email.init;
+      email.init = async (config: any) => {
+        // What the daemon does when a poll fails. The old connection is
+        // closed by now, the new one not open yet.
+        email.setCheckpoint("1:999999");
+        await login(config);
+      };
+      expect((await enable(reg, mine)).success).toBe(true);
+      expect(position(reg)).toBe("0");
+    });
+
+    it("of a running source stays with the server it still reads", async () => {
+      stubbed(reg);
+      await enable(reg, redirected);
+      polledUpTo(reg, "1:999999");
+      // Stored, but not in use before the next start: these polls are the old server's.
+      reg.updateSourceConfig("email", mine, "user");
+      polledUpTo(reg, "1:1000000");
+      const next = restarted();
+      await next.restoreEnabledSources();
+      expect(logins.at(-1)).toMatchObject({ host: "imap.example.com" });
+      expect(position(next)).toBe("0");
+
+      // The same number in both mailboxes is still two positions.
+      polledUpTo(next, "1:1000000");
+      const later = restarted();
+      await later.restoreEnabledSources();
+      expect(position(later)).toBe("1:1000000");
+    });
+  });
+
   it("says when a running source does not use the stored settings yet", async () => {
     stubbed(reg).updateSourceConfig("email", redirected, "user");
     reg.recordAgreement("email");

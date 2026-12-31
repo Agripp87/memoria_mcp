@@ -59,6 +59,11 @@ export interface AdapterInfo {
    * the page: never list a password or token.
    */
   shownSettings?: readonly string[];
+  /**
+   * Those of the shownSettings that say which mailbox the cursor counts in.
+   * When one of them changes, the source starts like a new one.
+   */
+  cursorSettings?: readonly string[];
   /** Default config */
   defaultConfig: AdapterConfig;
 }
