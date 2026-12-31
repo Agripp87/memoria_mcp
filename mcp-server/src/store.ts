@@ -53,7 +53,29 @@ export interface SearchResult {
 // Max chunks scanned for semantic candidate selection per query. Personal
 // stores are well under this; larger stores degrade gracefully (still better
 // than keyword-only candidates). Override with MEMORIA_VECTOR_SCAN_CAP.
-const VECTOR_SCAN_CAP = parseInt(process.env.MEMORIA_VECTOR_SCAN_CAP || "5000", 10);
+const DEFAULT_VECTOR_SCAN_CAP = 5000;
+const VECTOR_SCAN_CAP = scanCapFromEnv();
+
+/**
+ * MEMORIA_VECTOR_SCAN_CAP, or the default when it is not a whole number in
+ * digits. A bare parseInt read it until 2026-12: "abc" became NaN, which made
+ * every search throw, and "5,000" became a cap of 5. Startup mentioned neither.
+ *
+ * 0 is valid and turns the scan off. Keyword matches and recently used chunks
+ * are then the only candidates (still ranked with their vectors), and
+ * memory_search's coverage note says that nothing was scanned.
+ */
+function scanCapFromEnv(): number {
+  const raw = process.env.MEMORIA_VECTOR_SCAN_CAP;
+  if (!raw) return DEFAULT_VECTOR_SCAN_CAP;
+  // Not Number() alone: it reads a blank value as 0, which is "scan off".
+  if (/^\s*\d+\s*$/.test(raw)) return Number(raw);
+  process.stderr.write(
+    `Memoria: ignoring MEMORIA_VECTOR_SCAN_CAP=${JSON.stringify(raw)}: it must be a whole ` +
+      `number, in digits only; using the default, ${DEFAULT_VECTOR_SCAN_CAP}.\n`,
+  );
+  return DEFAULT_VECTOR_SCAN_CAP;
+}
 
 /**
  * Deterministic per-query offset into the id range for the over-cap vector

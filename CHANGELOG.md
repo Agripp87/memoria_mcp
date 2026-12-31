@@ -26,6 +26,12 @@ existing store gets a migration note here.
   `MEMORIA_VECTOR_SCAN_CAP` and advised raising it, which changes nothing. It
   now names the other provider and says how to get semantic search back. The
   note for a store above the limit is unchanged.
+- **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
+  was used unchecked: `abc` made every `memory_search` and dashboard search
+  fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
+  number in digits is now ignored with a warning at startup, and the default
+  of 5000 is used. `0` still turns the semantic scan off; the README now says
+  so.
 
 ## [0.3.4] — 2026-12-24
 
