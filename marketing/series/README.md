@@ -98,8 +98,8 @@ reads.
 1. Change the line in `scripts/ep4.txt`. A new claim needs its row in
    [facts.md](facts.md) first.
 2. Check the slides: `node src/check.mjs 4` compares the terminal lines with the
-   captured output, and `python3 src/cues.py 4 work/look` takes a picture of
-   every slide.
+   captured output, and finds output that would appear before its command.
+   `python3 src/cues.py 4 work/look` takes a picture of every slide.
 3. `python3 src/voice.py 4 work need` prints the text that has no recording yet.
    Record it and save it as `work/tts/ep4/<block>.mp3`.
 4. `python3 src/voice.py 4 work` puts the sound together, and lists every place

@@ -41,7 +41,7 @@ B: This is the Postgres decision. {+} At the top there's a short header. A name,
 C: And I don't need the product to read it.
 B: You're reading it now. Any text editor opens it, and grep finds things in it.
 C: What about the other direction? I already have a folder full of notes.
-B: Then copy them in. {plain}{+} This one has no header at all. A heading and two sentences. {+} We put it into the references folder, and we ask who has to sign off a release. {found} It takes a moment to be indexed, {+} and then it's the first result.{~.8} [C23]
+B: Then copy them in. {plain}{+} This one has no header at all. A heading and two sentences. We put it into the references folder, and we ask who has to sign off a release. {found} It takes a moment to be indexed, {+} and then it's the first result.{~.8} [C23]
 C: No import step.
 B: Not for Markdown. A header does help. Without one, a note gets a middle importance, and no tags. But you can start with what you have. [C23]
 C: {file:1} Now let's say a note is wrong. The team has moved to two database servers, and the Postgres note doesn't know that.
