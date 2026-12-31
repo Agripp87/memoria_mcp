@@ -11,6 +11,16 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
+  It now sets `required = true`: without it, Codex waits about a second for
+  the server and then starts without the memory, silently. With the
+  documented `npx` command that happened in 6 of 20 runs. The section also
+  says to run the server once before adding it, how to check that the memory
+  is there, and that the model gets one line about the server, not all 17
+  tools.
+
 ## [0.3.4] — 2026-12-24
 
 A listing-only release: no server code changed since 0.3.3.
