@@ -127,14 +127,14 @@ class Film:
         elif s.last != tag:
             for k in range(3): buf[k][:] = cur[k]
         typed = m['typed'] if same and st['step'] == prev['step'] + 1 else []
-        if typed:                                               # the command appears letter by letter
-            T = min(1.9, .024 * len(typed)); n = int(len(typed) * min(1, d / T))
-            if n < len(typed):
-                p = s.get(prev['key'])
-                for x0, y0, x1, y1 in typed[n:]:
+        if typed:                                               # the command appears letter by letter, and its output when it is finished
+            L = len(typed); T = min(1.9, .024 * L); n = int(L * min(1, d / T)); wait = [r[:4] for r in m['held'] if d < T * r[4] / L + (.2 if r[4] == L else 0)]
+            if n < L or wait:
+                p = s.get(prev['key']); w = s.get(st['key'] + '-wait'); a = ease(min(1, d / fade))
+                for x0, y0, x1, y1 in wait + typed[n:]:
                     x0 -= x0 % 2; y0 -= y0 % 2; x1 += x1 % 2; y1 += y1 % 2
-                    for k in range(3): q = 1 if k == 0 else 2; buf[k][y0 // q:y1 // q, x0 // q:x1 // q] = p[k][y0 // q:y1 // q, x0 // q:x1 // q]
-                x0, y0, x1, y1 = typed[n]; mix(buf, (x0 - x0 % 2, y0 - y0 % 2), np.ones((((y1 - y0) // 2) * 2, 14), np.float32) * .9, COL['C']); tag = None
+                    for k in range(3): q = 1 if k == 0 else 2; sl = np.s_[y0 // q:y1 // q, x0 // q:x1 // q]; buf[k][sl] = w[k][sl] if a == 1 else (p[k][sl] + (w[k][sl].astype(np.int16) - p[k][sl]) * a + .5).astype(np.uint8)
+                x0, y0, x1, y1 = typed[n] if n < L else [typed[-1][2], typed[-1][1], 0, typed[-1][3]]; mix(buf, (x0 - x0 % 2, y0 - y0 % 2), np.ones((((y1 - y0) // 2) * 2, 14), np.float32) * .9, COL['C']); tag = None
         s.last = tag
         for h, who in enumerate('CB'):                          # the two voice meters
             lv = float(s.talk[h, min(f, s.nf - 1)]); vals = s.bars[min(f, s.nf - 1)]

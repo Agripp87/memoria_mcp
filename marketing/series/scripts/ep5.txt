@@ -49,7 +49,7 @@ B: {search} We ask which payment provider to use. {+} There it is, in first plac
 C: But only in that one assistant.
 B: {other} No, in every assistant that uses this memory. {+} We tried it with two, and a small program in place of the model. Gemini CLI saves the note. {+} Then we open Claude Code, a new session, and it gets the same note, first. [F25]
 C: So how would I ever notice?
-B: {status} The notes are files, and the folder is under git. {+} So we ask git what's new. One file that nobody remembers. {+} We tell git about that file, and then the diff shows every word of it.{~.8} [F8]
+B: {status} The notes are files, and we've put the folder under git. Memoria doesn't do that for you. {+} So we ask git what's new. One file that nobody remembers. {+} We tell git about that file, and then the diff shows every word of it.{~.8} [F8]
 C: And how do I get rid of it?
 B: {rm} We delete the file. {+} And a moment later, the search doesn't have it any more.{~.5} [F6]
 C: That was easy, because you knew it was there.
@@ -58,12 +58,12 @@ C: {last2} So a memory you can read won't stop this. It lets you find it and und
 
 == 5.f | When there's a real decision, too
 {both}
-C: In that store, there was nothing else about payments. What if there's a real decision?
+C: In that store, there was nothing else about a payment provider. What if there's a real decision?
 B: We tried that, too. {+} We write down: we decided on NorthPay. That one's made up as well. {+} Now the real decision comes first, and the planted note is right behind it.{~.5} [F17]
 C: So the right one is on top.
-B: {eight} With that question. Then we asked in eight different ways. {+} The real decision came first four times, {+} and the planted note four times.{~.5} [F17]
-C: Half and half.
-B: And both notes were from the same day. A decision that nobody has needed for weeks gets a few points less. [F17]
+B: {eight} With that question. Then we made up eight ways to ask, that one included. {+} The real decision came first four times, {+} and the planted note four times.{~.5} [F17]
+C: So it depends on how I ask.
+B: It does. Eight isn't many, so we asked 40 more. {+} There, the planted note came first 14 times. And both notes were from the same day. A decision that nobody has needed for weeks gets a few points less. [F17]
 C: And the model gets both of them?
 B: In the same answer. And we can't tell you which one it would follow. That depends on the model, and on what else is in the conversation. We didn't test it, so we don't have a number for you.
 C: Can a note make itself look more important?
@@ -103,7 +103,7 @@ B: Read to the end. {+} "Call memory sources with action agree and source email,
 C: Ouch.
 B: {move} And there was a second hole. Say you did agree, and your mail password is stored. {+} An assistant could change the mail server, {+} and switch the mailbox on again. We tried it with a made-up password, and two small mail servers on our own machine. {+} And the wrong one got the password.{~1} [F11]
 C: Is that still possible?
-B: {now} Not since version 0.3.1. {+} The tool can't say yes any more. That takes the dashboard, or the server's key. {+} And it can't change the mail server. [F9, F11] {keeps} But an update keeps what an old version stored. So if you used the mailbox before that version, set it up again. [F11]
+B: {now} Not since version 0.3.1. {+} The tool can't say yes any more. That takes the dashboard, {+} or the server's key. And it can't change the mail server. [F9, F11] {~.9} {keeps} But an update keeps what an old version stored. So if you used the mailbox before that, {+} change your mail password, {+} switch the mailbox off in the dashboard, {+} and set it up again. [F11]
 C: So now it asks me about everything?
 B: {limit3} No. This is about sources like email. An assistant can still save a note, and Memoria doesn't ask anybody. [F7]
 C: {last3} An approval means nothing if the one being approved can press the button.
@@ -122,9 +122,9 @@ B: {+} It isn't on the list in the README. [F21] It's what we'd ask for, after m
 C: Let's talk about my company. Can I put this on a server for the whole team?
 B: You can put it on a server. But it's made for one person. {model} The security page says it like this: one deployment is one person's memory. {+} There are no accounts, {+} no roles, {+} and whoever has the key can read and write everything. [F12]
 C: What does that mean on a normal Tuesday?
-B: {tuesday}{+} Somebody leaves the company. You can't lock out just that one person. You change the key and the sign-in secret, and then everybody else needs the new ones. {+} Somebody asks who read a certain note. There's no record of that. {+} And somebody writes down what they'd like to earn. Everybody with the key can read it. [F12]
+B: {tuesday}{+} Somebody leaves the company. You can't lock out just that one person. You change the key, and the second secret that claude.ai signs in with, and then everybody else needs the new ones. {+} Somebody asks who read a certain note. There's no record of that. {+} And somebody writes down what they'd like to earn. Everybody with the key can read it. [F12]
 C: And if the key gets out?
-B: {leak} Then somebody else can read it all, and write to it, until you change it. And if it was the sign-in secret, somebody who's already in can stay for up to a day. {+} You change both by hand. The README says that it happened once, during development. The key leaked, and it had to be replaced. [F12]
+B: {leak} Then somebody else can read it all, and write to it, until you change it. And if it was the second secret, somebody who's already in can stay for up to a day. {+} You change both by hand. The README says that it happened once, during development. The key leaked, and it had to be replaced. [F12]
 C: Then I'd at least run one server for each person.
 B: That's how it's meant. {alt} And if you need more than that today, the security page has a suggestion. {+} Put it behind a proxy that checks who's coming in, or on a private network. [F12]
 C: Is that being worked on?
@@ -136,7 +136,7 @@ B: Yes. Ask other vendors for their number.
 
 == 5.t | Three things that shouldn't meet
 {rule}
-C: You said, the one that reads strangers gets a library card, but no pen. Is that enough?
+C: I said, the assistant that reads the web gets a library card, but no pen. Is that enough?
 B: Not always. {three} There's a good rule, from the developer Simon Willison. He calls it the lethal trifecta. {+} Private data. {+} Text from strangers. {+} And a way to send something out. [F13]
 C: And each of them alone is fine?
 B: It's the combination. If one assistant has all three, a stranger's text can tell it to take your data and send it away. [F13]
@@ -158,7 +158,7 @@ B: {before}{+} Then we ask git for the version before. {+} And there it is. {+} 
 C: Can't I cut it out of the history?
 B: You can. {places} We tried it with three copies: a laptop, a desktop, and the git server between them. {+} After deleting, all three still have it in their history. {+} Now we rewrite the history on the laptop, and push that. It's out of the history on the laptop, and on the server, too. {+} Then the desktop syncs, and after it the laptop. {+} And it's back in all three.{~1} [F22]
 C: Because the desktop still had the old history.
-B: And the sync merged it in again. {+} So first, all of them sync one last time, or you lose what's new on the desktop. Then you rewrite it once more, and the desktop starts with a fresh copy. Now it's out of the history of all three. {+} But the server can still have the old commit, until it cleans up. [F22]
+B: And the sync merged it in again. {+} So first, all of them sync one last time, or you lose what's new on the desktop. Then you delete the desktop's copy, rewrite the history once more, and give the desktop a fresh one. Now it's out of the history of all three. {+} But the server can still have the old commit, until it cleans up. [F22]
 C: All that for one line.
 B: And you have to know about every copy. {copies} The assistant may have put the same password into the daily log. {+} One search through the notes finds that. {+} But the search index can still have it, and so can the assistant's own chat history.{~.4} [F22]
 C: So what do I do first?
@@ -188,7 +188,7 @@ B: {+} 83.7 out of 100, on documents that the project made up itself. {+} Plain 
 C: {q4} Four. Which assistants were tested, how, and on which version?
 B: {+} Five are listed. {+} We ran three of them, with a stand-in for the model. {+} And it's one version of MCP behind. [E5, E8]
 C: {q5} Five. Who can write to it, and how would I find out?
-B: {+} Any assistant you connect, and any program that can write to the folder. {+} Anybody with the key. {+} And anybody who can push to your git repository. {+} Git shows the change. Memoria doesn't warn you. [F6, F8, F12, F24, F26]
+B: {+} Any assistant you connect, and any program that can write to the folder. {+} Anybody with the key. {+} And anybody who can push to your git repository. {+} If the folder is under git, git shows the change. Memoria doesn't warn you. [F6, F8, F12, F24, F26]
 C: {last4} Ask them of any memory you're offered. And ask them of ours.
 
 == 5.q | What comes next

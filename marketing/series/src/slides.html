@@ -281,22 +281,32 @@ window.show = (slide, chrome) => {
   let max = 0; document.querySelectorAll('[data-s],[data-m],[data-d],[data-type]').forEach((e) => { for (const a of ['s', 'm', 'd', 'type']) if (e.dataset[a] !== undefined) max = Math.max(max, parseInt(e.dataset[a])); });
   return { steps: max + 1, k: +k.toFixed(2), overflow: over() };
 };
-// Shows a step. Returns where typed commands and voice orbs are, in page pixels.
-window.stageAt = (n) => {
+// Shows a step. Returns where typed commands and voice orbs are, in page pixels, and which lines wait for a command to be finished.
+// With `wait`, the commands of this step are not typed yet and their output isn't there.
+window.stageAt = (n, wait = false) => {
   document.querySelectorAll('[data-s]').forEach((e) => e.classList.toggle('on', +e.dataset.s <= n));
   document.querySelectorAll('[data-m]').forEach((e) => e.classList.toggle('hl', +e.dataset.m <= n));
   document.querySelectorAll('[data-d]').forEach((e) => { const [a, b = 99] = String(e.dataset.d).split('-').map(Number); e.classList.toggle('dimmed', a <= n && n <= b); });
-  const typed = [];
+  const typed = [], held = [], done = new Map(), box = (b) => [b.left, b.top, b.right, b.bottom].map(Math.round);
   document.querySelectorAll('[data-type]').forEach((e) => {
-    e.style.opacity = +e.dataset.type <= n ? 1 : 0;
+    e.style.opacity = +e.dataset.type <= n - wait ? 1 : 0;
     if (+e.dataset.type === n && n > 0) {
       const node = e.firstChild, r = document.createRange(), out = [];
-      for (let i = 0; i < node.length; i++) { r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); if (b.width) out.push([Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]); }
-      typed.push(...out);
+      for (let i = 0; i < node.length; i++) { r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); if (b.width) out.push(box(b)); }
+      typed.push(...out); done.set(e, typed.length);
+    }
+  });
+  // Output comes after its command: a line that appears in this step, below a command typed in this step, waits for that many letters.
+  document.querySelectorAll('.mono').forEach((w) => {
+    let after = 0;
+    for (const l of w.children) {
+      const c = l.querySelector('[data-type]'), later = after && (done.has(c) || +l.dataset.s === n); l.style.visibility = later && wait ? 'hidden' : '';
+      if (later) { const b = l.getBoundingClientRect(); held.push([...box({ left: b.left - 8, top: b.top - 4, right: b.right + 8, bottom: b.bottom + 4 }), after]); }   // a highlight reaches a little beyond its line
+      if (done.has(c)) after = done.get(c);
     }
   });
   const orbs = {}; document.querySelectorAll('[data-orb]').forEach((e) => { const b = e.getBoundingClientRect(); orbs[e.dataset.orb] = [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2), Math.round(b.height)]; });
-  return { typed, orbs };
+  return { typed, held, orbs };
 };
 // All captions of a clip under each other, 200 px each, on the background they will sit on. Returns the place of every word.
 window.captionSheet = (list) => {

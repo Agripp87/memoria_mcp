@@ -26,6 +26,7 @@ videos. Nothing has been posted.
 | [2. Who owns the memory?](episodes/episode-2.md) | 18:46 | Can I read it, correct it and leave with it? |
 | [3. Does it find the right thing?](episodes/episode-3.md) | 21:02 | What does it score, on whose data, against what? |
 | [4. Which assistants can use it?](episodes/episode-4.md) | 18:36 | Which clients were tested, how, and on which protocol revision? |
+| [5. What if someone else writes to it?](episodes/episode-5.md) | 19:42 | Who can write to it, and how would I find out? |
 
 ## The clips
 
@@ -51,6 +52,10 @@ without Premium ([fact sheet, G1](facts.md#g-where-a-clip-fits)).
 | 4.2 | The note that never arrived | 1:27 | Developers | **Tue** |
 | 4.3 | Test with someone else's client | 1:16 | Developers | Mon |
 | 4.4 | The spec moved. This server hasn't yet. | 1:44 | Both | Thu |
+| 5.1 | The prompt injection that comes back | 2:03 | Leaders | Thu |
+| 5.2 | We poisoned a memory. Here is the diff. | 1:47 | Both | **Tue** |
+| 5.3 | Never let the agent approve itself | 1:42 | Developers | Fri |
+| 5.4 | Five questions for any AI memory | 1:26 | Leaders | Mon |
 
 An episode goes out on a Tuesday, together with its first clip. The other three
 follow on Thursday, Friday and Monday. If you only post five clips, take the

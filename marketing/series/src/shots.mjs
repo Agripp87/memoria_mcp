@@ -31,6 +31,8 @@ await Promise.all(Array.from({ length: LANES }, async () => {
       const m = await page.evaluate((n) => window.stageAt(n), it.step);
       await page.screenshot({ path: path.join(out, key + '.png') });
       meta[key] = { ...info, ...m };
+      // The same step before its command is typed: film.py uncovers it letter by letter.
+      if (m.typed.length) { await page.evaluate((n) => window.stageAt(n, true), it.step); await page.screenshot({ path: path.join(out, key + '-wait.png') }); }
     }
   }
 }));
