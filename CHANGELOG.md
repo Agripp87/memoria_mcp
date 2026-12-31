@@ -31,6 +31,13 @@ existing store gets a migration note here.
   passwords and tokens, and says when a running source does not use them yet.
   "Configure" starts with them, and has fields for the ones that had none,
   such as TLS and the mailbox.
+- **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
+  It now sets `required = true`: without it, Codex waits about a second for
+  the server and then starts without the memory, silently. With the
+  documented `npx` command that happened in 6 of 20 runs. The section also
+  says to run the server once before adding it, how to check that the memory
+  is there, and that the model gets one line about the server, not all 17
+  tools.
 
 ### Security
 
@@ -49,6 +56,12 @@ existing store gets a migration note here.
   from the newest message.** It went on from the place it had reached in the
   old mailbox, so it could skip new mail without an error, or read in old
   mail. A source already stuck like that picks up new mail again by itself.
+- **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
+  was used unchecked: `abc` made every `memory_search` and dashboard search
+  fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
+  number in digits is now ignored with a warning at startup, and the default
+  of 5000 is used. `0` still turns the semantic scan off; the README now says
+  so.
 
 ## [0.3.4] — 2026-12-24
 
