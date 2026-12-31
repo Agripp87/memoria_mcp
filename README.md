@@ -614,6 +614,7 @@ memoria_mcp/
         ├── embeddings.ts      # OpenAI / local MiniLM / n-gram provider
         ├── chunker.ts         # Markdown -> chunks (by size; daily logs by entry)
         ├── atomic-fs.ts       # Atomic writes + exclusive create-or-append
+        ├── memory-tree.ts     # Lists and watches memories/, skipping unreadable folders
         ├── daily-format.ts    # Daily-log headers and UTC time labels
         ├── optimize.ts        # Decay, promotion, staleness, dedup
         ├── entities.ts        # Entity-page compilation (compile-don't-retrieve loop)
