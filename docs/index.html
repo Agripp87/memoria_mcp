@@ -362,7 +362,7 @@ Moved the Atlas API job queue to Postgres
         <p class="sub" style="margin-bottom:20px">Retrieval combines embeddings with BM25 keyword search. Embeddings catch a reworded question; keywords catch the things embeddings blur, like a ticket number or an error string.</p>
         <ul class="plain">
           <li><b>Local by default.</b> Embeddings are computed on your machine with all-MiniLM-L6-v2, a one-time download of about 23 MB. Remote embeddings need an explicit setting; an API key in your environment is not consent.</li>
-          <li><b>Coverage is never silent.</b> Every result reports how many chunks were scanned.</li>
+          <li><b>Partial scans are reported.</b> Past 5,000 chunks the vector scan samples the store, and <code>memory_search</code> says how many chunks it scanned.</li>
           <li><b>The eval is in the repository,</b> with the sweeps, the controls, and a list of what it does not show.</li>
         </ul>
       </div>

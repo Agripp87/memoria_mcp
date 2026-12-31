@@ -110,7 +110,7 @@ files, and when git should refuse.
 | 9:30–11:00 | **Clip 2.3** The conflict git should not solve | Now both machines change the same line of a decision. The sync script stops, leaves each machine on its own version, and writes a note in today's log [C7]. That is on purpose. Both halves of a disagreement are not a decision. | The two versions, then the SYNC CONFLICT note. |
 | 11:00–13:15 | **Clip 2.4** 99% similar, and only one is true | Two notes on how long a login lasts: 30 minutes, and 12 hours. The embedding model scores them 99% similar [C8]. So the duplicate check stops the second one, even if it is the correction [C9]. Save it anyway, and the health check lists the pair for someone to read. It cannot tell that they disagree [C11]. | The two notes, the message with "similarity: 99.1%", then the lint report. |
 | 13:15–15:45 | How a memory store goes bad | Copies pile up, old notes stay, notes disagree. Memoria stops near copies, but a reworded one got past it in my test [C9, C10]. A note nobody has read for 60 days loses a point of importance when the decay pass runs. That pass does not run by itself unless you switch it on [C12]. | `memory_lint` and `memory_optimize` on the demo store. |
-| 15:45–18:30 | What this design costs | Sync runs when a session starts and after the assistant stops. It is not live [C15]. Above 5,000 chunks, the vector search starts to sample, and says so [C14]. Git keeps what you deleted, which is episode 5 [C13]. And one key opens all of it [F12]. | The four limits, each with its line in the docs. |
+| 15:45–18:30 | What this design costs | Sync runs when a session starts and after the assistant stops. It is not live [C15]. Above 5,000 chunks, the vector search starts to sample, and `memory_search` says so [C14]. Git keeps what you deleted, which is episode 5 [C13]. And one key opens all of it [F12]. | The four limits, each with its line in the docs. |
 | 18:30–20:00 | The question | Can I read it, correct it and leave with it? For Memoria, yes, apart from the read history. Next: does it find the right thing? | The question, then episode 3's title. |
 
 **Clip 2.1: I deleted my AI's database** (2:15)
@@ -317,16 +317,6 @@ The commands for every demo are in
 change what you say or show: who wrote the test questions (H3), who did the
 security reviews (H4), and which two clients you can film (H5).
 
-**Fix these first,** because viewers will compare the episodes with the
-repository:
-
-1. npm still has 0.3.3, while the plugin installs 0.3.4 from `main`. The server
-   code is the same. Publish 0.3.4, which is already on the
-   [launch checklist](../README.md), or say which version is on screen.
-2. The [README](../../README.md), the [website](../../docs/index.html), the
-   [messaging guide](../messaging.md) and the [launch plan](../PLAN.md) say that
-   every search result reports how much of the store was scanned. It says so only
-   when it scanned part of the store. [C14]
-3. The draft [LinkedIn post](../posts/linkedin.md) says that with git "there is
-   no service to trust". Unless you host the remote yourself, you trust whoever
-   does. [C15, D3]
+**Settle the version on screen.** npm still has 0.3.3, while the plugin installs
+0.3.4 from `main`. The server code is the same. Publish 0.3.4, which is already
+on the [launch checklist](../README.md), or say which version you are showing.
