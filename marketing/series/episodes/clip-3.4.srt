@@ -1,0 +1,142 @@
+1
+00:00:01,000 --> 00:00:04,399
+Clara: We asked vector search for incident 2291.
+
+2
+00:00:04,439 --> 00:00:06,679
+It gave us incident 2188.
+
+3
+00:00:07,439 --> 00:00:09,279
+Ben: And that’s not a bug.
+
+4
+00:00:09,620 --> 00:00:13,799
+An embedding model turns a text into
+numbers that stand for its meaning.
+
+5
+00:00:13,899 --> 00:00:17,090
+And a ticket number doesn’t
+have much meaning in it.
+
+6
+00:00:17,129 --> 00:00:19,509
+Clara: What does a plain keyword search do?
+
+7
+00:00:19,610 --> 00:00:22,309
+Ben: It puts 2291 first.
+
+8
+00:00:22,409 --> 00:00:24,449
+And so does the mix of the two.
+
+9
+00:00:24,549 --> 00:00:29,250
+That’s what Memoria uses, an open-source
+memory server for AI assistants.
+
+10
+00:00:29,539 --> 00:00:30,740
+Clara: That’s one ticket.
+
+11
+00:00:30,840 --> 00:00:31,759
+Is there more?
+
+12
+00:00:31,909 --> 00:00:34,550
+Ben: The project’s test has
+36 questions that are
+
+13
+00:00:34,590 --> 00:00:38,009
+just an exact name or number,
+or close to it.
+
+14
+00:00:38,049 --> 00:00:40,509
+How often does the right note come first?
+
+15
+00:00:40,789 --> 00:00:43,990
+With vectors and nothing else, 22 times.
+
+16
+00:00:44,189 --> 00:00:47,169
+With keywords and nothing else, all 36.
+
+17
+00:00:47,809 --> 00:00:50,289
+And with the mix,
+the way it’s set up today,
+
+18
+00:00:50,470 --> 00:00:51,129
+30.
+
+19
+00:00:51,370 --> 00:00:54,870
+Clara: So the keywords win,
+and the mix makes them worse.
+
+20
+00:00:55,299 --> 00:00:56,480
+Ben: On those 36.
+
+21
+00:00:56,960 --> 00:01:00,600
+Now take the 51 questions that
+ask in other words than the note.
+
+22
+00:01:00,639 --> 00:01:03,939
+Keywords score 35 out of 100.
+
+23
+00:01:04,039 --> 00:01:07,299
+Vectors score 80, and the mix 73.
+
+24
+00:01:07,600 --> 00:01:09,730
+Clara: So it turns around completely.
+
+25
+00:01:10,149 --> 00:01:12,840
+Ben: And that’s why the total
+doesn’t tell you much.
+
+26
+00:01:12,919 --> 00:01:15,320
+Over all the questions,
+the mix and vectors
+
+27
+00:01:15,360 --> 00:01:18,960
+alone score about the same, 84 and 83.
+
+28
+00:01:19,299 --> 00:01:23,080
+The project made these questions up,
+so yours will come out differently.
+
+29
+00:01:23,340 --> 00:01:25,580
+Clara: Then why keep the keywords at all?
+
+30
+00:01:25,740 --> 00:01:27,299
+Ben: For names and numbers.
+
+31
+00:01:27,480 --> 00:01:29,040
+If your notes are full of ticket numbers
+
+32
+00:01:29,080 --> 00:01:31,480
+and error codes, test those on their own.
+
+33
+00:01:31,519 --> 00:01:33,600
+The average hides them.

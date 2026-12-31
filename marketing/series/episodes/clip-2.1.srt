@@ -1,0 +1,192 @@
+1
+00:00:01,000 --> 00:00:03,870
+Ben: This is the search database
+behind an assistant’s memory.
+
+2
+00:00:03,910 --> 00:00:06,130
+We’re going to delete it.
+
+3
+00:00:06,170 --> 00:00:08,550
+Clara: Before you do, tell me what’s in it.
+
+4
+00:00:08,619 --> 00:00:10,439
+Ben: Everything a search needs.
+
+5
+00:00:10,619 --> 00:00:14,860
+The notes, cut into pieces,
+and a list of numbers for each piece.
+
+6
+00:00:15,080 --> 00:00:19,779
+It belongs to Memoria, an open-source
+memory server for AI assistants.
+
+7
+00:00:20,259 --> 00:00:23,660
+And this is a demo, with 29 made-up notes.
+
+8
+00:00:23,960 --> 00:00:27,080
+Clara: So we need a question,
+to see if anything breaks.
+
+9
+00:00:27,500 --> 00:00:29,830
+Ben: Why did we choose Postgres over Mongo?
+
+10
+00:00:31,490 --> 00:00:34,130
+Ten results, and the decision comes first.
+
+11
+00:00:35,169 --> 00:00:36,449
+We save that list.
+
+12
+00:00:36,550 --> 00:00:37,830
+Now the delete.
+
+13
+00:00:39,330 --> 00:00:40,930
+And the folder is empty.
+
+14
+00:00:41,699 --> 00:00:45,010
+Clara: So right now,
+the assistant remembers nothing.
+
+15
+00:00:45,370 --> 00:00:47,230
+Ben: Right now it can’t search.
+
+16
+00:00:47,350 --> 00:00:50,129
+The memory is 29 Markdown
+files in the folder
+
+17
+00:00:50,169 --> 00:00:52,850
+next door, and nobody has touched those.
+
+18
+00:00:52,990 --> 00:00:55,089
+So we start the server again.
+
+19
+00:00:55,309 --> 00:00:59,249
+It finds no index, it reads the
+files, and it builds a new one.
+
+20
+00:00:59,290 --> 00:01:02,250
+“Indexed 29 memory files.”
+
+21
+00:01:02,890 --> 00:01:04,340
+That took a second or two.
+
+22
+00:01:04,379 --> 00:01:05,699
+Clara: Same question again?
+
+23
+00:01:05,860 --> 00:01:08,720
+Ben: Same question, and we
+compare the two lists.
+
+24
+00:01:09,880 --> 00:01:10,860
+No difference.
+
+25
+00:01:11,479 --> 00:01:14,180
+The same ten results, in the same order.
+
+26
+00:01:14,250 --> 00:01:15,940
+Clara: So nothing was lost.
+
+27
+00:01:16,280 --> 00:01:19,970
+Ben: I’d love to say that.
+Two things are gone for good.
+
+28
+00:01:20,110 --> 00:01:22,790
+The record of which notes
+were read, and when.
+
+29
+00:01:22,850 --> 00:01:25,270
+And what the clean-up
+had worked out from it.
+
+30
+00:01:25,310 --> 00:01:27,350
+Both were only in the database.
+
+31
+00:01:27,770 --> 00:01:29,550
+And they do count for something:
+
+32
+00:01:29,630 --> 00:01:32,470
+a note that was read recently
+ranks a little higher.
+
+33
+00:01:32,580 --> 00:01:34,840
+Clara: But it didn’t change anything here.
+
+34
+00:01:35,040 --> 00:01:35,490
+Ben: It couldn’t.
+
+35
+00:01:35,530 --> 00:01:40,450
+The store was new, and nobody had read
+anything in it before that first search.
+
+36
+00:01:40,610 --> 00:01:43,990
+In a store you’ve used for a year,
+the order could change.
+
+37
+00:01:44,250 --> 00:01:46,610
+Clara: And which of the two do I back up?
+
+38
+00:01:46,650 --> 00:01:47,550
+Ben: The files.
+
+39
+00:01:47,810 --> 00:01:49,810
+The search can be built from them again.
+
+40
+00:01:50,050 --> 00:01:54,390
+The read history can’t, so copy the
+database too if you care about that.
+
+41
+00:01:54,470 --> 00:01:56,330
+Clara: I like this as a test, though.
+
+42
+00:01:56,470 --> 00:01:58,350
+I can ask any vendor for it.
+
+43
+00:01:58,390 --> 00:02:03,130
+Show me the index, show me the memory,
+and delete the first one while I watch.
+
+44
+00:02:03,490 --> 00:02:07,570
+Ben: If you can delete the index and keep
+the memory, you own the memory.

@@ -1,0 +1,166 @@
+1
+00:00:01,000 --> 00:00:01,850
+Clara: Two notes.
+
+2
+00:00:02,169 --> 00:00:04,629
+One says a login lasts 30 minutes,
+
+3
+00:00:04,730 --> 00:00:06,170
+the other says 12 hours.
+
+4
+00:00:06,210 --> 00:00:10,230
+The embedding model
+calls them 99% similar.
+
+5
+00:00:10,500 --> 00:00:12,129
+Ben: And it isn’t broken.
+
+6
+00:00:12,570 --> 00:00:14,830
+An embedding model turns
+a text into numbers,
+
+7
+00:00:14,870 --> 00:00:18,570
+so that texts about the same
+thing end up close together.
+
+8
+00:00:18,909 --> 00:00:22,710
+These two are about the same thing.
+They differ in two words.
+
+9
+00:00:22,860 --> 00:00:24,710
+Clara: The two words that matter.
+
+10
+00:00:25,090 --> 00:00:25,909
+Ben: To you.
+
+11
+00:00:26,029 --> 00:00:28,250
+Now watch what that does in Memoria,
+
+12
+00:00:28,289 --> 00:00:31,149
+an open-source memory
+server for AI assistants.
+
+13
+00:00:31,470 --> 00:00:33,070
+We save the first note.
+
+14
+00:00:33,129 --> 00:00:35,909
+We save the second one,
+and it gets stopped.
+
+15
+00:00:36,009 --> 00:00:40,210
+“Potential duplicates found.” 99.1%.
+
+16
+00:00:40,930 --> 00:00:43,330
+Clara: But what if the second
+one is the correction?
+
+17
+00:00:43,759 --> 00:00:45,789
+Ben: Then it just stopped the correction.
+
+18
+00:00:45,990 --> 00:00:47,049
+It can’t tell.
+
+19
+00:00:47,269 --> 00:00:51,830
+So it asks: update the old note,
+add this one anyway, or skip it.
+
+20
+00:00:51,870 --> 00:00:53,129
+We add it anyway.
+
+21
+00:00:53,169 --> 00:00:56,730
+And now both are in the store,
+and one of them is wrong.
+
+22
+00:00:56,899 --> 00:00:58,290
+Clara: Who finds that out?
+
+23
+00:00:58,330 --> 00:01:01,690
+Ben: There’s a health check.
+And under “potential contradictions”,
+
+24
+00:01:01,830 --> 00:01:03,909
+it lists exactly this pair.
+
+25
+00:01:04,789 --> 00:01:06,870
+Clara: So it does find contradictions.
+
+26
+00:01:07,630 --> 00:01:09,460
+Ben: It finds notes that look alike.
+
+27
+00:01:09,600 --> 00:01:12,900
+If both of them said 30 minutes,
+they’d be on this list too.
+
+28
+00:01:12,940 --> 00:01:16,240
+And it only goes through the
+30 most important notes,
+
+29
+00:01:16,279 --> 00:01:19,019
+so in a big store it can miss a pair.
+
+30
+00:01:19,110 --> 00:01:21,889
+Clara: Couldn’t a language model
+read the two and decide?
+
+31
+00:01:22,080 --> 00:01:23,930
+Ben: It could tell you that they disagree.
+
+32
+00:01:24,009 --> 00:01:26,789
+It can’t tell you how long a login lasts.
+
+33
+00:01:26,870 --> 00:01:29,409
+That has to come from somebody
+who knows the system.
+
+34
+00:01:29,509 --> 00:01:32,730
+Clara: And is 99% a normal number for this?
+
+35
+00:01:32,960 --> 00:01:36,049
+Ben: That is one small model
+and one pair of notes.
+
+36
+00:01:36,289 --> 00:01:37,990
+Yours can give a different number.
+
+37
+00:01:38,370 --> 00:01:40,110
+Similarity can find the pair.
+
+38
+00:01:40,509 --> 00:01:42,169
+Someone still has to read it.

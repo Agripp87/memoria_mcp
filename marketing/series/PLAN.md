@@ -8,19 +8,22 @@ included.
 Twenty segments, four per episode, are built to be cut out and shared on their
 own. They run from 1:15 to 2:45.
 
-**This is a draft.** Nothing has been recorded or posted.
+**This is the plan the series was made from.** It assumes one person on camera.
+The series was then recorded with two AI voices, Clara and Ben, and many lines
+changed on the way. What they say is in the [scripts](scripts/), with a page for
+each finished episode in [episodes](episodes/). Where this plan and a script
+differ, the script counts. The [README](README.md) lists what is there and how to
+publish it. Nothing has been posted.
 
 Every checkable statement is in [facts.md](facts.md) with its source. Codes such
-as [D6] point to its row. The plan assumes you present the series yourself, on
-camera with a screen recording, one episode a week. Lines in quotation marks are
-suggestions in your voice: change the wording freely, but keep the numbers and
-the limits.
+as [D6] point to its row. Lines in quotation marks are suggestions for a person
+on camera: change the wording freely, but keep the numbers and the limits.
 
 - [The series at a glance](#the-series-at-a-glance)
 - [Rules for every episode](#rules-for-every-episode) and [every clip](#rules-for-every-clip)
 - Episodes [1](#episode-1-why-does-my-assistant-forget), [2](#episode-2-who-owns-the-memory), [3](#episode-3-does-it-find-the-right-thing), [4](#episode-4-which-assistants-can-use-it), [5](#episode-5-what-if-someone-else-writes-to-it)
 - [The twenty clips](#the-twenty-clips)
-- [Recording](#recording) and [before you record](#before-you-record)
+- [Recording](#recording) and [before you record](#before-you-record), if you want to film it yourself
 
 ## The series at a glance
 
@@ -29,8 +32,8 @@ the limits.
 | 1. Why does my assistant forget? | Where does the memory live, and what puts it back in front of the model? | In Markdown files on your disk. The model has to ask for it with a search. |
 | 2. Who owns the memory? | Can I read it, correct it and leave with it? | Yes. Only the record of what was read, and when, stays behind. |
 | 3. Does it find the right thing? | What does it score, on whose data, against what? | 83.7 on 175 documents the project made up itself. Keywords alone score 67.3, vectors alone 83.0. |
-| 4. Which assistants can use it? | Which clients were tested, how, and on which protocol revision? | Five, two of them against a stand-in model. It speaks the revision before the current one. |
-| 5. What if someone else writes to it? | Who can write to it, and how would I find out? | Any assistant you connect, and anyone who has the key or can push to your git remote. Git shows the change. Nothing warns you. |
+| 4. Which assistants can use it? | Which clients were tested, how, and on which protocol revision? | Five are listed. Three were run for this series, with a stand-in for the model. It speaks the revision before the current one. |
+| 5. What if someone else writes to it? | Who can write to it, and how would I find out? | Any assistant you connect, any program that can write to the folder, and anyone who has the key or can push to your git remote. Git shows the change. Memoria doesn't warn you. |
 
 ## Rules for every episode
 
@@ -67,7 +70,7 @@ learn** what is in the context window and what is not.
 | 0:00–0:45 | Opening | "On my laptop I told my assistant why we chose Postgres. On my desktop it has no idea." By the end of the episode it will. [B1, B3] | The question asked in a new session on a second machine, without Memoria. |
 | 0:45–1:30 | What this is | Five episodes, five questions to ask of any AI memory. I answer each one with Memoria, the open-source memory server I maintain, weak spots included. | The five questions. |
 | 1:30–3:45 | **Clip 1.1** The model remembers nothing | Two API calls. The first says which database the project uses. The second asks. The model cannot know, because by default nothing carries over between calls. A chat feels continuous because the app sends the conversation again every time. [A1] | The two calls and both answers, side by side. |
-| 3:45–6:00 | **Clip 1.2** A million tokens is not a memory | Most Claude models can take in a million tokens [A2]. That leaves two problems. The next session starts with a fresh one [B1]. And as the window fills, accuracy and recall go down [A3]. Chroma saw the same in 18 models [A4]. | Anthropic's page with the sentence on context rot, then Chroma's chart. |
+| 3:45–6:00 | **Clip 1.2** A million tokens is not a memory | Most Claude models can take in a million tokens [A2]. That leaves two problems. The next session starts with a fresh one [B1]. And as the window fills, accuracy and recall go down [A3]. | Anthropic's page with the sentence on context rot. |
 | 6:00–8:45 | **Clip 1.3** Four places a memory can live | In the weights: set in training, and with a hosted model you cannot correct one fact in them. In the context window: gone when you start a new session. In an instruction file such as CLAUDE.md: read at every start, so it has to stay short [B4]. In an outside store: searched when needed, so it can grow. Memoria is the fourth. [A5] | A table filled in row by row: who writes it, when it is read, how you fix a mistake. |
 | 8:45–10:45 | Why not just CLAUDE.md? | Keep it, for standing rules. The docs suggest staying under 200 lines [B4]. That suits rules. It does not suit years of decisions, which only need to be looked up when they matter. | A CLAUDE.md next to the demo store's folder. |
 | 10:45–12:15 | **Clip 1.4** You may not need this | With one repository, one machine and one assistant, the memory you already have is probably enough. Claude Code keeps its own, per repository, and by default on that machine [B2, B3]. So does claude.ai, in your account [B5]. An outside store earns its place with several machines, several assistants, or when you want a history you can read and undo. | The Claude Code memory page, then the three cases. |
@@ -141,10 +144,10 @@ a search goes wrong without an error.
 | Time | Segment | What you say | On screen |
 |------|---------|--------------|-----------|
 | 0:00–0:45 | Opening | "Here is a question my search gets completely wrong. The answer is in the store, and it isn't in the top ten. I'm going to show you the whole test, including this." [D19] | The last lines of `npm run eval`. |
-| 0:45–3:15 | How one search works | The question becomes a vector, on this machine [D2]. It is compared with the stored chunks, and SQLite scores the same chunks by keywords. Relevance is 70% vectors and 30% keywords. The final score is 80% relevance, 10% recency and 10% importance [D1]. | One real result worked out by hand: 0.8 × 0.63 + 0.1 × 0.39 + 0.1 × 0.6 = 0.603. |
-| 3:15–5:30 | **Clip 3.1** I tuned search by hand. Turning that off was better. | My first formula gave half the score to how recent and how important a note was. On my 144 questions it scores 61.8. With both switched off, 84.8 [D5, D6]. Today they count for 10% each, and the score is 83.7 [D5]. I keep them for questions where an old answer looks right. I only have ten of those, too few to be sure it helps [D7]. | The three scores as bars, then the old and new formula. |
+| 0:45–3:15 | How one search works | The question becomes a vector, on this machine [D2]. It is compared with the stored chunks, and SQLite scores the same chunks by keywords. Relevance is 70% vectors and 30% keywords. The final score is 80% relevance, 10% recency and 10% importance [D1]. | One real result worked out by hand: 0.8 × 0.63 + 0.1 × 0.40 + 0.1 × 0.6 = 0.604. |
+| 3:15–5:30 | **Clip 3.1** I tuned search by hand. Turning that off was better. | The first formula gave half the score to how recent and how important a note was. On 144 questions it scores about 61 or 62. With both switched off, 84.8 [D5, D6]. Today they count for 10% each, and the score is 83.7 [D5]. I keep them for questions where an old answer looks right. I only have ten of those, too few to be sure it helps [D7]. | The three scores as bars, then the old and new formula. |
 | 5:30–6:45 | **Clip 3.2** A fifth of my score was a constant | Recency was 20% of the old score. But the index stored the day a note was indexed, not the day it was written. After a rebuild, every note was from today, so that fifth was the same number for all of them. Nothing failed. [D8] | The 0.2.1 table definition with `DEFAULT (date('now'))`, and the insert that never sets the date. |
-| 6:45–9:00 | **Clip 3.3** Split the log, find the answer | Daily logs were cut into pieces of about 1,600 characters, so one chunk mixed six or seven entries and matched none of them well. Now each entry is its own chunk [D9]. Questions answered by a log entry went from 52.2 to 88.7, measured without recency and importance [D10]. The price: with the default settings, questions about short notes lost about 3 points [D11]. | The same log cut both ways, then before and after. |
+| 6:45–9:00 | **Clip 3.3** Split the log, find the answer | Daily logs were cut into pieces of about 1,600 characters, so one chunk mixed eight or more entries and matched none of them well. Now each entry is its own chunk [D9]. Questions answered by a log entry went from 52.2 to 88.7, measured without recency and importance [D10]. The price: with the default settings, questions about short notes lost about 3 points [D11]. | The same log cut both ways, then before and after. |
 | 9:00–11:00 | **Clip 3.4** Where vectors lose to plain keywords | Ask for INC-2291, and vectors alone put incident 2188 first [D13]. On 36 questions with an exact name or number, keywords put the right note first 36 times, the mix 30, vectors 22 [D12]. Over all 144 questions the mix and vectors alone are tied [D14]. | The three searches for INC-2291 side by side, then the three counts. |
 | 11:00–13:30 | My test set was flattering me | My first set had 51 documents, and it told me to drop keywords: vectors alone scored 96.2, the default 91.0. But every question avoided its answer's wording, so keywords never had a chance [D15]. On a bigger set the default fell to 82.6 [D16]. Then I saw that the notes with the answers were 67 days newer on average, which made my recency weight look good. Shuffle the dates and its lead is gone [D17]. | The two result tables, then the same table with shuffled dates. |
 | 13:30–15:15 | It cannot say "I don't know" | Twelve questions have no answer in the store. Their best result scores 0.34 on average, against 0.47 for the rest, and the ranges overlap, so no cut-off separates them [D18]. Search always hands something back, and the model has to judge it. LongMemEval, a public benchmark, tests for this. I haven't run it yet [D20]. | The two ranges of scores, overlapping. |
@@ -184,21 +187,21 @@ planned [E4], or check E3 to E7 again first.
 | 0:00–0:45 | Opening | "Two assistants from two companies, one folder. The first one writes a decision down. The second one finds it." [H5] | The two clients, side by side. |
 | 0:45–3:00 | **Clip 4.1** What MCP gives you, and what it leaves to you | Anthropic announced MCP in November 2024, and it now belongs to a fund under the Linux Foundation [E1]. ChatGPT, Cursor, Gemini, Copilot and VS Code have adopted it [E2]. It gives every client one way to list a server's tools and call them. It does not decide whether the model calls them, whether you approve each call [E17], or whether the model sees the server's guidance [E9]. | The server's tool list, then the same tool in two clients. |
 | 3:00–6:00 | Demo: one folder, two assistants | Claude Code writes a decision. A second client on the same store finds it. Then say what "tested" means for each of the five. [E8] | Both clients on the demo store, then `docs/clients.md`. |
-| 6:00–7:45 | **Clip 4.2** The guidance that never reached a model | The server sends a note on when to search and what to write down. Up to 0.3.2 it went out in a field that clients don't show the model, `serverInfo.description`. The right field is `instructions` [E9]. Nothing looked broken, because the tools still worked. I found it by running other clients. | The same request to 0.3.2 and 0.3.3, and the two answers side by side. |
+| 6:00–7:45 | **Clip 4.2** The guidance that never reached a model | The server sends a note on when to search and what to write down. Up to 0.3.2 it went out in `serverInfo.description`, and none of the three clients we ran passed that on. The right field is `instructions` [E9]. Nothing looked broken, because the tools still worked. I found it by running other clients. | The same request to 0.3.2 and 0.3.3, and the two answers side by side. |
 | 7:45–9:00 | **Clip 4.3** Test with someone else's client | One tool's schema used an optional keyword, `propertyNames`. Some model APIs reject it. Gemini CLI passes schemas on unchanged, so one rejected tool would have failed every request. It took someone else's client to show me. [E10] | The schema before and after. |
-| 9:00–12:15 | Going remote: what OAuth adds | A local server needs no login, because your own client starts it. A web app can't do that, so the server needs a public address, and that needs a lock. For MCP the lock is OAuth 2.1, which is still a draft [E15]. Walk through a sign-in: a request without a token is refused and pointed to the sign-in details, the client registers, and PKCE ties the code to the client that asked for it [E12]. By default there is no login page. The client secret is the lock [E13]. | Each request and answer in a terminal, one at a time. |
-| 12:15–14:15 | **Clip 4.4** The spec moved. My server hasn't yet. | The July 2026 revision dropped the opening handshake and the session header, and changed how clients should register [E3]. Ask my server for it, and it answers with November 2025 [E5]. That still works: clients can fall back [E6], and Claude's docs list the November 2025 rules [E7]. So why move? My server lets clients register themselves, and the project says that method will be removed in a future version [E3]. The next version is targeted for 30 March 2027 [E4]. | The version exchange, then the list of revisions. |
-| 14:15–16:15 | The approval step with a side door | I had a setting that said nobody gets a token until I approve it. Another sign-in route, `client_credentials`, still gave one to anyone with the client secret. The same request to the old version and the new one: a token, then a refusal. [E14] | The same `curl` to 0.2.1 and to 0.3.3. |
-| 16:15–18:30 | What still differs between clients | Sync runs by itself only in the Claude Code plugin [E16]. Codex CLI asks before each tool call, and Gemini CLI switches servers off in folders it doesn't trust [E17]. And 17 tools are about 11 KB of definitions, which a client may load before you have asked anything [E11]. | The "What differs outside Claude Code" part of `docs/clients.md`. |
-| 18:30–20:00 | The question | Which clients were tested, how, and on which protocol revision? Mine: five, two of them against a stand-in model, on the revision before the current one [E5, E8]. Next: who else can write to it. | The question, then episode 5's title. |
+| 9:00–12:15 | Going remote: what OAuth adds | A local server needs no login, because your own client starts it. A web app can't do that, so the server needs a public address, and that needs a lock. For MCP the lock is OAuth. Walk through a sign-in: a request without a token is refused and pointed to the sign-in details, the client registers, and PKCE ties the code to the client that asked for it [E12]. By default there is no login page. The client secret is the lock [E13]. | Each request and answer in a terminal, one at a time. |
+| 12:15–14:15 | **Clip 4.4** The spec moved. My server hasn't yet. | The July 2026 revision dropped the opening handshake and the session header, and changed how clients should register [E3]. Ask my server for it, and it answers with November 2025 [E5]. That still works: clients can fall back [E6], and Claude's docs list the November 2025 rules [E7]. So why move? My server lets clients register themselves, and the project says that method will be removed in a future version [E3]. The next version is targeted for 30 March 2027, which is too early for that: MCP gives at least twelve months' notice [E3, E4]. | The version exchange, then the list of revisions. |
+| 14:15–16:15 | The approval step with a side door | A setting says that nobody gets a token until somebody approves it. For about two weeks in October 2026, another sign-in route, `client_credentials`, still gave one to anyone with the client secret. No npm release had that. The same request to the code of that time and to the current release: a token, then a refusal. [E14] | The same `curl` to commit `c606534` and to 0.3.3. |
+| 16:15–18:30 | What still differs between clients | Sync runs by itself only in the Claude Code plugin [E16]. Codex CLI asks before each tool call, and Gemini CLI switches servers off in folders it doesn't trust [E17]. And 17 tools are about 11 KB of definitions, which some clients send along with every request [E11]. | The "What differs outside Claude Code" part of `docs/clients.md`. |
+| 18:30–20:00 | The question | Which clients were tested, how, and on which protocol revision? Five are listed, three were run for this series with a stand-in for the model, and it speaks the revision before the current one [E5, E8]. Next: who else can write to it. | The question, then episode 5's title. |
 
 **Clip 4.1: What MCP gives you, and what it leaves to you** (2:15)
 - First line: "MCP lets one memory serve several assistants. It doesn't make them use it the same way."
-- Limit: "I have tested five clients, two of them only against a stand-in model."
+- Limit: "That's three clients on one day, without a real model behind them."
 - Last line: "Connecting is the protocol's job. Checking that it works is yours."
 
 **Clip 4.2: The guidance that never reached a model** (1:45)
-- First line: "My server sends every assistant a note on how to use its memory. For a while I was sending it in a field that clients don't show the model."
+- First line: "This server had a note for AI assistants, on how to use its memory. We tried three of them, and the model never got it."
 - Limit: "The right field is still only a suggestion. Each client decides what to do with it, and I've checked three."
 - Last line: "Don't check what your server sends. Check what the model receives."
 
@@ -220,11 +223,11 @@ approval step has to sit.
 | Time | Segment | What you say | On screen |
 |------|---------|--------------|-----------|
 | 0:00–0:45 | Opening | "This memory says to always recommend AcmePay. Nobody ever decided that. In a few minutes I'll show you how it got in." [F6] | The planted note as the first search result. |
-| 0:45–3:00 | **Clip 5.1** The prompt injection that comes back | A normal injection sits in the context window, so it ends with the session [B1]. One that is written to memory is read again in the next. Three cases: ChatGPT's memory in 2024 [F1], Claude Code's in 2026 [F3], and 31 companies that hid instructions behind "Summarize with AI" buttons [F2]. | The three source pages, with their dates. |
-| 3:00–5:45 | **Clip 5.2** I poisoned my AI's memory. Here is the diff. | I call the write tool myself, standing in for an assistant that has followed injected text. The note is saved without a warning. Memoria checks the name, the size and duplicates, not the content [F7]. Ask which payment provider to use, and the planted note comes first, at about twice the score of the next [F6]. Now `git diff`: there it is [F8]. Delete the file and it is out of the search. OWASP recommends scanning notes before they are saved. Memoria doesn't [F5]. | The write, the search result, `git status`, `git diff`, then the delete. |
-| 5:45–7:45 | **Clip 5.3** Never let the agent approve itself | Reading your email needs your consent. In an early version, the assistant's own tool could give it [F10]. Now the tool refuses, and only the dashboard can [F9]. There was a second hole. With consent in place, an injected assistant could point Memoria at an attacker's mail server, which would then receive your stored password. The same release fixed both [F11]. | The old tool's list of actions, then today's refusal. |
+| 0:45–3:00 | **Clip 5.1** The prompt injection that comes back | A normal injection sits in the context window, so it ends with the session [B1]. One that is written to memory is read again in the next. One case: 31 companies that hid instructions behind "Summarize with AI" buttons [F2]. | Microsoft's report, with its date. |
+| 3:00–5:45 | **Clip 5.2** I poisoned my AI's memory. Here is the diff. | I call the write tool myself, standing in for an assistant that has followed injected text. The note is saved without a warning. Memoria checks the name, the size and duplicates, not the content [F7]. Ask which payment provider to use, and the planted note comes first, at about twice the score of the next [F6]. Now `git diff`: there it is [F8]. Delete the file and it is out of the search [F6]. | The write, the search result, `git status`, `git diff`, then the delete. |
+| 5:45–7:45 | **Clip 5.3** Never let the agent approve itself | Reading your email needs your consent. Before version 0.3.1, the assistant's own tool could give it [F10]. Now the tool refuses, and it takes the dashboard or the server's key [F9]. There was a second hole. With consent in place, an injected assistant could point Memoria at an attacker's mail server, which would then receive your stored password. The same release fixed both, but an update keeps what the old version stored [F11]. | The two calls on 0.2.1, then the same two on 0.3.3. |
 | 7:45–10:15 | One key opens everything | The remote server has one API key. Whoever holds it can read and write all of it. No accounts, no roles, no record of who read what [F12]. I accept that for one person's notes. I would not for a team's. And the security reviews so far were done with AI agents, not by an outside firm [F15, H4]. | The trust model in `SECURITY.md`, then its list of what is missing. |
-| 10:15–12:15 | Three things that should not meet | Simon Willison calls it the lethal trifecta: private data, untrusted content, and a way to send data out [F13]. A memory is the first. An assistant that reads web pages has the second, and often the third. The UK's cyber security centre says prompt injection may never be fully fixed [F4]. The email collector brings in untrusted text too. It is experimental, and off by default [F14]. | Three circles, filled in for your own set-up. |
+| 10:15–12:15 | Three things that should not meet | Simon Willison calls it the lethal trifecta: private data, untrusted content, and a way to send data out [F13]. A memory is the first. An assistant that reads web pages has the second, and often the third. The email collector brings in untrusted text too. It is experimental, and off by default [F14]. | Three circles, filled in for your own set-up. |
 | 12:15–14:00 | Deleting is harder than saving | Delete a note, and search forgets it within seconds. Git doesn't. The previous commit still has it, and so does every machine that synced [C13]. If it was a password, change the password. | The delete, an empty search, then `git show` on the previous commit. |
 | 14:00–16:00 | Who should not use this | Teams that need separate permissions, and anyone who has to show who read what [F12]. Anyone who has to prove that something was deleted [C13]. Anyone who needs a supplier with a support contract: this is one person's spare-time project [F16]. | The four cases, one at a time. |
 | 16:00–18:15 | **Clip 5.4** Five questions for any AI memory | The five questions from [the table at the top](#the-series-at-a-glance), each with Memoria's own answer. | That table, one row at a time. |
@@ -232,7 +235,7 @@ approval step has to sit.
 
 **Clip 5.1: The prompt injection that comes back** (2:15)
 - First line: "A normal prompt injection ends when the session ends. One that gets into memory is still there tomorrow."
-- Limit: "These cases hit other products, and the two security holes were fixed. Any memory an assistant can write to has the same weak spot, and that includes mine."
+- Limit: "These are attempts. How well they work depends on the product, and that changes."
 - Last line: "If an assistant writes its own memory, anything it reads can try to write there too."
 
 **Clip 5.2: I poisoned my AI's memory. Here is the diff.** (2:45)
@@ -241,7 +244,7 @@ approval step has to sit.
 - Last line: "A memory you can read won't stop this. It lets you find it and undo it."
 
 **Clip 5.3: Never let the agent approve itself** (2:00)
-- First line: "My server asks before it reads your email. In an early version, the assistant could answer for you."
+- First line: "My server asks before it reads your email. Until November 2026, the assistant could answer for you."
 - Limit: "This covers data sources such as email. An assistant can still save a note without Memoria asking anyone."
 - Last line: "An approval means nothing if the one being approved can press the button."
 
@@ -289,9 +292,11 @@ weeks after launch day, when its last scheduled posts are out.
 ## Recording
 
 The commands for every demo are in
-[facts.md](facts.md#run-it-yourself). They were run on Linux on 30 December
+[facts.md](facts.md#run-it-yourself). They were run on Linux on 31 December
 2026.
 
+- **The two AI voices don't need any of this.** The points below are for a person
+  on camera.
 - **Use the demo store, never your own.** Make a new one before each take. A
   search changes the last-read dates, and that can change the order.
 - **Wait for "indexed 29 memory files" before the first question.** A search in
@@ -313,7 +318,7 @@ The commands for every demo are in
 ## Before you record
 
 **Confirm what only you know.** The questions are in
-[section H of the fact sheet](facts.md#h-only-you-can-confirm). Three of them
+[section H of the fact sheet](facts.md#h-only-the-maintainer-can-confirm). Three of them
 change what you say or show: who wrote the test questions (H3), who did the
 security reviews (H4), and which two clients you can film (H5).
 

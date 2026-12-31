@@ -1,0 +1,113 @@
+1
+00:00:01,170 --> 00:00:03,629
+Clara: One word in one tool
+could have broken every
+
+2
+00:00:03,670 --> 00:00:06,149
+request from another company’s assistant.
+
+3
+00:00:06,610 --> 00:00:11,540
+Ben: The tool belongs to Memoria,
+an open-source memory server for AI assistants.
+
+4
+00:00:11,959 --> 00:00:14,720
+Each of its 17 tools comes with a schema.
+
+5
+00:00:14,879 --> 00:00:17,819
+That’s the form that says
+which values it takes.
+
+6
+00:00:18,040 --> 00:00:23,259
+And in version 0.3.2, one of them
+had the word “propertyNames” in it.
+
+7
+00:00:23,300 --> 00:00:24,519
+Clara: Is that a mistake?
+
+8
+00:00:24,780 --> 00:00:27,039
+Ben: No, it’s a normal part of JSON Schema.
+
+9
+00:00:27,079 --> 00:00:31,539
+But the changelog says that
+some model APIs reject it.
+
+10
+00:00:31,579 --> 00:00:34,720
+And we looked at what Gemini
+CLI sends to the model.
+
+11
+00:00:34,780 --> 00:00:37,669
+It passes our form on,
+with that word in it.
+
+12
+00:00:37,709 --> 00:00:40,000
+Clara: So that one tool doesn’t work.
+
+13
+00:00:40,290 --> 00:00:41,729
+Ben: It’s worse than that.
+
+14
+00:00:41,769 --> 00:00:45,769
+Gemini CLI sends all 17
+tools in one request.
+
+15
+00:00:45,990 --> 00:00:50,030
+If the API refuses one of them,
+it refuses the whole request.
+
+16
+00:00:50,110 --> 00:00:52,350
+Even if you only asked about the weather.
+
+17
+00:00:52,440 --> 00:00:54,149
+Clara: Did that happen to anybody?
+
+18
+00:00:54,259 --> 00:00:55,209
+Ben: We don’t know.
+
+19
+00:00:55,250 --> 00:00:57,490
+It was found with a
+stand-in for the model,
+
+20
+00:00:57,530 --> 00:01:00,209
+and it was never tried
+against Google’s own service.
+
+21
+00:01:00,370 --> 00:01:03,870
+Since version 0.3.3, the word is gone.
+
+22
+00:01:04,069 --> 00:01:07,949
+The tool takes the same values as
+before, so nobody lost anything.
+
+23
+00:01:08,180 --> 00:01:10,859
+Clara: And how do I find something
+like that in mine?
+
+24
+00:01:10,899 --> 00:01:14,040
+Ben: Your own client is the one
+test you’ve already passed.
+
+25
+00:01:14,120 --> 00:01:15,519
+Run somebody else’s.

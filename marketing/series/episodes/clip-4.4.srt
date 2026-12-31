@@ -1,0 +1,155 @@
+1
+00:00:01,000 --> 00:00:06,279
+Ben: MCP changed in July 2026, and this
+server doesn’t speak the new version.
+
+2
+00:00:06,519 --> 00:00:10,039
+Here’s why it still works,
+and why it still has to move.
+
+3
+00:00:10,079 --> 00:00:11,889
+Clara: And which server is that?
+
+4
+00:00:11,929 --> 00:00:15,669
+Ben: Memoria, an open-source memory
+server for AI assistants.
+
+5
+00:00:16,069 --> 00:00:18,269
+The versions of MCP are dates.
+
+6
+00:00:18,469 --> 00:00:20,109
+The current one is from 28 July
+
+7
+00:00:20,669 --> 00:00:21,789
+2026.
+
+8
+00:00:22,089 --> 00:00:24,189
+Ask Memoria for that one, and it answers
+
+9
+00:00:24,229 --> 00:00:27,149
+with the one before, from November 2025.
+
+10
+00:00:27,750 --> 00:00:28,949
+Clara: What’s the difference?
+
+11
+00:00:29,289 --> 00:00:30,569
+Ben: A big one, for a server.
+
+12
+00:00:30,609 --> 00:00:33,870
+The greeting at the start
+of a connection is gone.
+
+13
+00:00:33,949 --> 00:00:36,409
+So is the header that
+holds a session together.
+
+14
+00:00:36,609 --> 00:00:40,409
+And the way Memoria lets new
+clients register is on its way out.
+
+15
+00:00:40,449 --> 00:00:42,620
+Clara: Then why does it still work?
+
+16
+00:00:42,789 --> 00:00:44,979
+Ben: Because clients can go back a version.
+
+17
+00:00:45,139 --> 00:00:47,840
+We took the official library
+for TypeScript, and told it:
+
+18
+00:00:47,879 --> 00:00:51,379
+the newest version,
+or an older one if you have to.
+
+19
+00:00:51,479 --> 00:00:55,699
+It connected with the November version,
+and listed all 17 tools.
+
+20
+00:00:55,979 --> 00:00:59,379
+Then we told it: only the
+newest. And it refused.
+
+21
+00:01:00,309 --> 00:01:03,429
+Clara: So it works as long as the
+other side is patient.
+
+22
+00:01:04,000 --> 00:01:04,699
+Ben: Yes.
+
+23
+00:01:04,739 --> 00:01:09,079
+And for signing in, Claude’s own
+documentation lists three versions.
+
+24
+00:01:09,459 --> 00:01:11,839
+The newest of them is November 2025.
+
+25
+00:01:12,399 --> 00:01:13,919
+Clara: Then why bother?
+
+26
+00:01:14,179 --> 00:01:15,649
+Ben: Because of that registration.
+
+27
+00:01:16,029 --> 00:01:21,269
+The project behind MCP says the old way
+“will be removed in a future version”.
+
+28
+00:01:21,509 --> 00:01:25,149
+The next version is
+planned for 30 March 2027.
+
+29
+00:01:25,489 --> 00:01:29,789
+That’s too early, because MCP gives
+at least twelve months’ notice.
+
+30
+00:01:30,149 --> 00:01:32,969
+After July 2027, it can go.
+
+31
+00:01:33,039 --> 00:01:35,239
+Clara: And if I’m watching this next summer?
+
+32
+00:01:35,349 --> 00:01:36,589
+Ben: Then check it again.
+
+33
+00:01:36,949 --> 00:01:39,449
+All of this was true on
+the date on your screen.
+
+34
+00:01:39,599 --> 00:01:42,389
+Clara: So when a product says it supports MCP,
+
+35
+00:01:42,529 --> 00:01:43,909
+ask for the date.

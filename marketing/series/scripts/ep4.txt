@@ -1,0 +1,194 @@
+# Episode 4 | Which assistants can use it?
+about: Three assistants from three companies, one folder. What MCP gives each of them, what the model really gets to see, and what the protocol's July 2026 revision changes.
+
+== open | Three assistants, one folder
+{cold}
+C: One assistant writes a decision down. {+} Two others, from two other companies, find it. And nobody copied anything. [E8]
+B: That part works. What didn't work was harder to see. {lost} The server had a note for the model, on how to use this memory. {+} We tried three assistants with the old version, and none of them had passed it on. [E9]
+C: And was there an error?
+B: No. Everything looked fine.
+{title}
+
+== what | Today's question
+{duo}
+C: This is Five Questions for Any AI Memory. I'm Clara, that's Ben. We're AI voices, and we're reading a script. Every claim has a line in a public fact sheet, and the link is under the video.
+B: Our example is Memoria, an open-source memory server for AI assistants. The Memoria project makes this series.
+C: {ask} Today's question: which assistants can use it?
+B: And how was that tested. {+} First, what the protocol does for you, and what it doesn't. {+} Then the note that got lost. {+} Then what changes when the server isn't on your own machine. {+} And at the end, a date you should ask for.
+
+== 4.1 | What MCP gives you, and what it leaves to you | clip
+{serve}
+C: MCP lets one memory serve several AI assistants. It doesn't make them use it in the same way.
+B: {mcp} MCP is the Model Context Protocol. {+} Anthropic announced it in November 2024, and in December 2025 it went to a fund under the Linux Foundation. [E1] {+} ChatGPT, Cursor, Gemini, Microsoft Copilot and Visual Studio Code have adopted it. [E2]
+C: And what does it give me?
+B: {gives} Two things that used to be different everywhere. {+} One way to ask a server which tools it has, {+} and one way to call them. Memoria, an open-source memory server for AI assistants, answers with 17 tools. {+} Search, read, write, and so on. [E11]
+C: And what does it leave to me?
+B: {leaves} More than you'd think. {+} Whether the model calls a tool at all. Anthropic's documentation says that Claude decides that on each turn. [E19] {+} Whether somebody asks you first. Codex asks before each call, unless you change that. [E17] {+} And how much of the list the model gets to see.
+C: Doesn't it get all of it?
+B: We checked. {sent} We put a small program in the place of the model. It writes down what each client sends. {+} Gemini CLI sent all 17 tools, with their full descriptions. {+} Claude Code sent the 17 names. {+} And Codex CLI sent one line about the server, and none of the tools. {+} With those two, the model has to look a tool up before it can use it. [E11]
+C: The same server, and each of the three does it in its own way.
+B: And that's three clients on one day, without a real model behind them. The next version can do it differently again. [E8]
+C: So what do I do with that?
+B: {lesson1} Connecting is the protocol's job. Checking that it works is yours.
+
+== 4.d | One folder, three assistants
+{setup}
+C: Then let's see it work.
+B: One folder of notes, on one machine. {+} And three clients. Claude Code from Anthropic, Codex CLI from OpenAI, and Gemini CLI from Google. {+} Each of them starts its own server, and all three servers work on the same folder. [E8, E20]
+C: And which models are behind them?
+B: None. {standin} The small program is in their place again. We call it the stand-in. {+} It makes the one tool call that we tell it to make, {+} and it keeps a copy of everything it was sent. So this shows that the parts fit together. {+} It doesn't show that a model would have thought of searching. [E8]
+C: Good. Go ahead.
+B: {codex}{+} We tell Codex to write a decision down: failed webhooks are tried again for 24 hours, and then we stop. {+} It calls the write tool, {+} and there's a new file in the folder.{~.8} [E8]
+C: And that's a plain text file.
+B: Like all the others. {others}{+} Now Claude Code. "How long do we keep retrying a failed webhook?" {+} It's the first result. {+} The same question in Gemini CLI. {+} First again.{~.8} [E8]
+C: And nobody exported anything.
+B: No. There's one folder, and they all read it.
+C: And if I switch to a different assistant next year?
+B: Then you add the server to the settings of the new one, and the notes stay where they are.
+C: What if all three are open at the same time?
+B: {lock} Then you have three servers on one folder. {+} The first one holds a lock and does the background work. {+} The others say so when they start, and they can still read and write. [E20]
+C: And if two of them write at the same moment?
+B: We tried that, too. {two} Two servers on one folder. {+} We send them 40 notes at once, 20 to each. {+} All 40 are saved. {+} And each server finds the notes that went to the other one.{~.5} [E22]
+C: Every time?
+B: Every time we ran it. But those were 40 different notes. {+} If both change the same note, only one version is left. {+} And both servers had answered: "Written." [E22]
+C: So which assistants can I use this with?
+B: {tested} Five are listed as tested. And that word doesn't mean the same thing for each of them. {+} Claude Code, Codex and Gemini CLI: you've just seen that, with the stand-in. {+} claude.ai: the set-up is in the README, and we didn't run it for this series. {+} Cursor: somebody checked the start in a terminal, but not the tools screen in Cursor itself. [E8]
+C: And the last line?
+B: {+} That's Kimi Code. The documentation says: this should work, but nobody has run it. [E8]
+C: I'd like to see that sentence more often.
+B: It tells you more than a logo does.
+
+== 4.2 | The note that never arrived | clip
+{arrive}
+C: This server had a note for AI assistants, on how to use its memory. We tried three of them, and the model never got it.
+B: It's Memoria, an open-source memory server for AI assistants. {note} The note says when to search, and what's worth writing down. {+} Up to version 0.3.2, it went out in a field called "description". That's where a server says what it is. {+} The field for instructions was empty. [E9]
+C: And nobody noticed?
+B: There was nothing to notice. The server started, all 17 tools were there, and there was no error. [E9]
+C: So how do you find something like that?
+B: At the other end. {received} We put a small program in the place of the model, and it writes down what the assistant sends. This is Codex, with the old version. {+} Here's everything the model is told about this server: its name. [E9]
+C: That's all?
+B: That's all. It doesn't see a tool until it looks for one. {+} And this is the new version. There's the note. {+} At first, Codex only passes on about 250 characters. So the important part has to come first.{~.4} [E9]
+C: And the other two?
+B: {grid} The same story. {+} With the old version, none of the three passed the note on. {+} With the new one, all three do. [E9]
+C: So now the model does what it says.
+B: It can. It's still a suggestion, and there are more assistants than these three. [E9]
+C: And for my own server?
+B: {lesson2} Don't stop at what your server sends. Check what the model receives.
+
+== 4.3 | Test with someone else's client | clip
+{oneword}
+C: One word in one tool could have broken every request from another company's assistant.
+B: The tool belongs to Memoria, an open-source memory server for AI assistants. {schema} Each of its 17 tools comes with a schema. That's the form that says which values it takes. {+} And in version 0.3.2, one of them had the word "propertyNames" in it. [E10]
+C: Is that a mistake?
+B: No, it's a normal part of JSON Schema. But the changelog says that some model APIs reject it. {+} And we looked at what Gemini CLI sends to the model. It passes our form on, with that word in it. [E10]
+C: So that one tool doesn't work.
+B: It's worse than that. {all17} Gemini CLI sends all 17 tools in one request. {+} If the API refuses one of them, {+} it refuses the whole request. Even if you only asked about the weather. [E10, E11]
+C: Did that happen to anybody?
+B: We don't know. It was found with a stand-in for the model, and it was never tried against Google's own service. [E10] {gone} Since version 0.3.3, the word is gone. {+} The tool takes the same values as before, so nobody lost anything. [E10]
+C: And how do I find something like that in mine?
+B: {lesson3} Your own client is the one test you've already passed. Run somebody else's.
+
+== 4.w | How to look for yourself
+{rig}
+C: You keep talking about that small program. Can I have it?
+B: It's in the folder next to the fact sheet, and it's about 60 lines long. {+} All three clients let you change the address of the model. {+} You put in the address of a little web server on your own machine. {+} It answers the way a model would, and it saves every request to a file. [E23]
+C: And the client doesn't mind?
+B: Two of them print an error, and then they carry on. [E23] {madeup} But keep the name of a real model. We made one up at first, {+} and Codex sent something quite different: all 17 tools, in full.{~.4} [E23]
+C: And what do I look for in there?
+B: {look} Three things. {+} Is every tool there, or a way to find it? {+} Is the server's note there? {+} And did the forms for the tools arrive the way you wrote them?
+C: What surprised you?
+B: The size. {weigh} We asked one short question, 38 characters. {+} The main request to the model was more than 50,000 bytes long. In all three. {+} Most of that is the client itself: its instructions, and its own tools. {+} In Gemini CLI, a bit more than a quarter of it was Memoria. In Claude Code, 2%. In Codex, half a percent. [E23]
+C: Because those two leave the descriptions out.
+B: Yes. They pay with an extra step, and Gemini CLI pays with space.
+C: Anything I should be careful with?
+B: {careful} Use a made-up key and an empty home folder. Then your own keys and settings stay out of that file. {+} But read it before you share it. The path of your folder is in there, for one. [E23] {+} And write down the version of the client. After the next update, all of this can look different.
+
+== 4.r | What a login adds
+{remote}
+C: So far, all of this was on one machine. What if I want it in the browser, in claude.ai?
+B: Then nobody starts the server for you. {+} It has to be running already, at an address that claude.ai can reach. {+} And unless you limit that, so can anybody else.
+C: So it needs a lock.
+B: {door} It does, and MCP uses OAuth for that. We'll go through it one request at a time. The server is ours, and we play the client. {+} First we just knock, without a token. {+} 401. But the answer says where to find the sign-in details.{~.5} [E12]
+C: So a client can work out the rest by itself.
+B: {meta}{+} Here's what it finds. One address to ask for a code, one to swap that code for a token, {+} and one where a new client can register. [E12]
+C: Then register.
+B: {register}{+} We say that we're called "demo". {+} And the server says: your ID is "memoria". Every client gets the same one. {+} And look at what's not in the answer. There's no secret.{~.5} [E18]
+C: Which secret?
+B: Hold that thought. {code}{+} We ask for a code. {+} Refused. The server wants a code challenge. {pkce} That's from a method called <PKCE|pixy>. {+} We make up a long random value, and send only a fingerprint of it. {+} Later we have to show the value itself. Then a stolen code is no use to anybody else. {again}{+} So we ask again, with the fingerprint. {+} And there's our code.{~.5} [E12]
+C: Wait. Where was the login page?
+B: There wasn't one.
+C: Anybody can get this far?
+B: By default, yes. [E13] {token} And now it gets interesting. {+} We take the code to the token address, without the secret. {+} "Invalid client." {+} And with the secret, and our random value. {+} There's the token. It's good for 24 hours.{~.5} [E12, E13]
+C: So everything before that was politeness, and the secret is the lock.
+B: {lockline} That's about it. {+} You paste it into claude.ai once, when you add the connector. And whoever else has it is in. {+} So treat it like a password. The project's security page says the same. [E13]
+C: And the clients in a terminal? Do they have to do all that?
+B: No. {fixed} They can send one fixed key instead. That's a single line in their settings. {+} And that key opens everything as well. What that means for a company is in episode five. [E24]
+
+== 4.s | The side door
+{gate}
+C: That's a bit thin. One secret, and no person in between?
+B: There's a setting for that. {+} With it, somebody has to approve before the server hands out a code. [E13]
+C: And does it work?
+B: Today, yes. {+} For about two weeks in October, it didn't. [E14]
+C: Tell me.
+B: {october} The setting came into the code on 13 October. We took the code from that time and switched the setting on. {+} We ask for a code. {+} "Authorization requires operator approval." Good. [E14]
+C: So it works.
+B: There's a second way to get a token. It's meant for programs that run without a person, and it only needs the secret. {+} So we try that one. {+} And there's a token.{~.8} [E14]
+C: So the front door asks for approval, and the side door doesn't.
+B: And the setting was made for the day when the secret leaks. [E13, E14]
+C: What about the person who's supposed to approve?
+B: They couldn't. The sign-in starts on another website, claude.ai. And coming from there, the browser held back the cookie that proves who they are. [E14]
+C: So it kept out the right person, and let in the wrong one. And there was no test?
+B: {passed} There was a test, and it passed. {+} It put the cookie in by hand. {+} And there was a third problem: if you started the server with Docker Compose, the setting never reached it. So it was off, and nothing told you. [E14]
+C: One setting, and three ways for it not to work.
+B: {today} All three were fixed before the next npm release, so no published package had them. But the code was on GitHub, and that's where the Docker Compose file comes from. [E14] {+} This is the same request today. {+} Refused, as long as the approval step is on. [E14]
+C: How would I have found that?
+B: {routes} By trying it from outside, on the server that's running. {+} Write down each way there is to get a token. {+} Then switch the approval on, and try them all. In a real browser, too.
+
+== 4.4 | The spec moved. This server hasn't yet. | clip
+{moved}
+B: MCP changed in July 2026, and this server doesn't speak the new version. Here's why it still works, and why it still has to move.
+C: And which server is that?
+B: {dates} Memoria, an open-source memory server for AI assistants. {+} The versions of MCP are dates. The current one is from 28 July 2026. {+} Ask Memoria for that one, and it answers with the one before, from November 2025. [E3, E5]
+C: What's the difference?
+B: {changes} A big one, for a server. {+} The greeting at the start of a connection is gone. {+} So is the header that holds a session together. {+} And the way Memoria lets new clients register is on its way out. [E3]
+C: Then why does it still work?
+B: {client} Because clients can go back a version. We took the official library for TypeScript, and told it: the newest version, or an older one if you have to. {+} It connected with the November version, and listed all 17 tools. {+} Then we told it: only the newest. {+} And it refused.{~.6} [E6]
+C: So it works as long as the other side is patient.
+B: {patient} Yes. And for signing in, Claude's own documentation lists three versions. The newest of them is November 2025. [E7]
+C: Then why bother?
+B: {why} Because of that registration. The project behind MCP says the old way "will be removed in a future version". {+} The next version is planned for 30 March 2027. That's too early, because MCP gives at least twelve months' notice. {+} After July 2027, it can go. [E3, E4]
+C: And if I'm watching this next summer?
+B: {seen} Then check it again. All of this was true on the date on your screen.
+C: {lesson4} So when a product says it supports MCP, ask for the date.
+
+== 4.v | What still differs
+{differs}
+C: Say I use three assistants with one memory. What will I trip over?
+B: {+} Sync, for one. The scripts that carry your notes between two machines run by themselves only with the Claude Code plugin. For the others, you schedule them yourself. [E16]
+C: What else?
+B: {+} Who asks you. Codex asks before each call. And when it runs without a person, it refuses, unless you've allowed it. Gemini CLI switches the server off in every folder that you haven't marked as trusted. [E17]
+C: I don't mind that.
+B: No, that's sensible. You just have to know, or you'll look for a bug. {+} And then there's the price. In Gemini CLI, 17 tools are 15 kilobytes. And they go along every time it asks the main model. [E11, E23]
+C: Can I switch some off?
+B: In some clients, yes. Cursor lets you do it one by one. [E8] {slow} And here's one that we found while we made this episode. We let the server start 12 seconds late. {+} Gemini CLI waited for it. {+} Claude Code didn't, but it told the model that the server was still starting. {+} And Codex went ahead, and told nobody. For Codex, one second late was enough. [E21]
+C: Nobody? Not even me?
+B: {silent}{+} This is what's on the screen at the end. There's a question, {+} and an answer. {+} We ran it from a script, without a person. And then nothing tells you that the memory wasn't there.{~.8} [E21]
+C: That's the lost note again.
+B: The same kind of problem. It doesn't fail, it's just not there. {required}{+} In Codex, one line in the settings changes that. With "required", it waits. {+} And if the server doesn't come, it stops and says so. [E21]
+C: And how do I notice, in general?
+B: {gerald} With a fact that nobody can guess. {+} Tell one assistant: "The office plant is called Gerald." {+} Then open the other one, and ask for the name of the plant.
+C: And if it doesn't know Gerald?
+B: Then something between those two isn't working. And you found out before it mattered.
+
+== 4.q | The question to take with you
+{question}
+C: So, the question to take with you. Which assistants were tested, how, and on which version?
+B: For Memoria: {+} Five are listed. {+} We ran three of them for this episode, with a stand-in for the model. {+} And it speaks MCP from November 2025. That's one version behind. [E5, E8]
+C: And when I ask somebody else?
+B: {askthem} Three things. {+} Which assistants have you run this with, and how? {+} Which version of MCP? You want a date. {+} And what does the model get to see?
+C: And if they show me a wall of logos?
+B: Then pick yours, and ask them to run it while you watch.
+C: {next} Next time, the last question. What if someone else writes to it?
+B: We planted a false note in this memory. It was saved without a warning. And when we asked, it came first. [F6]
+C: The fact sheet, the commands and the full transcript are linked below. Thanks for watching.

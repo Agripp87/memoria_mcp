@@ -1,0 +1,156 @@
+1
+00:00:01,000 --> 00:00:05,000
+Clara: This search gave a fifth of its
+score to how recent a note was.
+
+2
+00:00:05,299 --> 00:00:08,699
+Then the project found out that
+every note was from today.
+
+3
+00:00:09,009 --> 00:00:11,369
+Ben: This is an old version of Memoria,
+
+4
+00:00:11,409 --> 00:00:14,349
+an open-source memory
+server for AI assistants.
+
+5
+00:00:14,589 --> 00:00:17,309
+We built a new index,
+and asked one question.
+
+6
+00:00:17,349 --> 00:00:20,369
+Look at the last number in each line.
+
+7
+00:00:20,409 --> 00:00:24,329
+Recency: one, one, one, all the way down.
+
+8
+00:00:25,009 --> 00:00:27,620
+Clara: And how old are these notes really?
+
+9
+00:00:27,799 --> 00:00:30,669
+Ben: The one we asked for is 40 days old.
+
+10
+00:00:30,810 --> 00:00:32,529
+Here’s why it didn’t know that.
+
+11
+00:00:32,669 --> 00:00:34,669
+The table has a column for the date.
+
+12
+00:00:34,709 --> 00:00:37,669
+And if nobody fills it in,
+it takes today’s.
+
+13
+00:00:37,729 --> 00:00:40,190
+And this is the line that saves a note.
+
+14
+00:00:40,430 --> 00:00:41,729
+Text, file,
+
+15
+00:00:42,089 --> 00:00:42,589
+lines,
+
+16
+00:00:42,870 --> 00:00:44,009
+vector, importance.
+
+17
+00:00:44,490 --> 00:00:45,370
+No date.
+
+18
+00:00:46,159 --> 00:00:48,509
+Clara: So it’s the day the note was indexed,
+
+19
+00:00:48,629 --> 00:00:50,229
+not the day it was written.
+
+20
+00:00:50,449 --> 00:00:51,209
+Ben: And nothing failed.
+
+21
+00:00:51,250 --> 00:00:54,569
+There was no error, and the
+results looked reasonable.
+
+22
+00:00:54,709 --> 00:00:57,249
+The number was just the
+same for all of them.
+
+23
+00:00:57,289 --> 00:00:58,940
+Clara: Was that always the case?
+
+24
+00:00:59,219 --> 00:01:01,299
+Ben: Right after every rebuild.
+
+25
+00:01:01,620 --> 00:01:02,560
+In between,
+
+26
+00:01:02,699 --> 00:01:06,180
+a note’s date was the last
+day it was indexed or read.
+
+27
+00:01:06,699 --> 00:01:11,500
+Since version 0.3.0, indexing
+a note doesn’t make it new.
+
+28
+00:01:11,680 --> 00:01:13,839
+This is the same store
+and the same question
+
+29
+00:01:13,880 --> 00:01:16,759
+in a newer version,
+and the numbers are different.
+
+30
+00:01:17,919 --> 00:01:21,199
+Reading a note still counts,
+and so does coming up in a search.
+
+31
+00:01:21,320 --> 00:01:22,880
+That part is on purpose.
+
+32
+00:01:23,190 --> 00:01:24,899
+Clara: So what’s the lesson?
+
+33
+00:01:25,139 --> 00:01:26,299
+Write better tests?
+
+34
+00:01:26,669 --> 00:01:27,909
+Ben: This one’s cheaper than that.
+
+35
+00:01:27,949 --> 00:01:31,509
+A setting that does nothing
+never throws an error.
+
+36
+00:01:31,549 --> 00:01:33,810
+Check that each one changes something.

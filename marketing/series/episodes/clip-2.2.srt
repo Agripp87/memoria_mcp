@@ -1,0 +1,168 @@
+1
+00:00:01,000 --> 00:00:04,429
+Clara: A laptop and a desktop
+both wrote to today’s log.
+
+2
+00:00:04,469 --> 00:00:06,929
+Normally, git calls that a conflict.
+
+3
+00:00:07,329 --> 00:00:08,129
+Ben: It does.
+
+4
+00:00:08,289 --> 00:00:10,389
+This is an ordinary repository.
+
+5
+00:00:10,810 --> 00:00:14,289
+One new line on each side,
+at the same place in the file.
+
+6
+00:00:14,429 --> 00:00:17,589
+And git stops, and tells
+you to fix it by hand.
+
+7
+00:00:17,719 --> 00:00:20,949
+Clara: For a decision, fine. But for a log?
+
+8
+00:00:21,159 --> 00:00:23,599
+Ben: For a log it’s the wrong answer.
+
+9
+00:00:23,719 --> 00:00:27,419
+Memoria is an open-source memory
+server for AI assistants.
+
+10
+00:00:27,679 --> 00:00:31,899
+It keeps one log file per day,
+and every machine adds to it.
+
+11
+00:00:31,979 --> 00:00:34,259
+So the template for a
+new store has one line
+
+12
+00:00:34,299 --> 00:00:37,139
+for that, in a file called .gitattributes.
+
+13
+00:00:37,440 --> 00:00:42,039
+“merge=union”. It means that
+when both sides added something,
+
+14
+00:00:42,179 --> 00:00:43,339
+git keeps both.
+
+15
+00:00:43,389 --> 00:00:44,750
+Clara: That’s all of it?
+
+16
+00:00:44,889 --> 00:00:45,469
+Ben: That’s all of it.
+
+17
+00:00:45,509 --> 00:00:50,589
+So here’s the laptop, at 15:05:
+it moved the job queue.
+
+18
+00:00:50,789 --> 00:00:54,709
+And the desktop, at 15:20:
+it raised the retry limit.
+
+19
+00:00:54,889 --> 00:00:57,509
+Both of them push, and both of them pull.
+
+20
+00:00:57,729 --> 00:00:58,889
+And here’s the log.
+
+21
+00:00:59,029 --> 00:00:59,929
+Both entries.
+
+22
+00:01:00,409 --> 00:01:03,669
+No conflict markers, and the
+same file on both machines.
+
+23
+00:01:04,059 --> 00:01:08,870
+Clara: Hold on. The 15:20 entry
+is above the 15:05 one.
+
+24
+00:01:08,909 --> 00:01:10,939
+Ben: It is, and that’s the price.
+
+25
+00:01:11,240 --> 00:01:13,060
+The entries can come
+out in the wrong order,
+
+26
+00:01:13,100 --> 00:01:15,939
+and git’s manual tells
+you to check the result.
+
+27
+00:01:15,980 --> 00:01:19,259
+It says, “This tends to leave
+the added lines in the resulting
+
+28
+00:01:19,299 --> 00:01:23,360
+file in random order and the
+user should verify the result.”
+
+29
+00:01:24,079 --> 00:01:25,769
+Clara: And you’re all right with that?
+
+30
+00:01:25,919 --> 00:01:28,329
+Ben: For a log with times in it, yes.
+
+31
+00:01:28,370 --> 00:01:30,949
+You can still see what happened, and when.
+
+32
+00:01:31,029 --> 00:01:33,709
+For a file that people edit, no.
+
+33
+00:01:33,889 --> 00:01:36,309
+There, the order is part of what it says.
+
+34
+00:01:36,590 --> 00:01:40,889
+So the rule covers the logs, and one
+index that the server writes by itself.
+
+35
+00:01:41,130 --> 00:01:42,829
+The notes aren’t covered.
+
+36
+00:01:42,949 --> 00:01:46,120
+Clara: So it depends on what kind of file it is.
+
+37
+00:01:46,289 --> 00:01:49,509
+Ben: If a file is only ever added to,
+keep both sides.
+
+38
+00:01:49,549 --> 00:01:52,169
+Git already has a setting for that.

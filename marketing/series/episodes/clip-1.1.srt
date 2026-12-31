@@ -1,0 +1,168 @@
+1
+00:00:01,000 --> 00:00:04,260
+Ben: Here are two calls to the
+same model, a minute apart.
+
+2
+00:00:04,380 --> 00:00:07,380
+The first one says which
+database a project uses.
+
+3
+00:00:07,579 --> 00:00:08,960
+The second one asks.
+
+4
+00:00:09,260 --> 00:00:11,719
+Clara: And the second one can’t answer.
+
+5
+00:00:11,930 --> 00:00:15,159
+Ben: It can’t. Look at what’s
+in it. One message:
+
+6
+00:00:15,320 --> 00:00:17,080
+which database do we use?
+
+7
+00:00:17,200 --> 00:00:21,159
+The word Postgres was in the other call,
+and nothing connects the two.
+
+8
+00:00:21,500 --> 00:00:24,900
+Anthropic’s own documentation
+says it in one sentence.
+
+9
+00:00:25,200 --> 00:00:28,420
+“By default,
+the Messages API is stateless,
+
+10
+00:00:28,460 --> 00:00:31,740
+so you send the full conversation
+history with each request.”
+
+11
+00:00:32,789 --> 00:00:33,810
+Clara: Stateless.
+
+12
+00:00:34,210 --> 00:00:36,450
+Say that for the people
+who don’t write software.
+
+13
+00:00:36,819 --> 00:00:39,270
+Ben: It starts from zero every time.
+
+14
+00:00:39,470 --> 00:00:43,370
+What it knows about your private
+project is what you put in that call.
+
+15
+00:00:43,569 --> 00:00:46,289
+If it isn’t in there,
+the model doesn’t have it.
+
+16
+00:00:46,330 --> 00:00:50,340
+Clara: But I use a chat app, and it knows
+what I said five minutes ago.
+
+17
+00:00:50,509 --> 00:00:53,140
+Ben: Because the conversation gets sent again.
+
+18
+00:00:53,420 --> 00:00:57,060
+You write a second message,
+and your first one goes along with it.
+
+19
+00:00:57,160 --> 00:01:00,440
+You write a third,
+and everything before it goes too,
+
+20
+00:01:00,479 --> 00:01:02,599
+including the model’s own answers.
+
+21
+00:01:02,900 --> 00:01:04,520
+It feels like a memory.
+
+22
+00:01:04,599 --> 00:01:07,690
+It’s a transcript that keeps
+getting read from the top.
+
+23
+00:01:07,729 --> 00:01:09,350
+Clara: Every single time?
+
+24
+00:01:09,520 --> 00:01:12,960
+Ben: Every time you press enter,
+for as long as it all fits.
+
+25
+00:01:13,020 --> 00:01:16,480
+That’s why a long chat and a
+short chat feel the same to you,
+
+26
+00:01:16,520 --> 00:01:19,600
+and are a very different amount
+of reading for the model.
+
+27
+00:01:19,710 --> 00:01:22,120
+Clara: Is that how every AI service works?
+
+28
+00:01:22,390 --> 00:01:24,539
+Ben: It’s the default in Claude’s API.
+
+29
+00:01:25,080 --> 00:01:28,080
+Some services can keep
+the conversation for you.
+
+30
+00:01:28,300 --> 00:01:30,980
+OpenAI’s Responses API
+can store a response,
+
+31
+00:01:31,020 --> 00:01:33,720
+and your next call points back to it.
+
+32
+00:01:33,900 --> 00:01:35,900
+And products build memory features on top.
+
+33
+00:01:35,940 --> 00:01:39,400
+Either way, it’s stored outside the model.
+
+34
+00:01:39,530 --> 00:01:42,479
+Clara: So nothing I say changes the model itself.
+
+35
+00:01:42,860 --> 00:01:44,520
+Ben: Not while you’re talking to it.
+
+36
+00:01:44,560 --> 00:01:47,790
+What changes is the text that
+gets put in front of it.
+
+37
+00:01:47,830 --> 00:01:52,410
+Clara: So when a product says it remembers you,
+ask where that is written down.
