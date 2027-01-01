@@ -52,6 +52,18 @@ export interface AdapterInfo {
   requiredPermissions: string[];
   /** Whether the adapter is built-in or user-added */
   builtIn: boolean;
+  /**
+   * The settings that decide where a built-in source logs in and what it
+   * collects. The dashboard shows them, and consent is bound to them, so
+   * adding one here asks everybody for consent once more. They are sent to
+   * the page: never list a password or token.
+   */
+  shownSettings?: readonly string[];
+  /**
+   * Those of the shownSettings that say which mailbox the cursor counts in.
+   * When one of them changes, the source starts like a new one.
+   */
+  cursorSettings?: readonly string[];
   /** Default config */
   defaultConfig: AdapterConfig;
 }

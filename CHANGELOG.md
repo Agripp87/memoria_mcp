@@ -11,8 +11,57 @@ existing store gets a migration note here.
 
 ## [Unreleased]
 
+**Changes you will notice:**
+
+- **Built-in sources need their consent given once more.** Email, Gmail,
+  Google Calendar, Google Drive, iMessage and macOS Calendar stay off after
+  the update until you click Enable in the dashboard (Sources tab) again.
+  Before 0.3.0 an assistant could record consent and change a source's
+  settings, and the store does not say who did.
+- **If you used the email source before 0.3.0, change the mail password and
+  check the server.** The source's card in the dashboard now shows the stored
+  server, port and user.
+- **Scripts that consent to a built-in source** with a POST to
+  `/dashboard/api/sources/<id>/agree` must send the `settingsFingerprint`
+  that `GET /dashboard/api/sources` lists for it as `fingerprint`.
+
+### Changed
+
+- **The dashboard shows each built-in source's stored settings**, except
+  passwords and tokens, and says when a running source does not use them yet.
+  "Configure" starts with them, and has fields for the ones that had none,
+  such as TLS and the mailbox. Characters in a server or user name that can
+  look like ordinary letters are marked.
+- **Node 22.14 or newer is required, and glibc 2.34 or newer on Linux.** Both
+  come with better-sqlite3 13. Node 20 has had no security updates since April
+  2026. On an older Node, `npx` keeps installing 0.3.4, and a source or plugin
+  install stops with a message that names the version it needs. 32-bit ARM and
+  other platforms without a prebuilt module are no longer supported.
+- **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
+  It now sets `required = true`: without it, Codex waits about a second for
+  the server and then starts without the memory, silently. With the
+  documented `npx` command that happened in 6 of 20 runs. The section also
+  says to run the server once before adding it, how to check that the memory
+  is there, and that the model gets one line about the server, not all 17
+  tools.
+
+### Security
+
+- **Consent to a built-in source is bound to its settings**, as consent to a
+  custom source has been since 0.3.1. It stops counting when they change in
+  any way other than by you in the dashboard.
+
 ### Fixed
 
+- **"Configure" could save something else than it showed.** It always showed
+  port 993 and sent the port only if you changed it, so another stored port
+  stayed in place.
+- Settings saved in the dashboard while the source was still being enabled
+  were overwritten with the previous ones.
+- **After a change of server, port, user or mailbox, the email source starts
+  from the newest message.** It went on from the place it had reached in the
+  old mailbox, so it could skip new mail without an error, or read in old
+  mail. A source already stuck like that picks up new mail again by itself.
 - **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
   was used unchecked: `abc` made every `memory_search` and dashboard search
   fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole
@@ -32,7 +81,6 @@ existing store gets a migration note here.
   `memory_stats` now read this from the store. The note also survives a
   restart in the middle of a rebuild, and stays while a file that failed to
   index waits for its retry.
-
 - **A folder under `memories/` that cannot be read no longer stops the
   servers.** The stdio server exited before it answered the client, and died
   when a folder lost its read permission while it ran; the HTTP server
@@ -41,28 +89,12 @@ existing store gets a migration note here.
   `MEMORY_INDEX.md` is not rebuilt while it links there. On Linux every
   folder now has a file watcher of its own, because Node's recursive one
   breaks on an unreadable folder.
-
 - **Memoria installs with npm 12.** npm 12 does not run the install scripts of
   dependencies, and better-sqlite3 fetched its compiled module in one, so
   `npx -y @agrippa87/memoria-mcp` ended with "Could not locate the bindings
   file" in every client. better-sqlite3 13 ships the module in its package.
   The command stays the same, an install that npm 12 left broken is replaced
   on the next start, and no install needs a compiler any more.
-
-### Changed
-
-- **Node 22.14 or newer is required, and glibc 2.34 or newer on Linux.** Both
-  come with better-sqlite3 13. Node 20 has had no security updates since April
-  2026. On an older Node, `npx` keeps installing 0.3.4, and a source or plugin
-  install stops with a message that names the version it needs. 32-bit ARM and
-  other platforms without a prebuilt module are no longer supported.
-- **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
-  It now sets `required = true`: without it, Codex waits about a second for
-  the server and then starts without the memory, silently. With the
-  documented `npx` command that happened in 6 of 20 runs. The section also
-  says to run the server once before adding it, how to check that the memory
-  is there, and that the model gets one line about the server, not all 17
-  tools.
 
 ## [0.3.4] — 2026-12-24
 

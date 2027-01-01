@@ -288,6 +288,10 @@ The collector is an autonomous sub-agent that gathers data from personal tools a
 | **Google Calendar** | `google-calendar` | All | Google Calendar via API. Multi-calendar, attendees, meeting links, syncToken incremental sync. |
 | **Google Drive** | `google-drive` | All | Monitors selected Drive folders. Extracts text from Docs, Sheets, plain text files. |
 
+A source's card in the dashboard shows its stored settings, for email the server, port, TLS, user and mailbox, but never a password or token.
+
+> **If you used the email source before 0.3.0,** change the mail password and check the server on that card before you enable the source again. Before 0.3.0 an assistant could change a source's settings and record consent for it, so after the update every built-in source stays off until you have agreed once more.
+
 ### Google Account Setup
 
 The three Google adapters share a single set of OAuth 2.0 credentials:
@@ -329,7 +333,7 @@ In the Memoria dashboard (Sources tab), click **Enable** on `google-gmail`, agre
 memory_sources action="configure" source="google-gmail" config={ "pollIntervalSec": 600 }
 ```
 
-The same credentials work for all three Google adapters. Credentials are stored encrypted (AES-256-GCM). Leaving a credential field blank when you configure a source later keeps the stored value. Gmail skips `SPAM`, `TRASH` and the Promotions tab (`CATEGORY_PROMOTIONS`; the tab names `PROMOTIONS`, `SOCIAL`, `UPDATES` and `FORUMS` are accepted too) unless you change the exclude list.
+The same credentials work for all three Google adapters. Credentials are stored encrypted (AES-256-GCM). When you configure a source later, the form starts with the stored settings; a password, client secret or token is not shown, and leaving its field empty keeps the stored one. Gmail skips `SPAM`, `TRASH` and the Promotions tab (`CATEGORY_PROMOTIONS`; the tab names `PROMOTIONS`, `SOCIAL`, `UPDATES` and `FORUMS` are accepted too) unless you change the exclude list.
 
 **4. Google Drive folder selection:**
 

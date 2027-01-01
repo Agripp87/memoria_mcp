@@ -371,7 +371,13 @@ export function createDashboardRouter(store: MemoryStore): Router {
     try {
       const { registry } = await getCollector(store);
       const sources = registry.listSources();
-      res.json(sources);
+      // An MCP client's OAuth token may read this route too. Which mail
+      // server and account a source uses is not its business.
+      res.json(
+        res.locals.authKind === "oauth"
+          ? sources.map((s) => ({ ...s, settings: null, secrets: {}, settingsFingerprint: null }))
+          : sources,
+      );
     } catch (err: any) {
       sendServerError(res, err);
     }
@@ -380,16 +386,18 @@ export function createDashboardRouter(store: MemoryStore): Router {
   router.post("/api/sources/:id/agree", operatorOnly, async (req, res) => {
     try {
       const { registry } = await getCollector(store);
-      // A custom source's consent names the definition the user was shown.
+      // Consent names what the user was shown, for built-in sources too. A
+      // tab left open from before an update cannot name it, as it does not
+      // show the stored server either (see SourceStatus.settingsFingerprint).
       const shown = (req.body as { fingerprint?: unknown } | undefined)?.fingerprint;
-      if (req.params.id.startsWith("custom-") && typeof shown !== "string") {
-        res.status(400).json({ error: "Consent to a custom source must name its fingerprint." });
+      if (typeof shown !== "string") {
+        res.status(400).json({
+          error:
+            "Consent must name the fingerprint of what was shown. Reload the page and try again.",
+        });
         return;
       }
-      const result = registry.recordAgreement(
-        req.params.id,
-        typeof shown === "string" ? shown : undefined,
-      );
+      const result = registry.recordAgreement(req.params.id, shown);
       if (!result.success) {
         res.status(409).json({ error: result.message });
         return;
@@ -776,7 +784,9 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .source-name { font-weight: 600; font-size: 14px; }
   .source-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
   .source-meta { font-size: 11px; color: var(--text2); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .source-meta span { display: flex; align-items: center; gap: 3px; }
+  .source-meta span { display: flex; align-items: center; gap: 3px; overflow-wrap: anywhere; }
+  .source-settings { color: var(--text); gap: 2px 12px; }
+  .source-note { font-size: 12px; color: var(--yellow); margin-top: 6px; line-height: 1.5; }
 
   /* Badges */
   .badge {
@@ -790,6 +800,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .badge-on { background: rgba(74,222,128,0.15); color: var(--green); }
   .badge-off { background: rgba(139,144,165,0.15); color: var(--text2); }
   .badge-err { background: rgba(248,113,113,0.15); color: var(--red); }
+  .badge-warn { background: rgba(251,191,36,0.15); color: var(--yellow); }
 
   /* Buttons */
   .btn {
@@ -1263,6 +1274,45 @@ async function loadOverview() {
 }
 
 // ── Sources ────────────────────────────────────────────────
+// What a source's settings are called on its card and in the consent question.
+const SETTING_NAMES = {
+  host: 'Server', port: 'Port', secure: 'TLS', user: 'User', mailbox: 'Mailbox',
+  google_client_id: 'Google Client ID', labels: 'Labels', excludeLabels: 'Excluded labels',
+  calendarIds: 'Calendar IDs', lookAheadDays: 'Days ahead', lookBehindDays: 'Days back',
+  includeAllDayEvents: 'All-day events', includeDeclined: 'Declined events',
+  folderIds: 'Folder IDs', includeSharedDrives: 'Shared drives', includeContent: 'File content',
+  contactFilter: 'Contacts', excludeGroupChats: 'Group chats left out',
+};
+// To these an empty list means everything, not nothing.
+const EMPTY_LIST = { labels: 'all mail', folderIds: 'all', contactFilter: 'all' };
+
+// These say where a source logs in. A look-alike or invisible character must
+// not pass for a server or account the user knows.
+const IDENTITY_SETTINGS = ['host', 'user', 'google_client_id'];
+const spelledOut = (value) =>
+  String(value).replace(/[^ -~]/gu, c => '[U+' + c.codePointAt(0).toString(16).toUpperCase() + ']');
+
+function lookAlikeNote(source) {
+  const marked = IDENTITY_SETTINGS
+    .filter(key => /[^ -~]/.test((source.settings || {})[key] || ''))
+    .map(key => SETTING_NAMES[key] + ': ' + spelledOut(source.settings[key]));
+  return marked.length
+    ? marked.join(', ') + '. A character shown as [U+...] can look like an ordinary letter. Make sure this is really yours.'
+    : '';
+}
+
+function settingLines(source) {
+  return Object.entries(source.settings || {}).map(([key, value]) => {
+    let text = value;
+    if (Array.isArray(value)) text = value.join(', ') || EMPTY_LIST[key] || 'none';
+    else if (value === false && key === 'secure') text = 'only if the server offers it';
+    else if (typeof value === 'boolean') text = value ? 'yes' : 'no';
+    else if (value === '' || value === null || value === undefined) text = 'not set';
+    else if (IDENTITY_SETTINGS.includes(key)) text = spelledOut(value);
+    return (SETTING_NAMES[key] || key) + ': ' + text;
+  });
+}
+
 async function loadSources() {
   try {
     const sources = await api('/sources');
@@ -1270,7 +1320,8 @@ async function loadSources() {
     if (!Array.isArray(sources)) throw new Error((sources && sources.error) || 'unexpected response');
     if (!sources.length) { el.innerHTML = '<span style="color:var(--text2)">No sources registered.</span>'; return; }
     el.innerHTML = sources.map(s => {
-      const badge = s.error ? '<span class="badge badge-err">Error</span>' :
+      const badge = s.consentLapsed ? '<span class="badge badge-warn">Consent needed</span>' :
+                    s.error ? '<span class="badge badge-err">Error</span>' :
                     s.enabled ? '<span class="badge badge-on">Enabled</span>' :
                     '<span class="badge badge-off">Disabled</span>';
       const actions = s.enabled
@@ -1287,6 +1338,19 @@ async function loadSources() {
             (s.lastPoll ? '<span>Last: ' + new Date(s.lastPoll).toLocaleTimeString() + '</span>' : '') +
             (s.error ? '<span style="color:var(--red)">' + escapeHtml(s.error) + '</span>' : '') +
           '</div>' +
+          (s.configured && s.settings
+            ? '<div class="source-meta source-settings">' +
+              settingLines(s).map(line => '<span>' + escapeHtml(line) + '</span>').join('') + '</div>'
+            : '') +
+          (s.configured && lookAlikeNote(s)
+            ? '<div class="source-note">' + escapeHtml(lookAlikeNote(s)) + '</div>'
+            : '') +
+          (s.restartNeeded
+            ? '<div class="source-note">New settings are stored but not in use yet: the source runs with the previous ones until you disable and enable it, or Memoria restarts.</div>'
+            : '') +
+          (s.consentLapsed
+            ? '<div class="source-note">Off until you agree again. ' + escapeHtml(s.consentLapsed) + ' Click Enable to check the settings and agree.</div>'
+            : '') +
         '</div>' +
         '<div class="btn-group">' +
           '<button class="btn btn-sm" data-action="configure-source" data-id="' + escapeHtml(s.id) + '">Configure</button>' +
@@ -1307,40 +1371,55 @@ async function enableSource(id) {
   }
 }
 
-async function enableSourceSteps(id) {
-  // First check agreement
+async function findSource(id) {
   const sources = await api('/sources');
   if (!Array.isArray(sources)) throw new Error((sources && sources.error) || 'Could not load sources');
   const source = sources.find(s => s.id === id);
-  if (!source) return;
+  if (!source) throw new Error('Unknown source: ' + id);
+  return source;
+}
+
+async function enableSourceSteps(id) {
+  const source = await findSource(id);
+  // These log in somewhere, so their settings come in a form of their own.
+  const hasForm = id.startsWith('google-') || id === 'email';
+  const settings = hasForm ? '' : settingLines(source).map(line => line + '\\n').join('');
 
   // What the source actually does first: name and description are free
   // text chosen by whoever added it.
   const agreed = confirm(
     (source.detail ? source.detail + '\\n\\n' : '') +
+    (source.consentLapsed ? source.consentLapsed + '\\n\\n' : '') +
     'Enable "' + source.name + '"?\\n\\n' +
     'This source will collect: ' + source.description + '\\n' +
-    'Permissions: ' + (source.requiredPermissions.join(', ') || 'none') + '\\n\\n' +
+    'Permissions: ' + (source.requiredPermissions.join(', ') || 'none') + '\\n' +
+    settings + '\\n' +
     'All collected data is encrypted (AES-256-GCM). Only you and the Memoria agent have access.\\n\\n' +
-    'Click OK to agree and enable.'
+    (hasForm
+      ? 'Click OK to agree and check the settings. The source is enabled when you save them.'
+      : 'Click OK to agree and enable.')
   );
   if (!agreed) return;
 
-  const agreement = await api('/sources/' + id + '/agree', {
-    method: 'POST',
-    body: JSON.stringify(source.consentFingerprint ? { fingerprint: source.consentFingerprint } : {}),
-  });
-  if (agreement && agreement.error) throw new Error(agreement.error);
-
-  // Check if it needs config (Google adapters, email)
-  if (id.startsWith('google-') || id === 'email') {
-    configureSource(id, true);
+  // Consent is recorded when the form is saved, for what it shows. Recorded
+  // here, it already counted for the old server if the form was cancelled.
+  if (hasForm) {
+    await configureSource(id, true);
     return;
   }
 
-  const result = await api('/sources/' + id + '/enable', { method: 'POST' });
+  const result = await agreeAndEnable(id, source.settingsFingerprint || source.consentFingerprint);
   toast(result.message, result.success ? 'success' : 'error');
   loadSources();
+}
+
+async function agreeAndEnable(id, fingerprint) {
+  const agreement = await api('/sources/' + id + '/agree', {
+    method: 'POST',
+    body: JSON.stringify({ fingerprint }),
+  });
+  if (agreement && agreement.error) throw new Error(agreement.error);
+  return api('/sources/' + id + '/enable', { method: 'POST' });
 }
 
 async function toggleSource(id, enable) {
@@ -1354,42 +1433,95 @@ async function toggleSource(id, enable) {
   loadSources();
 }
 
-function configureSource(id, enableAfter = false) {
-  const isGoogle = id.startsWith('google-');
-  const isEmail = id === 'email';
-
-  let fields = '';
-  if (isGoogle) {
-    fields = \`
-      <div class="field"><label>Google Client ID</label><input id="cfg-client-id" placeholder="xxx.apps.googleusercontent.com (blank keeps the stored one)"></div>
-      <div class="field"><label>Google Client Secret</label><input id="cfg-client-secret" type="password" placeholder="blank keeps the stored secret"></div>
-      <div class="field"><label>Google Refresh Token</label><input id="cfg-refresh-token" type="password" placeholder="blank keeps the stored token"></div>
-    \`;
-    if (id === 'google-gmail') {
-      fields += '<div class="field"><label>Labels (comma-separated)</label><input id="cfg-labels" value="INBOX"></div>';
-      fields += '<div class="field"><label>Exclude Labels</label><input id="cfg-exclude" value="SPAM,TRASH,PROMOTIONS"></div>';
-    } else if (id === 'google-calendar') {
-      fields += '<div class="field"><label>Calendar IDs (comma-separated)</label><input id="cfg-cal-ids" value="primary"></div>';
-      fields += '<div class="field"><label>Look Ahead Days</label><input id="cfg-ahead" type="number" value="7"></div>';
-    } else if (id === 'google-drive') {
-      fields += '<div class="field"><label>Folder IDs (comma-separated)</label><input id="cfg-folder-ids" placeholder="Leave empty for all"></div>';
-      fields += '<div class="field"><label>Include Content</label><select id="cfg-content"><option value="true">Yes</option><option value="false">No</option></select></div>';
-    }
-  } else if (isEmail) {
-    fields = \`
-      <div class="field"><label>IMAP Host</label><input id="cfg-host" placeholder="imap.gmail.com (blank keeps the stored host)"></div>
-      <div class="field"><label>Port</label><input id="cfg-port" type="number" value="993"></div>
-      <div class="field"><label>Username / Email</label><input id="cfg-user" placeholder="blank keeps the stored user"></div>
-      <div class="field"><label>App Password</label><input id="cfg-pass" type="password" placeholder="blank keeps the stored password"></div>
-    \`;
-  } else {
-    fields = '<div class="field"><label>Poll Interval (seconds)</label><input id="cfg-interval" type="number" value="60"></div>';
-    fields += '<div class="field"><label>Importance Threshold (1-10)</label><input id="cfg-threshold" type="number" value="3" min="1" max="10"></div>';
+async function configureSource(id, enableAfter = false) {
+  // Asked for now, not taken from the list on screen, which may be older.
+  let source;
+  try {
+    source = await findSource(id);
+  } catch (err) {
+    toast((err && err.message) || 'Could not load the stored settings', 'error');
+    return;
   }
+  const stored = source.settings || {};
+  const field = (elId, label, control) =>
+    '<div class="field"><label for="' + elId + '">' + label + '</label>' + control + '</div>';
+
+  // Every field starts with the stored value, and saveConfig sends what the
+  // fields show.
+  const text = (elId, label, key, attributes) => field(elId, label,
+    '<input id="' + elId + '" autocomplete="off" ' + attributes + ' value="' +
+    escapeHtml(Array.isArray(stored[key]) ? stored[key].join(', ') : stored[key]) + '">');
+  const number = (elId, label, value, range) => field(elId, label,
+    '<input id="' + elId + '" type="number" step="1" required ' + range + ' value="' + escapeHtml(value) + '">');
+  const choice = (elId, label, key, yes = 'Yes', no = 'No') => field(elId, label,
+    '<select id="' + elId + '">' +
+    '<option value="true"' + (stored[key] ? ' selected' : '') + '>' + yes + '</option>' +
+    '<option value="false"' + (stored[key] ? '' : ' selected') + '>' + no + '</option></select>');
+  // A password or token never reaches the page. Its field starts empty, and
+  // says what leaving it empty does.
+  const secret = (elId, label, key) => field(elId, label,
+    '<input id="' + elId + '" type="password" autocomplete="new-password" ' +
+    ((source.secrets || {})[key] ? 'placeholder="Leave empty to keep the stored one"' : 'placeholder="Not set yet" required') + '>');
+  // Not just blanks or commas, which saveConfig would drop.
+  const filled = 'required pattern=".*[^\\\\s,].*"';
+
+  const google = [
+    text('cfg-client-id', 'Google Client ID', 'google_client_id', filled + ' placeholder="xxx.apps.googleusercontent.com"'),
+    secret('cfg-client-secret', 'Google Client Secret', 'google_client_secret'),
+    secret('cfg-refresh-token', 'Google Refresh Token', 'google_refresh_token'),
+  ];
+  const calendar = [
+    number('cfg-ahead', 'Look Ahead Days', stored.lookAheadDays, 'min="1"'),
+    number('cfg-behind', 'Look Back Days', stored.lookBehindDays, 'min="0"'),
+    choice('cfg-all-day', 'Include All-Day Events', 'includeAllDayEvents'),
+  ];
+  const schedule = [
+    number('cfg-interval', 'Poll Interval (seconds)', source.pollIntervalSec, 'min="10" max="86400"'),
+    number('cfg-threshold', 'Importance Threshold (1-10)', source.importanceThreshold, 'min="1" max="10"'),
+  ];
+  const fields = {
+    'email': [
+      text('cfg-host', 'IMAP Host', 'host', filled + ' placeholder="imap.gmail.com"'),
+      number('cfg-port', 'Port', stored.port, 'min="1" max="65535"'),
+      choice('cfg-secure', 'TLS', 'secure', 'Yes (usually port 993)', 'Only if the server offers it (STARTTLS, usually port 143)'),
+      text('cfg-user', 'Username / Email', 'user', filled),
+      secret('cfg-pass', 'App Password', 'password'),
+      text('cfg-mailbox', 'Mailbox', 'mailbox', filled),
+    ],
+    'google-gmail': [
+      ...google,
+      text('cfg-labels', 'Labels (comma-separated)', 'labels', filled),
+      text('cfg-exclude', 'Exclude Labels', 'excludeLabels', 'placeholder="Leave empty to exclude none"'),
+    ],
+    'google-calendar': [
+      ...google,
+      text('cfg-cal-ids', 'Calendar IDs (comma-separated)', 'calendarIds', filled),
+      ...calendar,
+      choice('cfg-declined', 'Include Declined Events', 'includeDeclined'),
+    ],
+    'google-drive': [
+      ...google,
+      text('cfg-folder-ids', 'Folder IDs (comma-separated)', 'folderIds', 'placeholder="Leave empty for all"'),
+      choice('cfg-content', 'Include Content', 'includeContent'),
+      choice('cfg-shared', 'Include Shared Drives', 'includeSharedDrives'),
+    ],
+    'imessage': [
+      text('cfg-contacts', 'Only These Contacts (comma-separated)', 'contactFilter', 'placeholder="Leave empty for all"'),
+      choice('cfg-no-groups', 'Leave Out Group Chats', 'excludeGroupChats'),
+      ...schedule,
+    ],
+    'calendar': [...calendar, ...schedule],
+  }[id] || schedule;
+  const lookAlike = lookAlikeNote(source);
+  const note = (lookAlike ? '<div class="source-note" style="margin:0 0 14px">' + escapeHtml(lookAlike) + '</div>' : '') +
+    (!source.consentLapsed ? '' :
+    '<div class="source-note" style="margin:0 0 14px">Check every setting before you agree again.' +
+    (id === 'email' ? ' If you used this source before 0.3.0, change the mail password at your provider and enter the new one here.' : '') +
+    (id.startsWith('google-') ? ' The client ID must be one you created yourself.' : '') + '</div>');
 
   document.getElementById('modal-content').innerHTML = \`
     <h3>Configure: \${escapeHtml(id)}</h3>
-    \${fields}
+    \${note}\${fields.join('')}
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
       <button class="btn" data-action="close-modal">Cancel</button>
       <button class="btn btn-primary" data-action="save-config" data-id="\${escapeHtml(id)}" data-enable-after="\${enableAfter ? 'true' : 'false'}">Save\${enableAfter ? ' &amp; Enable' : ''}</button>
@@ -1399,62 +1531,49 @@ function configureSource(id, enableAfter = false) {
 }
 
 async function saveConfig(id, enableAfter) {
+  const get = (elId) => document.getElementById(elId);
+  const typed = (elId) => (get(elId)?.value || '').trim();
+
+  // Say what is wrong instead of leaving it out: a value dropped here means
+  // the stored one stays, which is not what the form shows.
+  const invalid = Array.from(get('modal-content')?.querySelectorAll('input') || []).find(el => !el.checkValidity());
+  if (invalid) { invalid.reportValidity(); return; }
+
+  // Send every field the form shows, so that is what is stored afterwards.
+  // The port used to be shown as 993 and sent only if it was changed: a new
+  // password went to whatever port was stored (2026-12). Only an empty field
+  // is left out: a password or token, whose hint says the stored one stays.
   const config = {};
-  const isGoogle = id.startsWith('google-');
-  // The form cannot show what is stored (secrets never leave the server),
-  // so it sends only what the user typed or changed: a blank credential
-  // keeps the stored one, and an untouched field keeps the stored setting
-  // instead of resetting it to the form's default.
-  const typed = (elId) => (document.getElementById(elId)?.value || '').trim();
-  const changed = (elId) => {
-    const el = document.getElementById(elId);
-    return !!el && el.value !== el.defaultValue;
-  };
-  const list = (elId) => typed(elId).split(',').map(s => s.trim()).filter(Boolean);
-  const setIfTyped = (key, elId) => { const v = typed(elId); if (v) config[key] = v; };
-
-  if (isGoogle) {
-    setIfTyped('google_client_id', 'cfg-client-id');
-    setIfTyped('google_client_secret', 'cfg-client-secret');
-    setIfTyped('google_refresh_token', 'cfg-refresh-token');
-
-    if (id === 'google-gmail') {
-      if (changed('cfg-labels')) config.labels = list('cfg-labels').length ? list('cfg-labels') : ['INBOX'];
-      if (changed('cfg-exclude')) config.excludeLabels = list('cfg-exclude');
-    } else if (id === 'google-calendar') {
-      if (changed('cfg-cal-ids')) config.calendarIds = list('cfg-cal-ids').length ? list('cfg-cal-ids') : ['primary'];
-      if (changed('cfg-ahead')) {
-        const ahead = parseInt(typed('cfg-ahead'), 10);
-        if (Number.isFinite(ahead) && ahead > 0) config.lookAheadDays = ahead;
-      }
-    } else if (id === 'google-drive') {
-      if (changed('cfg-folder-ids')) config.folderIds = list('cfg-folder-ids');
-      const content = document.getElementById('cfg-content');
-      const shown = content && Array.from(content.options).find(o => o.defaultSelected);
-      if (content && content.value !== (shown ? shown.value : 'true')) config.includeContent = content.value === 'true';
-    }
-  } else if (id === 'email') {
-    setIfTyped('host', 'cfg-host');
-    setIfTyped('user', 'cfg-user');
-    setIfTyped('password', 'cfg-pass');
-    if (changed('cfg-port') || enableAfter) {
-      const port = parseInt(typed('cfg-port'), 10);
-      if (Number.isFinite(port) && port > 0 && port < 65536) config.port = port;
-    }
-  } else {
-    const interval = parseInt(document.getElementById('cfg-interval')?.value, 10);
-    const threshold = parseInt(document.getElementById('cfg-threshold')?.value, 10);
-    if (Number.isFinite(interval) && interval >= 10) config.pollIntervalSec = interval;
-    if (Number.isFinite(threshold) && threshold >= 1 && threshold <= 10) config.importanceThreshold = threshold;
-  }
+  for (const [key, elId] of [
+    ['host', 'cfg-host'], ['user', 'cfg-user'], ['password', 'cfg-pass'], ['mailbox', 'cfg-mailbox'],
+    ['google_client_id', 'cfg-client-id'], ['google_client_secret', 'cfg-client-secret'],
+    ['google_refresh_token', 'cfg-refresh-token'],
+  ]) if (typed(elId)) config[key] = typed(elId);
+  for (const [key, elId] of [
+    ['port', 'cfg-port'], ['lookAheadDays', 'cfg-ahead'], ['lookBehindDays', 'cfg-behind'],
+    ['pollIntervalSec', 'cfg-interval'], ['importanceThreshold', 'cfg-threshold'],
+  ]) if (typed(elId)) config[key] = Number(typed(elId));
+  for (const [key, elId] of [
+    ['secure', 'cfg-secure'], ['includeAllDayEvents', 'cfg-all-day'], ['includeDeclined', 'cfg-declined'],
+    ['includeContent', 'cfg-content'], ['includeSharedDrives', 'cfg-shared'], ['excludeGroupChats', 'cfg-no-groups'],
+  ]) if (get(elId)) config[key] = get(elId).value === 'true';
+  // A list goes out only if it was edited: a label with a comma in its name
+  // would come back from the text field as two.
+  for (const [key, elId] of [
+    ['labels', 'cfg-labels'], ['excludeLabels', 'cfg-exclude'], ['calendarIds', 'cfg-cal-ids'],
+    ['folderIds', 'cfg-folder-ids'], ['contactFilter', 'cfg-contacts'],
+  ]) if (get(elId) && get(elId).value !== get(elId).defaultValue)
+    config[key] = typed(elId).split(',').map(s => s.trim()).filter(Boolean);
 
   closeModal();
 
   try {
-    const result = await api('/sources/' + id + (enableAfter ? '/enable' : '/configure'), {
+    let result = await api('/sources/' + id + '/configure', {
       method: 'POST',
       body: JSON.stringify(config),
     });
+    // Agree to exactly what was just stored, then switch the source on.
+    if (enableAfter && result.success) result = await agreeAndEnable(id, result.consentFingerprint);
     toast(result.message || result.error, result.success ? 'success' : 'error');
   } catch (err) {
     toast((err && err.message) || 'Save failed', 'error');

@@ -50,11 +50,35 @@ export interface SourceStatus {
    */
   detail: string | null;
   /**
-   * For a custom source, a fingerprint of what it runs or reads. The
-   * dashboard sends back the one it showed, so consent given for one
-   * definition cannot land on another swapped in while the dialog was open.
+   * For a custom source, a fingerprint of what consent covers. The dashboard
+   * sends back the one it showed, so consent given for one definition
+   * cannot land on another swapped in while the dialog was open.
    */
   consentFingerprint: string | null;
+  /**
+   * The same for a built-in source, over its `settings`. Under a name of its
+   * own: a dashboard tab left open from before an update sends back any
+   * consentFingerprint it is given, though it does not show the stored server.
+   */
+  settingsFingerprint: string | null;
+  /**
+   * Why the consent on record no longer counts, or null. The source is off
+   * then without the user having switched it off, so the dashboard says why.
+   */
+  consentLapsed: string | null;
+  /**
+   * Where a built-in source logs in and what it collects (its adapter's
+   * `shownSettings`), as the adapter reads them. Null for a custom source.
+   */
+  settings: Record<string, unknown> | null;
+  /** Its passwords and tokens: whether each is stored, never a value. */
+  secrets: Record<string, boolean>;
+  /** Whether anything was stored for it yet; until then these are defaults. */
+  configured: boolean;
+  /** It still runs with other settings (or another password) than the stored ones. */
+  restartNeeded: boolean;
+  pollIntervalSec: number;
+  importanceThreshold: number;
 }
 
 export interface UserAgreement {
@@ -62,9 +86,11 @@ export interface UserAgreement {
   sources: string[];
   version: number;
   /**
-   * Custom source id → fingerprint of the definition consented to. A
-   * custom source's consent holds only while its definition still matches;
-   * a consent without one (recorded before 0.3.1) must be given again.
+   * Source id → fingerprint of what was consented to: a custom source's
+   * definition, a built-in source's shown settings. Consent holds only while
+   * the fingerprint still matches. One without a fingerprint must be given
+   * again: before 0.3.0 an MCP caller could record it and redirect the
+   * source, and nothing on disk tells such a consent from the user's own.
    */
   definitions?: Record<string, string>;
 }
@@ -72,6 +98,8 @@ export interface UserAgreement {
 interface RegistryState {
   configs: Record<string, AdapterConfig>;
   checkpoints: Record<string, string>;
+  /** Source id → which mailbox its checkpoint counts in (see cursorScope). */
+  checkpointScopes?: Record<string, string>;
   customSources: CustomSourceDefinition[];
   agreement: UserAgreement | null;
   eventCounts: Record<string, number>;
@@ -87,25 +115,31 @@ export type ChangeOrigin = "user" | "agent";
 // eslint-disable-next-line no-control-regex -- matching control characters is the point
 const HIDDEN_TEXT_RE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/;
 
+/** The same value whatever order its keys came in. */
+function canonical(v: unknown): unknown {
+  return v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(
+        Object.keys(v)
+          .sort()
+          .map((k) => [k, canonical((v as Record<string, unknown>)[k])]),
+      )
+    : v;
+}
+
+function hashOf(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
+}
+
 /** What a custom source runs or reads, as a stable hash (see recordAgreement). */
 export function consentFingerprint(def: CustomSourceDefinition): string {
-  const canonical = (v: unknown): unknown =>
-    v && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .map((k) => [k, canonical((v as Record<string, unknown>)[k])]),
-        )
-      : v;
-  const shown = {
+  return hashOf({
     mode: def.mode,
     command: def.command ?? null,
     watchPath: def.watchPath ?? null,
     fileFormat: def.fileFormat ?? null,
     jsonPath: def.jsonPath ?? null,
     fieldMap: canonical(def.fieldMap ?? null),
-  };
-  return createHash("sha256").update(JSON.stringify(shown)).digest("hex").slice(0, 32);
+  });
 }
 
 export const MIN_POLL_SEC = 10;
@@ -183,6 +217,9 @@ export function applyConfigChange(
   return { config, settingsChanged };
 }
 
+/** Settings whose value never leaves the server (see SourceStatus.secrets). */
+const SECRET_KEYS = new Set(["password", "google_client_secret", "google_refresh_token"]);
+
 const AGENT_SETTINGS_REFUSAL =
   "Source settings (hosts, credentials, paths, labels) can only be changed in the Memoria " +
   "dashboard (Sources tab). Through MCP, only pollIntervalSec and importanceThreshold can be changed.";
@@ -200,6 +237,8 @@ export class SourceRegistry {
   private sourceOps = new Map<string, Promise<unknown>>();
   private resumeErrorsLogged = new Map<string, string>();
   private lastPolled = new Map<string, string>();
+  /** What each running source was started with (see runningSettings, cursorScope). */
+  private startedWith = new Map<string, { settings: string; scope: string | undefined }>();
 
   /**
    * @param adapterModulesDir where optional adapter dependencies (imapflow,
@@ -245,8 +284,9 @@ export class SourceRegistry {
     const statuses: SourceStatus[] = [];
 
     for (const [id, adapter] of this.adapters) {
-      const config = this.state.configs[id] ?? adapter.info.defaultConfig;
+      const config = { ...adapter.info.defaultConfig, ...this.state.configs[id] };
       const depsInstalled = this.checkDependencies(adapter.info.dependencies);
+      const fingerprint = this.fingerprintOf(id);
 
       statuses.push({
         id,
@@ -261,7 +301,17 @@ export class SourceRegistry {
         lastPoll: this.lastPolled.get(id) ?? null,
         error: this.errors.get(id) ?? null,
         detail: this.customDetail(id),
-        consentFingerprint: this.customFingerprint(id),
+        consentFingerprint: adapter.info.builtIn ? null : fingerprint,
+        settingsFingerprint: adapter.info.builtIn ? fingerprint : null,
+        consentLapsed: this.consentLapsed(id),
+        settings: this.shownSettings(id),
+        secrets: this.storedSecrets(id),
+        configured: Object.hasOwn(this.state.configs, id),
+        restartNeeded:
+          this.activeAdapters.has(id) &&
+          this.startedWith.get(id)?.settings !== this.runningSettings(id),
+        pollIntervalSec: config.pollIntervalSec,
+        importanceThreshold: config.importanceThreshold,
       });
     }
 
@@ -280,9 +330,67 @@ export class SourceRegistry {
     return null;
   }
 
-  private customFingerprint(sourceId: string): string | null {
+  /** What consent to a source is bound to, as a hash; null if there is no such source. */
+  private fingerprintOf(sourceId: string): string | null {
     const def = this.state.customSources.find((d) => `custom-${d.id}` === sourceId);
-    return def ? consentFingerprint(def) : null;
+    if (def) return consentFingerprint(def);
+    // Only what is shown, so no secret: the page gets this hash, and a
+    // password in it could be guessed offline.
+    const settings = this.shownSettings(sourceId);
+    return settings ? hashOf(canonical(settings)) : null;
+  }
+
+  /**
+   * Where a built-in source logs in and what it collects, as its adapter
+   * reads it: a missing setting is the default, and a switch is on or off
+   * whatever an old tool call stored for it. Null for a custom source.
+   */
+  private shownSettings(sourceId: string): Record<string, unknown> | null {
+    const info = this.adapters.get(sourceId)?.info;
+    if (!info?.builtIn) return null;
+    const defaults = info.defaultConfig.settings;
+    const settings = this.state.configs[sourceId]?.settings;
+    const stored = isPlainObject(settings) ? settings : {};
+    return Object.fromEntries(
+      (info.shownSettings ?? []).map((key) => {
+        const fallback = defaults[key];
+        const value = stored[key] ?? fallback;
+        if (typeof fallback !== "boolean") return [key, value];
+        return [key, fallback ? value !== false : value === true];
+      }),
+    );
+  }
+
+  private storedSecrets(sourceId: string): Record<string, boolean> {
+    const info = this.adapters.get(sourceId)?.info;
+    if (!info?.builtIn) return {};
+    const settings = this.state.configs[sourceId]?.settings;
+    return Object.fromEntries(
+      Object.keys(info.defaultConfig.settings)
+        .filter((key) => SECRET_KEYS.has(key))
+        .map((key) => [key, Boolean(isPlainObject(settings) && settings[key])]),
+    );
+  }
+
+  /**
+   * Everything a source needs a restart for, as a hash. With the secrets in
+   * it, unlike fingerprintOf, so it is only ever compared here.
+   */
+  private runningSettings(sourceId: string): string {
+    const settings = this.state.configs[sourceId]?.settings;
+    const secrets = [...SECRET_KEYS].map((key) => settings?.[key] ?? "");
+    return hashOf([this.fingerprintOf(sourceId), secrets]);
+  }
+
+  /**
+   * Which mailbox a source's cursor counts in, as a hash; undefined for a
+   * source that has no such thing. UIDVALIDITY in the cursor does not tell
+   * two servers or accounts apart: it may be the same number in both.
+   */
+  private cursorScope(sourceId: string): string | undefined {
+    const keys = this.adapters.get(sourceId)?.info.cursorSettings;
+    const settings = this.shownSettings(sourceId);
+    return keys && settings ? hashOf(keys.map((key) => String(settings[key]))) : undefined;
   }
 
   private customDetail(sourceId: string): string | null {
@@ -358,10 +466,12 @@ export class SourceRegistry {
 
     // Check user agreement
     if (!this.hasAgreement(sourceId)) {
+      const lapsed = this.consentLapsed(sourceId);
       return {
         success: false,
         message:
           `User agreement required before enabling "${adapter.info.name}". ` +
+          (lapsed ? `${lapsed} ` : "") +
           `This source will collect: ${adapter.info.description} ` +
           `Permissions needed: ${adapter.info.requiredPermissions.join(", ") || "none"}. ` +
           `All collected data is encrypted (AES-256-GCM). Only you and the Memoria agent have access. ` +
@@ -385,14 +495,17 @@ export class SourceRegistry {
     // may not change settings: consent was given for the source as the user
     // configured it, and reusing that consent with an attacker's host would
     // send the stored credentials there (review 2026-10, credential redirect).
-    const change = applyConfigChange(
-      { ...adapter.info.defaultConfig, ...this.state.configs[sourceId] },
-      configOverrides,
-    );
-    if ("error" in change) return { success: false, message: change.error };
-    if (change.settingsChanged && origin !== "user") {
-      return { success: false, message: AGENT_SETTINGS_REFUSAL };
-    }
+    const resolveConfig = (): AdapterConfig | { error: string } => {
+      const change = applyConfigChange(
+        { ...adapter.info.defaultConfig, ...this.state.configs[sourceId] },
+        configOverrides,
+      );
+      if ("error" in change) return change;
+      if (change.settingsChanged && origin !== "user") return { error: AGENT_SETTINGS_REFUSAL };
+      return change.config;
+    };
+    const requested = resolveConfig();
+    if ("error" in requested) return { success: false, message: requested.error };
 
     // Auto-install dependencies
     if (adapter.info.dependencies.length > 0) {
@@ -405,9 +518,18 @@ export class SourceRegistry {
       }
     }
 
+    // Read the config again: the install can take a minute, and settings the
+    // user saved in the dashboard meanwhile were overwritten with the old
+    // server and password (2026-12).
+    const resolved = resolveConfig();
+    if ("error" in resolved) return { success: false, message: resolved.error };
     const wasEnabled = this.state.configs[sourceId]?.enabled === true;
-    const config: AdapterConfig = { ...change.config, enabled: true };
-    this.state.configs[sourceId] = config;
+    const config: AdapterConfig = { ...resolved, enabled: true };
+    this.storeConfig(sourceId, config);
+    const startedWith = {
+      settings: this.runningSettings(sourceId),
+      scope: this.cursorScope(sourceId),
+    };
 
     // Re-enabling a running source: release the old instance (its IMAP
     // connection or SQLite handle) before re-initialising. Its live cursor
@@ -428,7 +550,8 @@ export class SourceRegistry {
     try {
       // Restore checkpoint
       const savedCheckpoint = this.state.checkpoints[sourceId];
-      if (savedCheckpoint) {
+      const otherMailbox = this.state.checkpointScopes?.[sourceId] !== startedWith.scope;
+      if (savedCheckpoint && !otherMailbox) {
         adapter.setCheckpoint(savedCheckpoint);
       } else if (adapter instanceof CustomAdapter && (this.state.eventCounts[sourceId] ?? 0) > 0) {
         // A custom source that collected under 0.2.x, which kept no record
@@ -438,7 +561,16 @@ export class SourceRegistry {
       }
 
       await adapter.init(config);
+      if (otherMailbox) {
+        // A cursor from another mailbox made the source skip new mail without
+        // an error, or read in old mail (2026-12). Cleared after the login,
+        // because a poll that the restart cut off puts its cursor back when it
+        // fails. The stored cursor stays until this mailbox has been read: a
+        // typo in the server name must not cost the place in the right one.
+        adapter.setCheckpoint("");
+      }
       this.activeAdapters.set(sourceId, adapter);
+      this.startedWith.set(sourceId, startedWith);
       this.errors.delete(sourceId);
       this.saveState();
 
@@ -452,9 +584,10 @@ export class SourceRegistry {
       // permission) is switched off, keeping the settings the user typed:
       // left enabled, the resume timer retried it every 10 minutes with the
       // same bad credentials. One that worked before and failed to resume
-      // (offline at boot) stays enabled and is retried.
+      // (offline at boot) stays enabled and is retried. Only the switch: a
+      // login can take long to fail, and new settings may be stored by then.
       if (origin === "user" || !wasEnabled) {
-        this.state.configs[sourceId] = { ...config, enabled: false };
+        this.state.configs[sourceId] = { ...this.state.configs[sourceId], enabled: false };
         this.saveState();
       }
       return {
@@ -513,13 +646,30 @@ export class SourceRegistry {
   }
 
   /**
-   * Update configuration for a source.
+   * Store a source's config. Consent moves along to the settings the user
+   * typed in; a consent that had lapsed stays lapsed. (An agent's change
+   * never gets here with other settings, see applyConfigChange.)
+   */
+  private storeConfig(sourceId: string, config: AdapterConfig): void {
+    const agreed = this.hasAgreement(sourceId);
+    // Older versions did not store where a cursor counts. It was read with
+    // the settings that are about to be replaced.
+    const scope = this.cursorScope(sourceId);
+    if (scope) this.state.checkpointScopes = { [sourceId]: scope, ...this.state.checkpointScopes };
+    this.state.configs[sourceId] = config;
+    if (agreed) this.bindAgreement(sourceId);
+  }
+
+  /**
+   * Update configuration for a source. The result names what is stored now
+   * (`consentFingerprint`), so the dashboard can record consent for exactly
+   * the settings it just saved.
    */
   updateSourceConfig(
     sourceId: string,
     changes: Record<string, unknown>,
     origin: ChangeOrigin = "agent",
-  ): { success: boolean; message: string } {
+  ): { success: boolean; message: string; consentFingerprint?: string | null } {
     const adapter = this.adapters.get(sourceId);
     if (!adapter) {
       return { success: false, message: `Unknown source: ${sourceId}` };
@@ -533,7 +683,7 @@ export class SourceRegistry {
     if (change.settingsChanged && origin !== "user") {
       return { success: false, message: AGENT_SETTINGS_REFUSAL };
     }
-    this.state.configs[sourceId] = change.config;
+    this.storeConfig(sourceId, change.config);
 
     this.saveState();
     return {
@@ -541,6 +691,7 @@ export class SourceRegistry {
       message: change.settingsChanged
         ? `Configuration updated for "${sourceId}". Settings take effect when the source is next enabled.`
         : `Configuration updated for "${sourceId}".`,
+      consentFingerprint: this.fingerprintOf(sourceId),
     };
   }
 
@@ -694,13 +845,9 @@ export class SourceRegistry {
   // ── User agreement ───────────────────────────────────────
 
   /**
-   * Record user consent for a source.
-   */
-  /**
-   * Record user consent for a source. A custom source's consent is bound to
-   * its current definition; `expectedFingerprint`, when given, is the one
-   * the user was shown, and a mismatch (the definition changed since) is
-   * refused.
+   * Record user consent for a source. It is bound to what the source is now
+   * (see fingerprintOf); `expectedFingerprint`, when given, is the one the
+   * user was shown, and a mismatch (the source changed since) is refused.
    */
   recordAgreement(
     sourceId: string,
@@ -710,34 +857,31 @@ export class SourceRegistry {
     // consented to either: the dialog would show it with its tail hidden.
     const hidden = this.hiddenTextIn(sourceId);
     if (hidden) return { success: false, message: hidden };
-    const fingerprint = this.customFingerprint(sourceId);
-    if (expectedFingerprint !== undefined && expectedFingerprint !== fingerprint) {
+    if (expectedFingerprint !== undefined && expectedFingerprint !== this.fingerprintOf(sourceId)) {
       return {
         success: false,
-        message: `The definition of "${sourceId}" changed since it was shown. Reload and review it again.`,
+        message: `"${sourceId}" changed since it was shown. Reload and review it again.`,
       };
     }
-    if (!this.state.agreement) {
-      this.state.agreement = {
-        agreedAt: new Date().toISOString(),
-        sources: [],
-        version: 1,
-      };
-    }
-
+    this.state.agreement ??= { agreedAt: "", sources: [], version: 1 };
+    this.state.agreement.agreedAt = new Date().toISOString();
     if (!this.state.agreement.sources.includes(sourceId)) {
       this.state.agreement.sources.push(sourceId);
-      this.state.agreement.agreedAt = new Date().toISOString();
     }
-    if (fingerprint !== null) {
-      this.state.agreement.definitions = {
-        ...this.state.agreement.definitions,
-        [sourceId]: fingerprint,
-      };
-    }
+    this.bindAgreement(sourceId);
 
     this.saveState();
     return { success: true, message: `Consent recorded for "${sourceId}".` };
+  }
+
+  /** Bind the consent on record to what the source is now. */
+  private bindAgreement(sourceId: string): void {
+    const fingerprint = this.fingerprintOf(sourceId);
+    if (!this.state.agreement || fingerprint === null) return;
+    this.state.agreement.definitions = {
+      ...this.state.agreement.definitions,
+      [sourceId]: fingerprint,
+    };
   }
 
   revokeAgreement(sourceId: string): void {
@@ -752,11 +896,29 @@ export class SourceRegistry {
     if (this.state.agreement.sources.length !== before) this.saveState();
   }
 
+  /**
+   * Whether the user agreed to this source as it is now. A built-in source's
+   * consent used to count whatever its settings had become. On 0.2.x an MCP
+   * caller could record the one and change the others, so a consent from then
+   * says nothing about the server that is stored (2026-12).
+   */
   hasAgreement(sourceId: string): boolean {
-    if (!this.state.agreement?.sources.includes(sourceId)) return false;
-    // A custom source: only for the definition the user saw.
-    const fingerprint = this.customFingerprint(sourceId);
-    return fingerprint === null || this.state.agreement.definitions?.[sourceId] === fingerprint;
+    const fingerprint = this.fingerprintOf(sourceId);
+    return (
+      fingerprint !== null &&
+      this.state.agreement?.sources.includes(sourceId) === true &&
+      this.state.agreement.definitions?.[sourceId] === fingerprint
+    );
+  }
+
+  /** Why a consent on record no longer counts, or null (see SourceStatus). */
+  private consentLapsed(sourceId: string): string | null {
+    const agreement = this.state.agreement;
+    if (!agreement?.sources.includes(sourceId) || this.hasAgreement(sourceId)) return null;
+    return Object.hasOwn(agreement.definitions ?? {}, sourceId)
+      ? "The source is no longer set up the way you agreed to."
+      : "The consent on record comes from an older version. Before 0.3.0 an assistant " +
+          "could give it, and change the settings of the source.";
   }
 
   // ── Polling (used by the daemon) ─────────────────────────
@@ -794,8 +956,16 @@ export class SourceRegistry {
     const adapter = this.activeAdapters.get(sourceId);
     if (!adapter) return;
     const cursor = adapter.getCheckpoint();
-    if (this.state.checkpoints[sourceId] === cursor) return;
+    // Of the settings the source was started with; the stored ones may be newer.
+    const scope = this.startedWith.get(sourceId)?.scope;
+    if (
+      this.state.checkpoints[sourceId] === cursor &&
+      this.state.checkpointScopes?.[sourceId] === scope
+    ) {
+      return;
+    }
     this.state.checkpoints[sourceId] = cursor;
+    if (scope) this.state.checkpointScopes = { ...this.state.checkpointScopes, [sourceId]: scope };
     this.saveState();
   }
 
@@ -803,8 +973,9 @@ export class SourceRegistry {
    * Re-initialise every source the user left enabled, after a restart.
    * Nothing did this before: the dashboard kept showing "Enabled" while no
    * adapter ran, so collection silently stopped at every restart. A source
-   * whose consent is gone is switched off; one that fails to start keeps
-   * its enabled flag and shows the error, and is retried on the next start.
+   * whose consent is gone or has lapsed is switched off; one that fails to
+   * start keeps its enabled flag and shows the error, and is retried on the
+   * next start.
    */
   async restoreEnabledSources(onEnabled?: (sourceId: string) => void): Promise<void> {
     const pending: Array<Promise<void>> = [];
@@ -812,8 +983,15 @@ export class SourceRegistry {
       if (!config?.enabled || this.activeAdapters.has(sourceId)) continue;
       if (!this.adapters.has(sourceId)) continue;
       if (!this.hasAgreement(sourceId)) {
+        const lapsed = this.consentLapsed(sourceId);
         config.enabled = false;
         this.saveState();
+        if (lapsed) {
+          process.stderr.write(
+            `Memoria: source ${sourceId} is off until you agree to it again in the ` +
+              `dashboard (Sources tab). ${lapsed}\n`,
+          );
+        }
         continue;
       }
       // Each source on its own: one slow login must not hold up the rest.
