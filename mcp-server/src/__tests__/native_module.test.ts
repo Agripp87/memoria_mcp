@@ -16,6 +16,12 @@ describe("installing without install scripts", () => {
       .map(([name]) => name);
     expect(scripts).toEqual([]);
   });
+
+  // From a lockfile, npm 10 and 11 would try to compile better-sqlite3, which
+  // fails on a computer without a compiler. The plugin installs that way.
+  it("installs from the lockfile run no scripts", () => {
+    expect(fs.readFileSync(path.join(PKG, ".npmrc"), "utf8")).toMatch(/^ignore-scripts=true$/m);
+  });
 });
 
 describe("Node version check", () => {

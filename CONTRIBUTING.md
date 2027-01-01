@@ -180,7 +180,8 @@ throwaway pre-release version with `--dry-run`.
 
 A local `npm publish` still works for the account owner with 2FA, but should be
 the exception — a release through the workflow is the one that carries
-provenance.
+provenance. Run `npm run build` first: `mcp-server/.npmrc` turns scripts off, so
+npm skips `prepublishOnly`.
 
 ### Publishing to the MCP registry (maintainer)
 
