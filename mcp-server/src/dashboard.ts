@@ -1697,7 +1697,7 @@ async function searchMemories() {
     const results = await api('/search?q=' + encodeURIComponent(query));
     const el = document.getElementById('memories-list');
     if (!results.length) { el.innerHTML = '<span style="color:var(--text2)">No results found.</span>'; return; }
-    el.innerHTML = results.map(r =>
+    el.innerHTML = partialScanNote(results) + results.map(r =>
       '<div class="source-item" style="flex-direction:column;align-items:flex-start">' +
         '<div class="source-name">' + escapeHtml(r.file) + ' <span style="color:var(--text2);font-size:12px">score: ' + r.score.toFixed(3) + '</span></div>' +
         '<div style="font-size:13px;margin-top:6px;color:var(--text2);white-space:pre-wrap">' + escapeHtml(r.text.slice(0, 300)) + '</div>' +
@@ -1756,6 +1756,19 @@ async function reindex() {
 
 // ── Utils ──────────────────────────────────────────────────
 function closeModal() { document.getElementById('modal').style.display = 'none'; }
+// One line above the results when the vector scan did not reach every chunk.
+// It samples a store above MEMORIA_VECTOR_SCAN_CAP, and scans nothing when
+// another server rebuilt the index with a different embedding provider.
+// memory_search reports this. Both searches here got the same counts and
+// dropped them, so a sampled search looked like a complete one (2026-12).
+function partialScanNote(results) {
+  const r = results && results[0];
+  if (!r || !(r.scannedChunks < r.totalChunks)) return '';
+  return '<div style="color:var(--text2);font-size:12px;padding:4px 6px;margin-bottom:4px">' +
+    'Semantic search scanned ' + escapeHtml(r.scannedChunks) + ' of ' + escapeHtml(r.totalChunks) +
+    ' chunks. Keyword matching covered all of them.</div>';
+}
+
 // ── Wiki ───────────────────────────────────────────────────
 async function loadWiki() {
   const el = document.getElementById('wiki-index-list');
@@ -1790,6 +1803,7 @@ async function wikiSearch() {
     const results = await api('/search?q=' + encodeURIComponent(q));
     let h = '';
     h += '<div class="wiki-cat">Results</div>';
+    h += partialScanNote(results);
     const seen = {};
     for (const r of (results || [])) {
       if (!r.file || seen[r.file]) continue; seen[r.file] = 1;

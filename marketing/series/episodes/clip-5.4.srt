@@ -1,0 +1,126 @@
+1
+00:00:01,000 --> 00:00:05,069
+Clara: Here are five questions to ask
+before you give an AI a memory.
+
+2
+00:00:05,109 --> 00:00:07,229
+And we’ll answer them for our own.
+
+3
+00:00:07,379 --> 00:00:11,539
+Ben: That’s Memoria, an open-source
+memory server for AI assistants.
+
+4
+00:00:12,139 --> 00:00:12,579
+Clara: One.
+
+5
+00:00:12,619 --> 00:00:16,939
+Where does the memory live, and what
+puts it back in front of the model?
+
+6
+00:00:17,159 --> 00:00:19,299
+Ben: In Markdown files on your disk.
+
+7
+00:00:19,359 --> 00:00:22,119
+And the model has to ask
+for them, with a search.
+
+8
+00:00:22,179 --> 00:00:24,599
+If it doesn’t ask, it doesn’t know.
+
+9
+00:00:24,729 --> 00:00:28,599
+Clara: Two. Can I read it,
+correct it, and leave with it?
+
+10
+00:00:28,639 --> 00:00:30,359
+Ben: Yes, with any editor.
+
+11
+00:00:30,399 --> 00:00:33,259
+Only the record of what
+was read stays behind.
+
+12
+00:00:33,429 --> 00:00:35,669
+Clara: Three. Does it find the right thing?
+
+13
+00:00:35,709 --> 00:00:39,009
+With a score, and something
+to compare it with.
+
+14
+00:00:39,099 --> 00:00:44,009
+Ben: 83.7 out of 100, on documents
+that the project made up itself.
+
+15
+00:00:44,149 --> 00:00:47,029
+Plain keywords get 67.3.
+
+16
+00:00:47,069 --> 00:00:51,329
+Vectors alone get 83.0,
+and that’s too close to call.
+
+17
+00:00:51,479 --> 00:00:54,199
+Clara: Four. Which assistants were tested,
+
+18
+00:00:54,299 --> 00:00:56,419
+how, and on which version?
+
+19
+00:00:56,739 --> 00:00:57,849
+Ben: Five are listed.
+
+20
+00:00:58,149 --> 00:01:00,869
+We ran three of them,
+with a stand-in for the model.
+
+21
+00:01:00,949 --> 00:01:03,389
+And it’s one version of MCP behind.
+
+22
+00:01:03,629 --> 00:01:07,629
+Clara: Five. Who can write to it,
+and how would I find out?
+
+23
+00:01:07,799 --> 00:01:11,699
+Ben: Any assistant you connect, and any
+program that can write to the folder.
+
+24
+00:01:11,919 --> 00:01:13,299
+Anybody with the key.
+
+25
+00:01:13,339 --> 00:01:16,079
+And anybody who can push
+to your git repository.
+
+26
+00:01:16,539 --> 00:01:19,599
+If the folder is under git,
+git shows the change.
+
+27
+00:01:19,779 --> 00:01:21,519
+Memoria doesn’t warn you.
+
+28
+00:01:21,569 --> 00:01:25,759
+Clara: Ask them of any memory you’re
+offered. And ask them of ours.

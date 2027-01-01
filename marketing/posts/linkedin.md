@@ -23,9 +23,11 @@ lives: in a folder of plain Markdown files that you own.
 That one choice has consequences I like:
 
 → You can read what your assistant remembers about you, and correct it.
-→ Syncing between machines is git. There is no service to trust.
+→ Syncing between machines is git. There is no service of mine to trust, only
+the git host you pick.
 → If you stop using the tool, you keep the notes.
-→ Search runs on your machine. Nothing is sent anywhere unless you opt in.
+→ Search runs on your machine by default. The notes your assistant reads still
+go to its model provider.
 
 Three things I learned building it:
 

@@ -1,0 +1,1777 @@
+1
+00:00:00,800 --> 00:00:03,190
+Clara: One assistant writes a decision down.
+
+2
+00:00:03,270 --> 00:00:06,690
+Two others, from two
+other companies, find it.
+
+3
+00:00:06,830 --> 00:00:08,790
+And nobody copied anything.
+
+4
+00:00:09,180 --> 00:00:10,420
+Ben: That part works.
+
+5
+00:00:10,660 --> 00:00:13,060
+What didn’t work was harder to see.
+
+6
+00:00:13,200 --> 00:00:16,900
+The server had a note for the model,
+on how to use this memory.
+
+7
+00:00:17,180 --> 00:00:19,160
+We tried three assistants
+with the old version,
+
+8
+00:00:19,200 --> 00:00:21,500
+and none of them had passed it on.
+
+9
+00:00:21,550 --> 00:00:23,550
+Clara: And was there an error?
+
+10
+00:00:23,660 --> 00:00:25,830
+Ben: No. Everything looked fine.
+
+11
+00:00:30,190 --> 00:00:33,350
+Clara: This is Five Questions for Any AI Memory.
+
+12
+00:00:33,530 --> 00:00:35,330
+I’m Clara, that’s Ben.
+
+13
+00:00:35,510 --> 00:00:38,450
+We’re AI voices,
+and we’re reading a script.
+
+14
+00:00:38,830 --> 00:00:43,410
+Every claim has a line in a public fact
+sheet, and the link is under the video.
+
+15
+00:00:43,680 --> 00:00:48,580
+Ben: Our example is Memoria, an open-source
+memory server for AI assistants.
+
+16
+00:00:48,920 --> 00:00:51,260
+The Memoria project makes this series.
+
+17
+00:00:51,510 --> 00:00:54,860
+Clara: Today’s question:
+which assistants can use it?
+
+18
+00:00:54,980 --> 00:00:55,870
+Ben: And how was that tested.
+
+19
+00:00:55,910 --> 00:01:00,690
+First, what the protocol does
+for you, and what it doesn’t.
+
+20
+00:01:00,730 --> 00:01:02,910
+Then the note that got lost.
+
+21
+00:01:03,490 --> 00:01:06,870
+Then what changes when the server
+isn’t on your own machine.
+
+22
+00:01:07,170 --> 00:01:09,980
+And at the end, a date you should ask for.
+
+23
+00:01:10,980 --> 00:01:14,610
+Clara: MCP lets one memory serve
+several AI assistants.
+
+24
+00:01:14,870 --> 00:01:17,150
+It doesn’t make them
+use it in the same way.
+
+25
+00:01:17,270 --> 00:01:20,010
+Ben: MCP is the Model Context Protocol.
+
+26
+00:01:20,430 --> 00:01:23,150
+Anthropic announced it in November 2024,
+
+27
+00:01:23,310 --> 00:01:25,010
+and in December 2025
+
+28
+00:01:25,430 --> 00:01:30,150
+it went to a fund under the Linux
+Foundation. ChatGPT, Cursor,
+
+29
+00:01:30,430 --> 00:01:30,930
+Gemini,
+
+30
+00:01:31,050 --> 00:01:34,809
+Microsoft Copilot and Visual
+Studio Code have adopted it.
+
+31
+00:01:34,850 --> 00:01:36,720
+Clara: And what does it give me?
+
+32
+00:01:36,820 --> 00:01:39,360
+Ben: Two things that used to
+be different everywhere.
+
+33
+00:01:39,720 --> 00:01:44,160
+One way to ask a server which tools
+it has, and one way to call them.
+
+34
+00:01:44,300 --> 00:01:50,320
+Memoria, an open-source memory server for
+AI assistants, answers with 17 tools.
+
+35
+00:01:50,460 --> 00:01:51,300
+Search,
+
+36
+00:01:51,420 --> 00:01:53,480
+read, write, and so on.
+
+37
+00:01:53,550 --> 00:01:55,700
+Clara: And what does it leave to me?
+
+38
+00:01:55,770 --> 00:01:57,120
+Ben: More than you’d think.
+
+39
+00:01:57,540 --> 00:02:00,140
+Whether the model calls a tool at all.
+
+40
+00:02:00,420 --> 00:02:04,600
+Anthropic’s documentation says that
+Claude decides that on each turn.
+
+41
+00:02:04,960 --> 00:02:06,940
+Whether somebody asks you first.
+
+42
+00:02:07,140 --> 00:02:10,740
+Codex asks before each call,
+unless you change that.
+
+43
+00:02:10,960 --> 00:02:14,030
+And how much of the list
+the model gets to see.
+
+44
+00:02:14,070 --> 00:02:15,680
+Clara: Doesn’t it get all of it?
+
+45
+00:02:15,830 --> 00:02:16,640
+Ben: We checked.
+
+46
+00:02:16,940 --> 00:02:19,580
+We put a small program in
+the place of the model.
+
+47
+00:02:19,620 --> 00:02:21,920
+It writes down what each client sends.
+
+48
+00:02:22,100 --> 00:02:26,960
+Gemini CLI sent all 17 tools,
+with their full descriptions.
+
+49
+00:02:27,300 --> 00:02:29,740
+Claude Code sent the 17 names.
+
+50
+00:02:30,140 --> 00:02:34,500
+And Codex CLI sent one line about
+the server, and none of the tools.
+
+51
+00:02:34,740 --> 00:02:38,940
+With those two, the model has to
+look a tool up before it can use it.
+
+52
+00:02:39,000 --> 00:02:42,760
+Clara: The same server, and each of the
+three does it in its own way.
+
+53
+00:02:42,950 --> 00:02:47,480
+Ben: And that’s three clients on one day,
+without a real model behind them.
+
+54
+00:02:47,620 --> 00:02:49,920
+The next version can do
+it differently again.
+
+55
+00:02:50,120 --> 00:02:52,110
+Clara: So what do I do with that?
+
+56
+00:02:52,280 --> 00:02:54,370
+Ben: Connecting is the protocol’s job.
+
+57
+00:02:54,630 --> 00:02:56,550
+Checking that it works is yours.
+
+58
+00:02:57,910 --> 00:02:59,490
+Clara: Then let’s see it work.
+
+59
+00:02:59,940 --> 00:03:02,300
+Ben: One folder of notes, on one machine.
+
+60
+00:03:02,460 --> 00:03:03,780
+And three clients.
+
+61
+00:03:04,360 --> 00:03:05,900
+Claude Code from Anthropic,
+
+62
+00:03:06,160 --> 00:03:08,040
+Codex CLI from OpenAI,
+
+63
+00:03:08,200 --> 00:03:10,280
+and Gemini CLI from Google.
+
+64
+00:03:10,460 --> 00:03:12,080
+Each of them starts its own server,
+
+65
+00:03:12,120 --> 00:03:15,440
+and all three servers
+work on the same folder.
+
+66
+00:03:15,490 --> 00:03:17,770
+Clara: And which models are behind them?
+
+67
+00:03:17,880 --> 00:03:18,540
+Ben: None.
+
+68
+00:03:18,660 --> 00:03:20,920
+The small program is in their place again.
+
+69
+00:03:20,980 --> 00:03:22,640
+We call it the stand-in.
+
+70
+00:03:22,680 --> 00:03:25,100
+It makes the one tool call
+that we tell it to make,
+
+71
+00:03:25,140 --> 00:03:27,980
+and it keeps a copy of
+everything it was sent.
+
+72
+00:03:28,180 --> 00:03:30,420
+So this shows that the parts fit together.
+
+73
+00:03:30,520 --> 00:03:33,530
+It doesn’t show that a model
+would have thought of searching.
+
+74
+00:03:33,570 --> 00:03:35,060
+Clara: Good. Go ahead.
+
+75
+00:03:35,240 --> 00:03:37,120
+Ben: We tell Codex to write a decision down:
+
+76
+00:03:37,160 --> 00:03:41,640
+failed webhooks are tried again
+for 24 hours, and then we stop.
+
+77
+00:03:41,780 --> 00:03:44,980
+It calls the write tool,
+and there’s a new file in the folder.
+
+78
+00:03:45,890 --> 00:03:48,030
+Clara: And that’s a plain text file.
+
+79
+00:03:48,260 --> 00:03:49,410
+Ben: Like all the others.
+
+80
+00:03:49,810 --> 00:03:51,250
+Now Claude Code.
+
+81
+00:03:51,650 --> 00:03:54,470
+“How long do we keep
+retrying a failed webhook?”
+
+82
+00:03:54,590 --> 00:03:55,770
+It’s the first result.
+
+83
+00:03:56,150 --> 00:03:58,270
+The same question in Gemini CLI.
+
+84
+00:03:58,770 --> 00:03:59,610
+First again.
+
+85
+00:04:00,540 --> 00:04:02,770
+Clara: And nobody exported anything.
+
+86
+00:04:03,150 --> 00:04:06,420
+Ben: No. There’s one folder,
+and they all read it.
+
+87
+00:04:06,460 --> 00:04:09,410
+Clara: And if I switch to a different
+assistant next year?
+
+88
+00:04:09,510 --> 00:04:12,020
+Ben: Then you add the server to
+the settings of the new one,
+
+89
+00:04:12,060 --> 00:04:14,140
+and the notes stay where they are.
+
+90
+00:04:14,210 --> 00:04:16,860
+Clara: What if all three are
+open at the same time?
+
+91
+00:04:16,980 --> 00:04:19,839
+Ben: Then you have three servers on one folder.
+
+92
+00:04:20,019 --> 00:04:22,880
+The first one holds a lock
+and does the background work.
+
+93
+00:04:22,920 --> 00:04:26,420
+The others say so when they start,
+and they can still read and write.
+
+94
+00:04:26,530 --> 00:04:29,280
+Clara: And if two of them write
+at the same moment?
+
+95
+00:04:29,470 --> 00:04:30,720
+Ben: We tried that, too.
+
+96
+00:04:30,860 --> 00:04:32,740
+Two servers on one folder.
+
+97
+00:04:32,860 --> 00:04:35,720
+We send them 40 notes at once, 20 to each.
+
+98
+00:04:35,940 --> 00:04:37,400
+All 40 are saved.
+
+99
+00:04:37,580 --> 00:04:40,480
+And each server finds the notes
+that went to the other one.
+
+100
+00:04:40,990 --> 00:04:42,190
+Clara: Every time?
+
+101
+00:04:42,340 --> 00:04:46,180
+Ben: Every time we ran it.
+But those were 40 different notes.
+
+102
+00:04:46,380 --> 00:04:50,180
+If both change the same note,
+only one version is left.
+
+103
+00:04:50,420 --> 00:04:52,900
+And both servers had answered: “Written.”
+
+104
+00:04:53,160 --> 00:04:55,820
+Clara: So which assistants can I use this with?
+
+105
+00:04:55,860 --> 00:04:57,840
+Ben: Five are listed as tested.
+
+106
+00:04:58,080 --> 00:05:01,000
+And that word doesn’t mean the
+same thing for each of them.
+
+107
+00:05:01,200 --> 00:05:04,280
+Claude Code, Codex and Gemini CLI:
+
+108
+00:05:04,720 --> 00:05:06,320
+you’ve just seen that, with the stand-in.
+
+109
+00:05:06,360 --> 00:05:11,500
+claude.ai: the set-up is in the README,
+and we didn’t run it for this series.
+
+110
+00:05:11,540 --> 00:05:13,000
+Cursor:
+
+111
+00:05:13,140 --> 00:05:15,280
+somebody checked the start in a terminal,
+
+112
+00:05:15,320 --> 00:05:17,820
+but not the tools screen in Cursor itself.
+
+113
+00:05:17,970 --> 00:05:19,220
+Clara: And the last line?
+
+114
+00:05:19,340 --> 00:05:20,599
+Ben: That’s Kimi Code.
+
+115
+00:05:20,640 --> 00:05:24,989
+The documentation says:
+this should work, but nobody has run it.
+
+116
+00:05:25,030 --> 00:05:27,250
+Clara: I’d like to see that sentence more often.
+
+117
+00:05:27,570 --> 00:05:29,740
+Ben: It tells you more than a logo does.
+
+118
+00:05:31,030 --> 00:05:35,270
+Clara: This server had a note for AI assistants,
+on how to use its memory.
+
+119
+00:05:35,590 --> 00:05:38,870
+We tried three of them,
+and the model never got it.
+
+120
+00:05:39,030 --> 00:05:42,910
+Ben: It’s Memoria, an open-source
+memory server for AI assistants.
+
+121
+00:05:43,210 --> 00:05:46,670
+The note says when to search,
+and what’s worth writing down.
+
+122
+00:05:46,770 --> 00:05:51,530
+Up to version 0.3.2, it went out
+in a field called “description”.
+
+123
+00:05:51,990 --> 00:05:54,230
+That’s where a server says what it is.
+
+124
+00:05:54,290 --> 00:05:56,550
+The field for instructions was empty.
+
+125
+00:05:56,630 --> 00:05:58,160
+Clara: And nobody noticed?
+
+126
+00:05:58,540 --> 00:06:00,000
+Ben: There was nothing to notice.
+
+127
+00:06:00,140 --> 00:06:04,600
+The server started, all 17 tools
+were there, and there was no error.
+
+128
+00:06:04,750 --> 00:06:07,010
+Clara: So how do you find something like that?
+
+129
+00:06:07,180 --> 00:06:08,280
+Ben: At the other end.
+
+130
+00:06:08,320 --> 00:06:10,640
+We put a small program in
+the place of the model,
+
+131
+00:06:10,680 --> 00:06:13,340
+and it writes down what
+the assistant sends.
+
+132
+00:06:13,380 --> 00:06:15,780
+This is Codex, with the old version.
+
+133
+00:06:15,880 --> 00:06:19,920
+Here’s everything the model is
+told about this server: its name.
+
+134
+00:06:19,990 --> 00:06:21,020
+Clara: That’s all?
+
+135
+00:06:21,170 --> 00:06:24,720
+Ben: That’s all. It doesn’t see a
+tool until it looks for one.
+
+136
+00:06:24,980 --> 00:06:26,840
+And this is the new version.
+
+137
+00:06:26,940 --> 00:06:28,020
+There’s the note.
+
+138
+00:06:28,100 --> 00:06:32,120
+At first, Codex only passes
+on about 250 characters.
+
+139
+00:06:32,260 --> 00:06:34,560
+So the important part has to come first.
+
+140
+00:06:35,130 --> 00:06:36,230
+Clara: And the other two?
+
+141
+00:06:36,390 --> 00:06:37,510
+Ben: The same story.
+
+142
+00:06:37,570 --> 00:06:40,909
+With the old version, none of
+the three passed the note on.
+
+143
+00:06:40,950 --> 00:06:42,990
+With the new one, all three do.
+
+144
+00:06:43,110 --> 00:06:45,450
+Clara: So now the model does what it says.
+
+145
+00:06:45,890 --> 00:06:46,719
+Ben: It can.
+
+146
+00:06:46,760 --> 00:06:50,520
+It’s still a suggestion, and there
+are more assistants than these three.
+
+147
+00:06:50,600 --> 00:06:52,020
+Clara: And for my own server?
+
+148
+00:06:52,270 --> 00:06:54,590
+Ben: Don’t stop at what your server sends.
+
+149
+00:06:54,650 --> 00:06:56,410
+Check what the model receives.
+
+150
+00:06:58,050 --> 00:07:00,510
+Clara: One word in one tool
+could have broken every
+
+151
+00:07:00,550 --> 00:07:03,030
+request from another company’s assistant.
+
+152
+00:07:03,490 --> 00:07:08,420
+Ben: The tool belongs to Memoria,
+an open-source memory server for AI assistants.
+
+153
+00:07:08,840 --> 00:07:11,600
+Each of its 17 tools comes with a schema.
+
+154
+00:07:11,760 --> 00:07:14,700
+That’s the form that says
+which values it takes.
+
+155
+00:07:14,920 --> 00:07:20,140
+And in version 0.3.2, one of them
+had the word “propertyNames” in it.
+
+156
+00:07:20,180 --> 00:07:21,400
+Clara: Is that a mistake?
+
+157
+00:07:21,660 --> 00:07:23,919
+Ben: No, it’s a normal part of JSON Schema.
+
+158
+00:07:23,960 --> 00:07:28,419
+But the changelog says that
+some model APIs reject it.
+
+159
+00:07:28,460 --> 00:07:31,600
+And we looked at what Gemini
+CLI sends to the model.
+
+160
+00:07:31,660 --> 00:07:34,549
+It passes our form on,
+with that word in it.
+
+161
+00:07:34,590 --> 00:07:36,880
+Clara: So that one tool doesn’t work.
+
+162
+00:07:37,170 --> 00:07:38,609
+Ben: It’s worse than that.
+
+163
+00:07:38,650 --> 00:07:42,650
+Gemini CLI sends all 17
+tools in one request.
+
+164
+00:07:42,870 --> 00:07:46,910
+If the API refuses one of them,
+it refuses the whole request.
+
+165
+00:07:46,990 --> 00:07:49,230
+Even if you only asked about the weather.
+
+166
+00:07:49,320 --> 00:07:51,030
+Clara: Did that happen to anybody?
+
+167
+00:07:51,140 --> 00:07:52,090
+Ben: We don’t know.
+
+168
+00:07:52,130 --> 00:07:54,370
+It was found with a
+stand-in for the model,
+
+169
+00:07:54,410 --> 00:07:57,090
+and it was never tried
+against Google’s own service.
+
+170
+00:07:57,250 --> 00:08:00,750
+Since version 0.3.3, the word is gone.
+
+171
+00:08:00,950 --> 00:08:04,830
+The tool takes the same values as
+before, so nobody lost anything.
+
+172
+00:08:05,060 --> 00:08:07,739
+Clara: And how do I find something
+like that in mine?
+
+173
+00:08:07,780 --> 00:08:10,920
+Ben: Your own client is the one
+test you’ve already passed.
+
+174
+00:08:11,000 --> 00:08:12,400
+Run somebody else’s.
+
+175
+00:08:13,640 --> 00:08:15,760
+Clara: You keep talking about that small program.
+
+176
+00:08:16,200 --> 00:08:17,359
+Can I have it?
+
+177
+00:08:17,400 --> 00:08:21,340
+Ben: It’s in the folder next to the fact sheet,
+and it’s about 60 lines long.
+
+178
+00:08:21,560 --> 00:08:24,000
+All three clients let you change
+the address of the model.
+
+179
+00:08:24,040 --> 00:08:28,080
+You put in the address of a little
+web server on your own machine.
+
+180
+00:08:28,260 --> 00:08:32,400
+It answers the way a model would,
+and it saves every request to a file.
+
+181
+00:08:32,440 --> 00:08:34,049
+Clara: And the client doesn’t mind?
+
+182
+00:08:34,240 --> 00:08:37,060
+Ben: Two of them print an error,
+and then they carry on.
+
+183
+00:08:37,100 --> 00:08:39,260
+But keep the name of a real model.
+
+184
+00:08:39,360 --> 00:08:41,860
+We made one up at first,
+and Codex sent something
+
+185
+00:08:41,900 --> 00:08:45,780
+quite different: all 17 tools, in full.
+
+186
+00:08:46,400 --> 00:08:48,340
+Clara: And what do I look for in there?
+
+187
+00:08:48,460 --> 00:08:49,410
+Ben: Three things.
+
+188
+00:08:49,730 --> 00:08:52,090
+Is every tool there, or a way to find it?
+
+189
+00:08:52,130 --> 00:08:54,290
+Is the server’s note there?
+
+190
+00:08:54,350 --> 00:08:57,450
+And did the forms for the tools
+arrive the way you wrote them?
+
+191
+00:08:57,490 --> 00:08:58,900
+Clara: What surprised you?
+
+192
+00:08:59,030 --> 00:08:59,870
+Ben: The size.
+
+193
+00:09:00,190 --> 00:09:03,490
+We asked one short question,
+38 characters.
+
+194
+00:09:03,950 --> 00:09:08,050
+The main request to the model
+was more than 50,000 bytes long.
+
+195
+00:09:08,390 --> 00:09:09,550
+In all three.
+
+196
+00:09:09,670 --> 00:09:14,230
+Most of that is the client itself:
+its instructions, and its own tools.
+
+197
+00:09:14,690 --> 00:09:18,770
+In Gemini CLI, a bit more than
+a quarter of it was Memoria.
+
+198
+00:09:18,890 --> 00:09:21,830
+In Claude Code, 2%. In Codex,
+
+199
+00:09:22,090 --> 00:09:23,090
+half a percent.
+
+200
+00:09:23,310 --> 00:09:25,960
+Clara: Because those two leave
+the descriptions out.
+
+201
+00:09:26,140 --> 00:09:26,770
+Ben: Yes.
+
+202
+00:09:26,810 --> 00:09:31,130
+They pay with an extra step,
+and Gemini CLI pays with space.
+
+203
+00:09:31,400 --> 00:09:33,200
+Clara: Anything I should be careful with?
+
+204
+00:09:33,240 --> 00:09:35,980
+Ben: Use a made-up key and
+an empty home folder.
+
+205
+00:09:36,020 --> 00:09:39,180
+Then your own keys and settings
+stay out of that file.
+
+206
+00:09:39,460 --> 00:09:41,560
+But read it before you share it.
+
+207
+00:09:41,600 --> 00:09:43,980
+The path of your folder
+is in there, for one.
+
+208
+00:09:44,080 --> 00:09:46,020
+And write down the version of the client.
+
+209
+00:09:46,140 --> 00:09:48,840
+After the next update,
+all of this can look different.
+
+210
+00:09:50,170 --> 00:09:52,950
+Clara: So far, all of this was on one machine.
+
+211
+00:09:53,190 --> 00:09:56,550
+What if I want it in the
+browser, in claude.ai?
+
+212
+00:09:56,590 --> 00:09:59,090
+Ben: Then nobody starts the server for you.
+
+213
+00:09:59,130 --> 00:10:03,430
+It has to be running already,
+at an address that claude.ai can reach.
+
+214
+00:10:03,690 --> 00:10:06,610
+And unless you limit that,
+so can anybody else.
+
+215
+00:10:06,760 --> 00:10:08,280
+Clara: So it needs a lock.
+
+216
+00:10:08,590 --> 00:10:11,880
+Ben: It does, and MCP uses OAuth for that.
+
+217
+00:10:11,920 --> 00:10:14,360
+We’ll go through it one request at a time.
+
+218
+00:10:14,400 --> 00:10:16,980
+The server is ours,
+and we play the client.
+
+219
+00:10:17,280 --> 00:10:21,060
+First we just knock, without a token. 401.
+
+220
+00:10:21,100 --> 00:10:24,520
+But the answer says where to
+find the sign-in details.
+
+221
+00:10:25,330 --> 00:10:27,970
+Clara: So a client can work
+out the rest by itself.
+
+222
+00:10:28,430 --> 00:10:29,590
+Ben: Here’s what it finds.
+
+223
+00:10:29,990 --> 00:10:32,990
+One address to ask for a code,
+one to swap that code
+
+224
+00:10:33,030 --> 00:10:36,490
+for a token, and one where
+a new client can register.
+
+225
+00:10:36,850 --> 00:10:37,730
+Clara: Then register.
+
+226
+00:10:38,220 --> 00:10:40,110
+Ben: We say that we’re called “demo”.
+
+227
+00:10:40,170 --> 00:10:43,350
+And the server says: your ID is “memoria”.
+
+228
+00:10:43,490 --> 00:10:45,590
+Every client gets the same one.
+
+229
+00:10:45,670 --> 00:10:49,070
+And look at what’s not in the
+answer. There’s no secret.
+
+230
+00:10:49,660 --> 00:10:50,670
+Clara: Which secret?
+
+231
+00:10:50,900 --> 00:10:51,990
+Ben: Hold that thought.
+
+232
+00:10:52,190 --> 00:10:54,370
+We ask for a code. Refused.
+
+233
+00:10:54,870 --> 00:10:56,950
+The server wants a code challenge.
+
+234
+00:10:57,110 --> 00:10:59,310
+That’s from a method called PKCE.
+
+235
+00:10:59,350 --> 00:11:03,490
+We make up a long random value,
+and send only a fingerprint of it.
+
+236
+00:11:03,530 --> 00:11:05,870
+Later we have to show the value itself.
+
+237
+00:11:06,430 --> 00:11:09,550
+Then a stolen code is
+no use to anybody else.
+
+238
+00:11:09,590 --> 00:11:12,090
+So we ask again, with the fingerprint.
+
+239
+00:11:12,350 --> 00:11:13,610
+And there’s our code.
+
+240
+00:11:14,150 --> 00:11:16,390
+Clara: Wait. Where was the login page?
+
+241
+00:11:16,550 --> 00:11:17,810
+Ben: There wasn’t one.
+
+242
+00:11:17,850 --> 00:11:19,550
+Clara: Anybody can get this far?
+
+243
+00:11:19,710 --> 00:11:23,320
+Ben: By default, yes.
+And now it gets interesting.
+
+244
+00:11:23,760 --> 00:11:26,440
+We take the code to the token
+address, without the secret.
+
+245
+00:11:26,480 --> 00:11:28,400
+“Invalid client.”
+
+246
+00:11:28,760 --> 00:11:32,620
+And with the secret, and our
+random value. There’s the token.
+
+247
+00:11:32,660 --> 00:11:34,500
+It’s good for 24 hours.
+
+248
+00:11:35,230 --> 00:11:39,710
+Clara: So everything before that was politeness,
+and the secret is the lock.
+
+249
+00:11:39,950 --> 00:11:41,050
+Ben: That’s about it.
+
+250
+00:11:41,090 --> 00:11:44,790
+You paste it into claude.ai once,
+when you add the connector.
+
+251
+00:11:44,950 --> 00:11:46,970
+And whoever else has it is in.
+
+252
+00:11:47,170 --> 00:11:48,690
+So treat it like a password.
+
+253
+00:11:48,790 --> 00:11:51,110
+The project’s security page says the same.
+
+254
+00:11:51,260 --> 00:11:54,700
+Clara: And the clients in a terminal?
+Do they have to do all that?
+
+255
+00:11:54,830 --> 00:11:58,070
+Ben: No. They can send one fixed key instead.
+
+256
+00:11:58,330 --> 00:12:00,230
+That’s a single line in their settings.
+
+257
+00:12:00,270 --> 00:12:02,770
+And that key opens everything as well.
+
+258
+00:12:02,890 --> 00:12:05,790
+What that means for a
+company is in episode five.
+
+259
+00:12:06,940 --> 00:12:08,280
+Clara: That’s a bit thin.
+
+260
+00:12:08,780 --> 00:12:11,360
+One secret, and no person in between?
+
+261
+00:12:11,580 --> 00:12:12,960
+Ben: There’s a setting for that.
+
+262
+00:12:13,000 --> 00:12:16,980
+With it, somebody has to approve
+before the server hands out a code.
+
+263
+00:12:17,030 --> 00:12:18,620
+Clara: And does it work?
+
+264
+00:12:18,770 --> 00:12:20,090
+Ben: Today, yes.
+
+265
+00:12:20,210 --> 00:12:22,710
+For about two weeks in October, it didn’t.
+
+266
+00:12:22,750 --> 00:12:23,650
+Clara: Tell me.
+
+267
+00:12:23,780 --> 00:12:26,080
+Ben: The setting came into
+the code on 13 October.
+
+268
+00:12:26,900 --> 00:12:29,940
+We took the code from that time
+and switched the setting on.
+
+269
+00:12:30,240 --> 00:12:31,700
+We ask for a code.
+
+270
+00:12:32,500 --> 00:12:34,520
+“Authorization requires
+operator approval.”
+
+271
+00:12:35,040 --> 00:12:35,600
+Good.
+
+272
+00:12:35,670 --> 00:12:36,770
+Clara: So it works.
+
+273
+00:12:37,270 --> 00:12:39,180
+Ben: There’s a second way to get a token.
+
+274
+00:12:39,320 --> 00:12:43,580
+It’s meant for programs that run without
+a person, and it only needs the secret.
+
+275
+00:12:43,620 --> 00:12:44,920
+So we try that one.
+
+276
+00:12:45,040 --> 00:12:46,240
+And there’s a token.
+
+277
+00:12:47,240 --> 00:12:51,560
+Clara: So the front door asks for approval,
+and the side door doesn’t.
+
+278
+00:12:51,660 --> 00:12:54,490
+Ben: And the setting was made for
+the day when the secret leaks.
+
+279
+00:12:54,840 --> 00:12:57,460
+Clara: What about the person
+who’s supposed to approve?
+
+280
+00:12:57,760 --> 00:13:02,760
+Ben: They couldn’t. The sign-in starts
+on another website, claude.ai.
+
+281
+00:13:02,800 --> 00:13:04,960
+And coming from there, the browser held
+
+282
+00:13:05,000 --> 00:13:07,480
+back the cookie that proves who they are.
+
+283
+00:13:07,560 --> 00:13:11,290
+Clara: So it kept out the right person,
+and let in the wrong one.
+
+284
+00:13:11,510 --> 00:13:13,030
+And there was no test?
+
+285
+00:13:13,300 --> 00:13:15,370
+Ben: There was a test, and it passed.
+
+286
+00:13:15,610 --> 00:13:17,490
+It put the cookie in by hand.
+
+287
+00:13:17,830 --> 00:13:19,390
+And there was a third problem:
+
+288
+00:13:19,570 --> 00:13:23,870
+if you started the server with Docker
+Compose, the setting never reached it.
+
+289
+00:13:23,910 --> 00:13:26,710
+So it was off, and nothing told you.
+
+290
+00:13:26,890 --> 00:13:30,170
+Clara: One setting, and three
+ways for it not to work.
+
+291
+00:13:30,430 --> 00:13:32,850
+Ben: All three were fixed before
+the next npm release,
+
+292
+00:13:32,890 --> 00:13:35,490
+so no published package had them.
+
+293
+00:13:35,550 --> 00:13:39,850
+But the code was on GitHub, and that’s
+where the Docker Compose file comes from.
+
+294
+00:13:39,950 --> 00:13:42,090
+This is the same request today.
+
+295
+00:13:42,130 --> 00:13:45,150
+Refused, as long as the
+approval step is on.
+
+296
+00:13:45,230 --> 00:13:46,960
+Clara: How would I have found that?
+
+297
+00:13:47,170 --> 00:13:50,440
+Ben: By trying it from outside,
+on the server that’s running.
+
+298
+00:13:50,480 --> 00:13:53,120
+Write down each way
+there is to get a token.
+
+299
+00:13:53,160 --> 00:13:55,720
+Then switch the approval on,
+and try them all.
+
+300
+00:13:55,760 --> 00:13:57,840
+In a real browser, too.
+
+301
+00:13:59,070 --> 00:14:04,350
+MCP changed in July 2026, and this
+server doesn’t speak the new version.
+
+302
+00:14:04,590 --> 00:14:08,110
+Here’s why it still works,
+and why it still has to move.
+
+303
+00:14:08,150 --> 00:14:09,960
+Clara: And which server is that?
+
+304
+00:14:10,000 --> 00:14:13,740
+Ben: Memoria, an open-source memory
+server for AI assistants.
+
+305
+00:14:14,140 --> 00:14:16,340
+The versions of MCP are dates.
+
+306
+00:14:16,540 --> 00:14:18,180
+The current one is from 28 July
+
+307
+00:14:18,740 --> 00:14:19,860
+2026.
+
+308
+00:14:20,160 --> 00:14:22,260
+Ask Memoria for that one, and it answers
+
+309
+00:14:22,300 --> 00:14:25,220
+with the one before, from November 2025.
+
+310
+00:14:25,820 --> 00:14:27,020
+Clara: What’s the difference?
+
+311
+00:14:27,360 --> 00:14:28,640
+Ben: A big one, for a server.
+
+312
+00:14:28,680 --> 00:14:31,940
+The greeting at the start
+of a connection is gone.
+
+313
+00:14:32,020 --> 00:14:34,480
+So is the header that
+holds a session together.
+
+314
+00:14:34,680 --> 00:14:38,480
+And the way Memoria lets new
+clients register is on its way out.
+
+315
+00:14:38,520 --> 00:14:40,690
+Clara: Then why does it still work?
+
+316
+00:14:40,860 --> 00:14:43,050
+Ben: Because clients can go back a version.
+
+317
+00:14:43,210 --> 00:14:45,910
+We took the official library
+for TypeScript, and told it:
+
+318
+00:14:45,950 --> 00:14:49,450
+the newest version,
+or an older one if you have to.
+
+319
+00:14:49,550 --> 00:14:53,770
+It connected with the November version,
+and listed all 17 tools.
+
+320
+00:14:54,050 --> 00:14:57,450
+Then we told it: only the
+newest. And it refused.
+
+321
+00:14:58,380 --> 00:15:01,500
+Clara: So it works as long as the
+other side is patient.
+
+322
+00:15:02,070 --> 00:15:02,770
+Ben: Yes.
+
+323
+00:15:02,810 --> 00:15:07,150
+And for signing in, Claude’s own
+documentation lists three versions.
+
+324
+00:15:07,530 --> 00:15:09,910
+The newest of them is November 2025.
+
+325
+00:15:10,470 --> 00:15:11,990
+Clara: Then why bother?
+
+326
+00:15:12,250 --> 00:15:13,720
+Ben: Because of that registration.
+
+327
+00:15:14,100 --> 00:15:19,340
+The project behind MCP says the old way
+“will be removed in a future version”.
+
+328
+00:15:19,580 --> 00:15:23,220
+The next version is
+planned for 30 March 2027.
+
+329
+00:15:23,560 --> 00:15:27,860
+That’s too early, because MCP gives
+at least twelve months’ notice.
+
+330
+00:15:28,220 --> 00:15:31,040
+After July 2027, it can go.
+
+331
+00:15:31,110 --> 00:15:33,310
+Clara: And if I’m watching this next summer?
+
+332
+00:15:33,420 --> 00:15:34,660
+Ben: Then check it again.
+
+333
+00:15:35,020 --> 00:15:37,520
+All of this was true on
+the date on your screen.
+
+334
+00:15:37,670 --> 00:15:40,460
+Clara: So when a product says it supports MCP,
+
+335
+00:15:40,600 --> 00:15:41,980
+ask for the date.
+
+336
+00:15:43,370 --> 00:15:46,460
+Say I use three assistants
+with one memory.
+
+337
+00:15:46,520 --> 00:15:47,980
+What will I trip over?
+
+338
+00:15:48,190 --> 00:15:49,570
+Ben: Sync, for one.
+
+339
+00:15:49,810 --> 00:15:52,150
+The scripts that carry your
+notes between two machines
+
+340
+00:15:52,190 --> 00:15:55,550
+run by themselves only with
+the Claude Code plugin.
+
+341
+00:15:55,830 --> 00:15:57,970
+For the others,
+you schedule them yourself.
+
+342
+00:15:58,170 --> 00:15:59,080
+Clara: What else?
+
+343
+00:15:59,430 --> 00:16:00,490
+Ben: Who asks you.
+
+344
+00:16:00,890 --> 00:16:02,830
+Codex asks before each call.
+
+345
+00:16:02,870 --> 00:16:07,110
+And when it runs without a person,
+it refuses, unless you’ve allowed it.
+
+346
+00:16:07,610 --> 00:16:09,890
+Gemini CLI switches the
+server off in every
+
+347
+00:16:09,930 --> 00:16:12,470
+folder that you haven’t marked as trusted.
+
+348
+00:16:12,650 --> 00:16:13,790
+Clara: I don’t mind that.
+
+349
+00:16:13,900 --> 00:16:15,210
+Ben: No, that’s sensible.
+
+350
+00:16:15,490 --> 00:16:18,010
+You just have to know,
+or you’ll look for a bug.
+
+351
+00:16:18,290 --> 00:16:19,870
+And then there’s the price.
+
+352
+00:16:20,350 --> 00:16:24,270
+In Gemini CLI, 17 tools are 15 kilobytes.
+
+353
+00:16:24,310 --> 00:16:27,450
+And they go along every time
+it asks the main model.
+
+354
+00:16:27,500 --> 00:16:28,980
+Clara: Can I switch some off?
+
+355
+00:16:29,130 --> 00:16:30,790
+Ben: In some clients, yes.
+
+356
+00:16:31,110 --> 00:16:33,190
+Cursor lets you do it one by one.
+
+357
+00:16:33,390 --> 00:16:36,010
+And here’s one that we found
+while we made this episode.
+
+358
+00:16:36,310 --> 00:16:39,010
+We let the server start 12 seconds late.
+
+359
+00:16:39,410 --> 00:16:41,310
+Gemini CLI waited for it.
+
+360
+00:16:41,350 --> 00:16:45,550
+Claude Code didn’t, but it told the model
+that the server was still starting.
+
+361
+00:16:45,750 --> 00:16:48,130
+And Codex went ahead, and told nobody.
+
+362
+00:16:48,350 --> 00:16:49,130
+For Codex,
+
+363
+00:16:49,270 --> 00:16:51,020
+one second late was enough.
+
+364
+00:16:51,060 --> 00:16:51,850
+Clara: Nobody?
+
+365
+00:16:52,110 --> 00:16:53,170
+Not even me?
+
+366
+00:16:53,330 --> 00:16:55,390
+Ben: This is what’s on the screen at the end.
+
+367
+00:16:55,450 --> 00:16:57,470
+There’s a question, and an answer.
+
+368
+00:16:57,670 --> 00:16:59,990
+We ran it from a script, without a person.
+
+369
+00:17:00,030 --> 00:17:03,170
+And then nothing tells you
+that the memory wasn’t there.
+
+370
+00:17:04,010 --> 00:17:05,740
+Clara: That’s the lost note again.
+
+371
+00:17:06,050 --> 00:17:07,710
+Ben: The same kind of problem.
+
+372
+00:17:07,849 --> 00:17:10,430
+It doesn’t fail, it’s just not there.
+
+373
+00:17:10,750 --> 00:17:11,530
+In Codex,
+
+374
+00:17:11,750 --> 00:17:14,069
+one line in the settings changes that.
+
+375
+00:17:14,210 --> 00:17:16,329
+With “required”, it waits.
+
+376
+00:17:16,609 --> 00:17:19,990
+And if the server doesn’t come,
+it stops and says so.
+
+377
+00:17:20,060 --> 00:17:22,530
+Clara: And how do I notice, in general?
+
+378
+00:17:22,690 --> 00:17:25,030
+Ben: With a fact that nobody can guess.
+
+379
+00:17:25,490 --> 00:17:26,490
+Tell one assistant:
+
+380
+00:17:26,710 --> 00:17:28,610
+“The office plant is called Gerald.”
+
+381
+00:17:28,950 --> 00:17:31,890
+Then open the other one,
+and ask for the name of the plant.
+
+382
+00:17:32,100 --> 00:17:33,880
+Clara: And if it doesn’t know Gerald?
+
+383
+00:17:34,240 --> 00:17:37,090
+Ben: Then something between
+those two isn’t working.
+
+384
+00:17:37,130 --> 00:17:39,150
+And you found out before it mattered.
+
+385
+00:17:40,420 --> 00:17:42,760
+Clara: So, the question to take with you.
+
+386
+00:17:42,800 --> 00:17:47,220
+Which assistants were tested,
+how, and on which version?
+
+387
+00:17:47,450 --> 00:17:49,770
+Ben: For Memoria: Five are listed.
+
+388
+00:17:50,090 --> 00:17:53,570
+We ran three of them for this episode,
+with a stand-in for the model.
+
+389
+00:17:53,770 --> 00:17:56,830
+And it speaks MCP from November 2025.
+
+390
+00:17:57,250 --> 00:17:58,870
+That’s one version behind.
+
+391
+00:17:59,040 --> 00:18:01,180
+Clara: And when I ask somebody else?
+
+392
+00:18:01,450 --> 00:18:02,330
+Ben: Three things.
+
+393
+00:18:02,630 --> 00:18:05,230
+Which assistants have you
+run this with, and how?
+
+394
+00:18:05,470 --> 00:18:06,890
+Which version of MCP?
+
+395
+00:18:07,170 --> 00:18:10,470
+You want a date. And what
+does the model get to see?
+
+396
+00:18:10,530 --> 00:18:12,930
+Clara: And if they show me a wall of logos?
+
+397
+00:18:13,320 --> 00:18:16,570
+Ben: Then pick yours, and ask them
+to run it while you watch.
+
+398
+00:18:16,770 --> 00:18:18,850
+Clara: Next time, the last question.
+
+399
+00:18:19,090 --> 00:18:21,140
+What if someone else writes to it?
+
+400
+00:18:21,180 --> 00:18:23,610
+Ben: We planted a false note in this memory.
+
+401
+00:18:23,650 --> 00:18:25,430
+It was saved without a warning.
+
+402
+00:18:25,510 --> 00:18:27,650
+And when we asked, it came first.
+
+403
+00:18:27,890 --> 00:18:31,650
+Clara: The fact sheet, the commands and the
+full transcript are linked below.
+
+404
+00:18:31,810 --> 00:18:33,030
+Thanks for watching.

@@ -1,0 +1,187 @@
+1
+00:00:01,000 --> 00:00:05,829
+Clara: When a product says its AI has a memory,
+there are four places it could mean.
+
+2
+00:00:05,909 --> 00:00:07,209
+Take us through them.
+
+3
+00:00:07,359 --> 00:00:08,919
+Ben: One: the weights.
+
+4
+00:00:09,339 --> 00:00:11,379
+That’s what the model
+picked up in training.
+
+5
+00:00:11,619 --> 00:00:16,029
+You didn’t write it, and with a hosted
+model you can’t correct one fact in it.
+
+6
+00:00:16,069 --> 00:00:20,599
+Clara: So if it learned something wrong
+about my product, it stays wrong.
+
+7
+00:00:20,829 --> 00:00:22,409
+Ben: In that model, yes.
+
+8
+00:00:22,449 --> 00:00:26,089
+You can only work around it,
+by putting the right answer in front of it.
+
+9
+00:00:26,129 --> 00:00:29,069
+Which is place two, the context window.
+
+10
+00:00:29,169 --> 00:00:31,689
+You and your tools fill it,
+the model reads it
+
+11
+00:00:31,729 --> 00:00:34,689
+on every turn,
+and fixing a mistake is easy.
+
+12
+00:00:34,729 --> 00:00:38,149
+You just say so. But it’s gone
+when you start a new session.
+
+13
+00:00:38,289 --> 00:00:38,989
+Clara: Three?
+
+14
+00:00:39,129 --> 00:00:40,599
+Ben: An instruction file.
+
+15
+00:00:40,739 --> 00:00:42,659
+In Claude Code it’s called CLAUDE.md.
+
+16
+00:00:43,539 --> 00:00:46,899
+A person writes it, it’s read
+at the start of every session,
+
+17
+00:00:46,940 --> 00:00:49,879
+and if something in it is
+wrong, you edit the file.
+
+18
+00:00:50,019 --> 00:00:53,399
+The documentation says to
+aim for under 200 lines.
+
+19
+00:00:53,609 --> 00:00:54,839
+Clara: Why so short?
+
+20
+00:00:54,969 --> 00:00:56,749
+Ben: Because all of it goes into the window,
+
+21
+00:00:56,789 --> 00:01:00,789
+every time, whether today’s
+work needs it or not.
+
+22
+00:01:01,169 --> 00:01:02,969
+So there’s a fourth place.
+
+23
+00:01:03,089 --> 00:01:05,149
+A store outside the model:
+
+24
+00:01:05,310 --> 00:01:08,429
+a database, a service,
+or a folder of notes.
+
+25
+00:01:08,709 --> 00:01:13,209
+It’s only read when something searches it,
+so it can grow for years.
+
+26
+00:01:13,509 --> 00:01:14,349
+Clara: And the catch?
+
+27
+00:01:14,709 --> 00:01:15,880
+Ben: You just heard it.
+
+28
+00:01:15,940 --> 00:01:19,719
+Something has to search,
+and the search has to find it.
+
+29
+00:01:19,759 --> 00:01:21,459
+Clara: Where does Memoria sit?
+
+30
+00:01:21,669 --> 00:01:22,489
+Ben: In the fourth place.
+
+31
+00:01:22,529 --> 00:01:25,769
+It’s an open-source memory
+server, and its store
+
+32
+00:01:25,810 --> 00:01:28,769
+is a folder of Markdown
+files on your disk.
+
+33
+00:01:28,869 --> 00:01:31,409
+To fix a mistake, you edit the file.
+
+34
+00:01:31,579 --> 00:01:34,500
+Clara: And real products fit neatly
+into one of the four?
+
+35
+00:01:34,659 --> 00:01:38,679
+Ben: No. This is our own way of
+sorting them, and products mix.
+
+36
+00:01:39,079 --> 00:01:42,859
+Claude Code’s built-in memory loads
+an index when a session starts,
+
+37
+00:01:42,899 --> 00:01:46,959
+and the documentation says Claude
+reads the other files “on demand”.
+
+38
+00:01:47,320 --> 00:01:50,619
+That’s partly the third
+place and partly the fourth.
+
+39
+00:01:50,719 --> 00:01:53,179
+Clara: So the label on the box
+doesn’t tell me much.
+
+40
+00:01:53,219 --> 00:01:54,919
+Where it lives does.
+
+41
+00:01:54,959 --> 00:01:59,699
+It tells you how big it can get,
+and who can fix a mistake in it.

@@ -1,0 +1,1843 @@
+1
+00:00:00,800 --> 00:00:04,010
+Clara: Here’s a question this search
+gets completely wrong.
+
+2
+00:00:04,430 --> 00:00:08,309
+“How far back can the database
+be rewound after a mistake?”
+
+3
+00:00:08,600 --> 00:00:10,440
+Ben: The answer is in the store.
+
+4
+00:00:10,620 --> 00:00:12,220
+It says 14 days.
+
+5
+00:00:12,420 --> 00:00:14,680
+And it isn’t in the top ten.
+
+6
+00:00:14,840 --> 00:00:19,310
+Clara: So today we show you the whole
+test. Including that one.
+
+7
+00:00:23,640 --> 00:00:26,910
+This is Five Questions for Any AI Memory.
+
+8
+00:00:27,090 --> 00:00:29,010
+I’m Clara, that’s Ben.
+
+9
+00:00:29,230 --> 00:00:32,090
+We’re AI voices,
+and we’re reading a script.
+
+10
+00:00:32,409 --> 00:00:37,090
+Every claim has a line in a public fact
+sheet, and the link is under the video.
+
+11
+00:00:37,310 --> 00:00:42,110
+Ben: Our example is Memoria, an open-source
+memory server for AI assistants.
+
+12
+00:00:42,510 --> 00:00:44,870
+The Memoria project makes this series.
+
+13
+00:00:45,130 --> 00:00:49,330
+And today that matters more than usual,
+because it also wrote the test.
+
+14
+00:00:49,570 --> 00:00:52,840
+Clara: Today’s question:
+does it find the right thing?
+
+15
+00:00:53,180 --> 00:00:56,920
+I don’t mean in a demo.
+In a demo, it usually does.
+
+16
+00:00:57,260 --> 00:01:00,520
+Ben: Then we need three things.
+How the search works.
+
+17
+00:01:00,700 --> 00:01:04,020
+A test with numbers.
+And what’s wrong with the test.
+
+18
+00:01:05,379 --> 00:01:09,310
+Clara: Start with a single search.
+An assistant asks for something.
+
+19
+00:01:09,430 --> 00:01:10,330
+What happens?
+
+20
+00:01:10,650 --> 00:01:13,930
+Ben: First, the question is turned
+into a list of numbers.
+
+21
+00:01:14,070 --> 00:01:15,450
+That’s called a vector.
+
+22
+00:01:15,770 --> 00:01:18,210
+By default, that happens on your machine,
+
+23
+00:01:18,250 --> 00:01:20,630
+with a small model that’s downloaded once.
+
+24
+00:01:20,990 --> 00:01:25,310
+Then that vector is compared with the
+vectors of the stored pieces of text.
+
+25
+00:01:25,770 --> 00:01:29,070
+Texts about the same thing
+usually end up close together.
+
+26
+00:01:29,450 --> 00:01:33,930
+And at the same time, an ordinary keyword
+search goes over the same pieces.
+
+27
+00:01:34,210 --> 00:01:35,230
+Clara: Why both?
+
+28
+00:01:35,600 --> 00:01:36,990
+Ben: Because they miss different things.
+
+29
+00:01:37,030 --> 00:01:40,990
+A vector can find the boiler
+when you ask about the heating.
+
+30
+00:01:41,130 --> 00:01:44,910
+Keywords find a ticket number
+that’s written exactly like that.
+
+31
+00:01:44,950 --> 00:01:46,650
+You’ll see both of those today.
+
+32
+00:01:46,770 --> 00:01:49,190
+Clara: And then something has to pick a winner.
+
+33
+00:01:49,430 --> 00:01:50,550
+Ben: A score does.
+
+34
+00:01:50,830 --> 00:01:55,830
+The match comes first: 70% from the
+vectors, 30% from the keywords.
+
+35
+00:01:56,190 --> 00:01:57,430
+That’s the relevance.
+
+36
+00:01:57,850 --> 00:01:59,809
+And the final score is 80% relevance,
+
+37
+00:01:59,850 --> 00:02:04,970
+10% how recent the note is,
+and 10% how important it is.
+
+38
+00:02:05,120 --> 00:02:07,640
+Clara: Can we do that once, with real numbers?
+
+39
+00:02:07,960 --> 00:02:08,500
+Ben: Sure.
+
+40
+00:02:08,539 --> 00:02:12,520
+This is the question about Postgres
+and Mongo, on our demo store.
+
+41
+00:02:12,740 --> 00:02:16,340
+The first result has a relevance of 0.63.
+
+42
+00:02:16,380 --> 00:02:20,580
+Its importance is 6 out
+of 10, so that’s 0.6.
+
+43
+00:02:20,620 --> 00:02:23,620
+And its recency is 0.40.
+
+44
+00:02:23,660 --> 00:02:27,140
+Nobody has written or read
+that note for 40 days,
+
+45
+00:02:27,180 --> 00:02:29,600
+and the number halves every 30 days.
+
+46
+00:02:29,730 --> 00:02:32,160
+Clara: So I multiply and add.
+
+47
+00:02:32,400 --> 00:02:41,990
+Ben: 0.8 times 0.63. Plus 0.1 times 0.6.
+Plus 0.1 times 0.40.
+
+48
+00:02:42,030 --> 00:02:46,650
+That comes to 0.604,
+and that’s what the server prints.
+
+49
+00:02:47,480 --> 00:02:49,150
+Clara: It prints all of that?
+
+50
+00:02:49,290 --> 00:02:50,830
+Ben: With every result.
+
+51
+00:02:51,090 --> 00:02:53,170
+So when something odd comes first,
+
+52
+00:02:53,290 --> 00:02:55,710
+you can see which of
+the three put it there.
+
+53
+00:02:55,750 --> 00:02:57,910
+In a minute, that’s going to help us.
+
+54
+00:02:58,100 --> 00:03:00,910
+Clara: And where does my text go
+while this is happening?
+
+55
+00:03:01,120 --> 00:03:04,450
+Ben: By default, the search itself
+stays on your machine.
+
+56
+00:03:04,510 --> 00:03:07,570
+But what the assistant gets
+back goes to its model.
+
+57
+00:03:07,610 --> 00:03:10,290
+If that’s a hosted one,
+your text goes there,
+
+58
+00:03:10,330 --> 00:03:12,390
+like everything else in the conversation.
+
+59
+00:03:13,770 --> 00:03:18,340
+Clara: Before we get to the results:
+what does “84 out of 100” mean?
+
+60
+00:03:18,440 --> 00:03:19,940
+I can’t picture that.
+
+61
+00:03:20,110 --> 00:03:22,930
+Ben: Take one question that has one right note.
+
+62
+00:03:22,970 --> 00:03:26,950
+If the note comes first,
+the question gets 100 points.
+
+63
+00:03:26,990 --> 00:03:28,790
+In second place, 63.
+
+64
+00:03:29,210 --> 00:03:30,950
+In fifth, 39.
+
+65
+00:03:31,090 --> 00:03:33,310
+And after the tenth place, nothing.
+
+66
+00:03:33,570 --> 00:03:36,510
+Then you take the average
+over all the questions.
+
+67
+00:03:36,720 --> 00:03:39,230
+Clara: So it’s nDCG.
+
+68
+00:03:39,470 --> 00:03:41,050
+Ben: At ten, yes.
+
+69
+00:03:41,210 --> 00:03:44,930
+If a question has more than one
+right note, they all count.
+
+70
+00:03:45,050 --> 00:03:47,270
+Clara: And in words I can use in a meeting?
+
+71
+00:03:47,480 --> 00:03:53,160
+Ben: The way it’s set up today, a right note
+comes first on 103 of the 144 questions.
+
+72
+00:03:53,200 --> 00:03:55,100
+On 124,
+
+73
+00:03:55,580 --> 00:03:58,780
+there’s one in the first
+three. And on 138,
+
+74
+00:03:59,080 --> 00:04:03,170
+there’s one in the first ten.
+That leaves six where there isn’t.
+
+75
+00:04:03,210 --> 00:04:04,850
+Clara: That, I can picture.
+
+76
+00:04:05,170 --> 00:04:07,710
+Ben: Just remember that it’s
+a score for the search.
+
+77
+00:04:07,750 --> 00:04:10,570
+It doesn’t tell you what the
+model does with the note.
+
+78
+00:04:11,710 --> 00:04:13,740
+Clara: The project set its
+search ranking by hand.
+
+79
+00:04:13,780 --> 00:04:19,220
+On today’s test, switching those
+settings off scores 23 points higher.
+
+80
+00:04:19,459 --> 00:04:23,740
+Ben: This is Memoria, an open-source
+memory server for AI assistants.
+
+81
+00:04:23,960 --> 00:04:25,460
+And these were the settings.
+
+82
+00:04:25,780 --> 00:04:28,440
+Half of the score was how well
+a note matches the question.
+
+83
+00:04:28,480 --> 00:04:33,820
+30% was how important the note is,
+and 20% was how recent.
+
+84
+00:04:33,970 --> 00:04:35,460
+Clara: That sounds sensible.
+
+85
+00:04:35,500 --> 00:04:36,300
+Ben: It does.
+
+86
+00:04:36,440 --> 00:04:37,620
+Here’s what it did.
+
+87
+00:04:37,840 --> 00:04:42,520
+We ran that old version again, and asked
+it why we chose Postgres over Mongo.
+
+88
+00:04:42,860 --> 00:04:47,700
+The decision matches best,
+with 0.60. And it came second.
+
+89
+00:04:48,020 --> 00:04:49,799
+The note above it matches less well,
+
+90
+00:04:49,840 --> 00:04:54,560
+but its importance is 7 out of 10,
+and the decision only has 6.
+
+91
+00:04:55,550 --> 00:04:58,310
+Clara: So the importance beat the answer.
+
+92
+00:04:58,570 --> 00:05:01,630
+Ben: By a thousandth. And that’s one search.
+
+93
+00:05:01,910 --> 00:05:03,850
+So the project wrote a test.
+
+94
+00:05:03,970 --> 00:05:09,110
+Today it has 144 questions where we
+know which note is the right one.
+
+95
+00:05:09,170 --> 00:05:12,090
+The score says how close
+to the top it lands.
+
+96
+00:05:12,350 --> 00:05:14,850
+100 would mean that it’s always first.
+
+97
+00:05:15,230 --> 00:05:17,670
+The old settings, in today’s code:
+
+98
+00:05:17,790 --> 00:05:19,870
+between 61 and 62.
+
+99
+00:05:20,350 --> 00:05:22,930
+With importance and recency switched off:
+
+100
+00:05:23,070 --> 00:05:23,810
+85.
+
+101
+00:05:24,210 --> 00:05:26,290
+Clara: Then why are they still in there?
+
+102
+00:05:26,390 --> 00:05:29,490
+Ben: Because now they’re small. 10% each.
+
+103
+00:05:29,610 --> 00:05:31,530
+And that scores 84.
+
+104
+00:05:31,640 --> 00:05:34,140
+Clara: So it’s lower than switched off.
+
+105
+00:05:34,440 --> 00:05:36,520
+Ben: A little, and that gap could be chance.
+
+106
+00:05:36,560 --> 00:05:40,380
+Recency stays because of
+one kind of question:
+
+107
+00:05:40,540 --> 00:05:44,040
+the old note looks right,
+but a newer one has replaced it.
+
+108
+00:05:44,140 --> 00:05:48,560
+On those, it’s 89 with the
+two settings, and 77 without.
+
+109
+00:05:48,830 --> 00:05:51,240
+Clara: And how many of those questions are there?
+
+110
+00:05:51,400 --> 00:05:52,110
+Ben: Ten.
+
+111
+00:05:52,310 --> 00:05:53,469
+That’s too few to be sure.
+
+112
+00:05:53,510 --> 00:05:57,349
+And importance stays because
+this test can’t judge it.
+
+113
+00:05:57,390 --> 00:05:59,130
+The ratings in it are made up.
+
+114
+00:05:59,170 --> 00:06:00,850
+Clara: And whose notes are these?
+
+115
+00:06:01,160 --> 00:06:03,460
+Ben: The project made up the documents, too.
+
+116
+00:06:03,500 --> 00:06:07,340
+So the 23 points are about
+this test, not your data.
+
+117
+00:06:07,490 --> 00:06:09,710
+Clara: Then what do I take home from it?
+
+118
+00:06:09,800 --> 00:06:11,340
+Ben: If you’ve never switched a setting off
+
+119
+00:06:11,380 --> 00:06:13,880
+and measured, you don’t know what it does.
+
+120
+00:06:15,230 --> 00:06:19,230
+Clara: This search gave a fifth of its
+score to how recent a note was.
+
+121
+00:06:19,530 --> 00:06:22,930
+Then the project found out that
+every note was from today.
+
+122
+00:06:23,240 --> 00:06:25,599
+Ben: This is an old version of Memoria,
+
+123
+00:06:25,640 --> 00:06:28,580
+an open-source memory
+server for AI assistants.
+
+124
+00:06:28,820 --> 00:06:31,539
+We built a new index,
+and asked one question.
+
+125
+00:06:31,580 --> 00:06:34,599
+Look at the last number in each line.
+
+126
+00:06:34,640 --> 00:06:38,560
+Recency: one, one, one, all the way down.
+
+127
+00:06:39,240 --> 00:06:41,850
+Clara: And how old are these notes really?
+
+128
+00:06:42,030 --> 00:06:44,900
+Ben: The one we asked for is 40 days old.
+
+129
+00:06:45,040 --> 00:06:46,760
+Here’s why it didn’t know that.
+
+130
+00:06:46,900 --> 00:06:48,900
+The table has a column for the date.
+
+131
+00:06:48,940 --> 00:06:51,900
+And if nobody fills it in,
+it takes today’s.
+
+132
+00:06:51,960 --> 00:06:54,420
+And this is the line that saves a note.
+
+133
+00:06:54,660 --> 00:06:55,960
+Text, file,
+
+134
+00:06:56,320 --> 00:06:56,820
+lines,
+
+135
+00:06:57,100 --> 00:06:58,240
+vector, importance.
+
+136
+00:06:58,720 --> 00:06:59,600
+No date.
+
+137
+00:07:00,390 --> 00:07:02,740
+Clara: So it’s the day the note was indexed,
+
+138
+00:07:02,860 --> 00:07:04,460
+not the day it was written.
+
+139
+00:07:04,680 --> 00:07:05,440
+Ben: And nothing failed.
+
+140
+00:07:05,480 --> 00:07:08,800
+There was no error, and the
+results looked reasonable.
+
+141
+00:07:08,940 --> 00:07:11,479
+The number was just the
+same for all of them.
+
+142
+00:07:11,520 --> 00:07:13,170
+Clara: Was that always the case?
+
+143
+00:07:13,450 --> 00:07:15,530
+Ben: Right after every rebuild.
+
+144
+00:07:15,850 --> 00:07:16,790
+In between,
+
+145
+00:07:16,930 --> 00:07:20,410
+a note’s date was the last
+day it was indexed or read.
+
+146
+00:07:20,930 --> 00:07:25,730
+Since version 0.3.0, indexing
+a note doesn’t make it new.
+
+147
+00:07:25,910 --> 00:07:28,070
+This is the same store
+and the same question
+
+148
+00:07:28,110 --> 00:07:30,990
+in a newer version,
+and the numbers are different.
+
+149
+00:07:32,150 --> 00:07:35,430
+Reading a note still counts,
+and so does coming up in a search.
+
+150
+00:07:35,550 --> 00:07:37,110
+That part is on purpose.
+
+151
+00:07:37,420 --> 00:07:39,130
+Clara: So what’s the lesson?
+
+152
+00:07:39,370 --> 00:07:40,530
+Write better tests?
+
+153
+00:07:40,900 --> 00:07:42,140
+Ben: This one’s cheaper than that.
+
+154
+00:07:42,180 --> 00:07:45,739
+A setting that does nothing
+never throws an error.
+
+155
+00:07:45,780 --> 00:07:48,040
+Check that each one changes something.
+
+156
+00:07:49,250 --> 00:07:53,239
+Clara: The answer was in the notes,
+and five or six others came up before it.
+
+157
+00:07:53,280 --> 00:07:56,100
+The fix was where we cut the file.
+
+158
+00:07:56,300 --> 00:07:59,960
+Ben: This is one day in a log.
+It’s made up, for a test.
+
+159
+00:08:00,180 --> 00:08:03,100
+Twelve entries, and one of
+them is from the landlord.
+
+160
+00:08:03,460 --> 00:08:08,140
+The boiler gets serviced on the 22nd,
+and somebody has to let the engineer in.
+
+161
+00:08:08,200 --> 00:08:12,020
+And the question was: “When is the
+heating engineer visiting the flat?”
+
+162
+00:08:12,090 --> 00:08:13,630
+Clara: That’s not hard to find.
+
+163
+00:08:13,840 --> 00:08:15,200
+Ben: Not for a person.
+
+164
+00:08:15,240 --> 00:08:18,739
+But Memoria, an open-source
+memory server for AI assistants,
+
+165
+00:08:18,780 --> 00:08:21,860
+doesn’t compare your
+question with a whole file.
+
+166
+00:08:21,940 --> 00:08:23,600
+It compares it with pieces.
+
+167
+00:08:24,020 --> 00:08:29,460
+And the old version made a cut about every
+1,600 characters, wherever that was.
+
+168
+00:08:29,580 --> 00:08:32,420
+So the boiler was in one
+piece with the dentist,
+
+169
+00:08:32,460 --> 00:08:35,860
+the passport, a run along the
+canal, and the car insurance.
+
+170
+00:08:36,200 --> 00:08:38,280
+Eleven entries in one piece.
+
+171
+00:08:38,460 --> 00:08:40,700
+Clara: And one piece gets one vector.
+
+172
+00:08:41,059 --> 00:08:43,350
+Ben: One vector for eleven subjects.
+
+173
+00:08:43,530 --> 00:08:45,290
+And it didn’t match our question well.
+
+174
+00:08:45,330 --> 00:08:47,830
+Now there’s a cut at every entry.
+
+175
+00:08:47,910 --> 00:08:52,210
+Same question, and the log went from
+sixth or seventh place to first.
+
+176
+00:08:52,430 --> 00:08:54,290
+Clara: That’s one question, though.
+
+177
+00:08:54,460 --> 00:08:59,770
+Ben: So here are all 26 that are answered
+by a log entry. Before: 52.
+
+178
+00:09:00,270 --> 00:09:01,850
+After: 89.
+
+179
+00:09:02,870 --> 00:09:05,490
+100 would mean the right
+note always comes first.
+
+180
+00:09:05,850 --> 00:09:09,890
+And recency and importance are switched
+off here, so it’s only the matching.
+
+181
+00:09:10,000 --> 00:09:11,630
+Clara: And what did it cost?
+
+182
+00:09:11,980 --> 00:09:12,620
+Ben: It wasn’t free.
+
+183
+00:09:12,660 --> 00:09:17,300
+With those two switched back on,
+questions about short notes lost about 3
+
+184
+00:09:17,340 --> 00:09:22,060
+points, because newer log entries on
+the same subject can now outrank them.
+
+185
+00:09:22,160 --> 00:09:24,810
+Clara: So before I go and buy a bigger model?
+
+186
+00:09:24,970 --> 00:09:29,130
+Ben: Before you change the embedding model,
+look at where you cut the text.
+
+187
+00:09:30,360 --> 00:09:33,760
+Clara: We asked vector search for incident 2291.
+
+188
+00:09:33,800 --> 00:09:36,040
+It gave us incident 2188.
+
+189
+00:09:36,800 --> 00:09:38,640
+Ben: And that’s not a bug.
+
+190
+00:09:38,980 --> 00:09:43,160
+An embedding model turns a text into
+numbers that stand for its meaning.
+
+191
+00:09:43,260 --> 00:09:46,450
+And a ticket number doesn’t
+have much meaning in it.
+
+192
+00:09:46,490 --> 00:09:48,870
+Clara: What does a plain keyword search do?
+
+193
+00:09:48,970 --> 00:09:51,670
+Ben: It puts 2291 first.
+
+194
+00:09:51,770 --> 00:09:53,810
+And so does the mix of the two.
+
+195
+00:09:53,910 --> 00:09:58,610
+That’s what Memoria uses, an open-source
+memory server for AI assistants.
+
+196
+00:09:58,900 --> 00:10:00,100
+Clara: That’s one ticket.
+
+197
+00:10:00,200 --> 00:10:01,120
+Is there more?
+
+198
+00:10:01,270 --> 00:10:03,910
+Ben: The project’s test has
+36 questions that are
+
+199
+00:10:03,950 --> 00:10:07,370
+just an exact name or number,
+or close to it.
+
+200
+00:10:07,410 --> 00:10:09,870
+How often does the right note come first?
+
+201
+00:10:10,150 --> 00:10:13,350
+With vectors and nothing else, 22 times.
+
+202
+00:10:13,550 --> 00:10:16,530
+With keywords and nothing else, all 36.
+
+203
+00:10:17,170 --> 00:10:19,650
+And with the mix,
+the way it’s set up today,
+
+204
+00:10:19,830 --> 00:10:20,490
+30.
+
+205
+00:10:20,730 --> 00:10:24,230
+Clara: So the keywords win,
+and the mix makes them worse.
+
+206
+00:10:24,660 --> 00:10:25,840
+Ben: On those 36.
+
+207
+00:10:26,320 --> 00:10:29,960
+Now take the 51 questions that
+ask in other words than the note.
+
+208
+00:10:30,000 --> 00:10:33,300
+Keywords score 35 out of 100.
+
+209
+00:10:33,400 --> 00:10:36,660
+Vectors score 80, and the mix 73.
+
+210
+00:10:36,960 --> 00:10:39,090
+Clara: So it turns around completely.
+
+211
+00:10:39,510 --> 00:10:42,200
+Ben: And that’s why the total
+doesn’t tell you much.
+
+212
+00:10:42,280 --> 00:10:44,680
+Over all the questions,
+the mix and vectors
+
+213
+00:10:44,720 --> 00:10:48,320
+alone score about the same, 84 and 83.
+
+214
+00:10:48,660 --> 00:10:52,440
+The project made these questions up,
+so yours will come out differently.
+
+215
+00:10:52,700 --> 00:10:54,940
+Clara: Then why keep the keywords at all?
+
+216
+00:10:55,100 --> 00:10:56,660
+Ben: For names and numbers.
+
+217
+00:10:56,840 --> 00:10:58,400
+If your notes are full of ticket numbers
+
+218
+00:10:58,440 --> 00:11:00,840
+and error codes, test those on their own.
+
+219
+00:11:00,880 --> 00:11:02,960
+The average hides them.
+
+220
+00:11:04,150 --> 00:11:07,230
+Clara: 70% vectors, 30% keywords.
+
+221
+00:11:07,510 --> 00:11:09,150
+Where does that come from?
+
+222
+00:11:09,210 --> 00:11:11,690
+Ben: At first, somebody picked it by hand.
+
+223
+00:11:11,790 --> 00:11:13,770
+Since November, it’s been measured.
+
+224
+00:11:13,950 --> 00:11:18,690
+This goes from keywords only, on the left,
+to vectors only, on the right.
+
+225
+00:11:18,770 --> 00:11:22,130
+The exact names and numbers get
+worse as you go to the right.
+
+226
+00:11:22,190 --> 00:11:25,490
+The reworded questions get
+better, almost to the end.
+
+227
+00:11:25,540 --> 00:11:26,500
+Clara: And the total?
+
+228
+00:11:26,690 --> 00:11:27,540
+Ben: It climbs.
+
+229
+00:11:28,000 --> 00:11:32,740
+From 70 to 90 it’s about flat,
+and with vectors only, it drops to 80.
+
+230
+00:11:32,780 --> 00:11:38,370
+70% and 80% have the same score, 83.7.
+
+231
+00:11:38,410 --> 00:11:41,180
+Clara: Didn’t you say that
+vectors alone score 83?
+
+232
+00:11:41,660 --> 00:11:43,660
+Ben: Without recency and importance.
+
+233
+00:11:43,920 --> 00:11:46,760
+In this chart, those two are always on.
+
+234
+00:11:46,850 --> 00:11:48,570
+Clara: So how do you choose?
+
+235
+00:11:48,890 --> 00:11:50,150
+Ben: Not with the total.
+
+236
+00:11:50,590 --> 00:11:56,550
+From 70 to 80, the reworded questions
+gain 3 points, and the exact ones lose 4.
+
+237
+00:11:56,790 --> 00:11:58,930
+So it depends on what people ask.
+
+238
+00:11:58,990 --> 00:12:01,250
+And a made-up test can’t know that.
+
+239
+00:12:01,310 --> 00:12:04,350
+Clara: And if I try a hundred
+settings and take the best?
+
+240
+00:12:04,390 --> 00:12:06,170
+Something always wins.
+
+241
+00:12:06,660 --> 00:12:08,300
+Ben: By luck, yes.
+
+242
+00:12:08,480 --> 00:12:11,160
+That’s why the questions
+are split into two halves.
+
+243
+00:12:11,420 --> 00:12:14,760
+You choose a setting on one half,
+and you report it on the other.
+
+244
+00:12:14,980 --> 00:12:18,320
+In November, both halves leaned
+to 80, by less than a point.
+
+245
+00:12:18,360 --> 00:12:22,460
+Today, one leans to 70
+and the other to 80.
+
+246
+00:12:22,580 --> 00:12:25,640
+That’s too close to call,
+so it stayed at 70.
+
+247
+00:12:26,900 --> 00:12:29,320
+Clara: You keep saying “that could be chance”.
+
+248
+00:12:29,700 --> 00:12:30,940
+How can you tell?
+
+249
+00:12:31,130 --> 00:12:32,780
+Ben: You draw the questions again.
+
+250
+00:12:32,940 --> 00:12:35,520
+We have a result for each of the 144.
+
+251
+00:12:36,020 --> 00:12:39,320
+Now draw 144 of them at random.
+
+252
+00:12:39,700 --> 00:12:42,600
+Some come up twice,
+and some don’t come up at all.
+
+253
+00:12:42,840 --> 00:12:45,310
+Then you work out the
+difference once more.
+
+254
+00:12:45,350 --> 00:12:46,350
+Clara: Just once?
+
+255
+00:12:46,690 --> 00:12:48,370
+Ben: Ten thousand times.
+
+256
+00:12:48,490 --> 00:12:49,530
+It takes less than a second.
+
+257
+00:12:49,570 --> 00:12:53,310
+And then you look at where
+most of the differences land.
+
+258
+00:12:53,380 --> 00:12:54,520
+Clara: Show me one.
+
+259
+00:12:54,760 --> 00:12:55,840
+Ben: The old settings,
+
+260
+00:12:56,000 --> 00:12:57,220
+against both switched off.
+
+261
+00:12:57,260 --> 00:13:03,720
+95% of the draws say that switching them
+off gains between 17 and 30 points.
+
+262
+00:13:04,020 --> 00:13:06,320
+On this test, that’s not luck.
+
+263
+00:13:06,900 --> 00:13:10,680
+Now the search as it’s set up,
+against vectors and nothing else.
+
+264
+00:13:10,940 --> 00:13:14,300
+Anything from 4 points
+worse to 5 points better.
+
+265
+00:13:14,760 --> 00:13:17,620
+Zero is in the middle
+of that. So nobody won.
+
+266
+00:13:18,400 --> 00:13:20,960
+Clara: And the ten questions
+with the replaced notes?
+
+267
+00:13:21,260 --> 00:13:23,930
+Ben: From just below zero to plus 26.
+
+268
+00:13:24,130 --> 00:13:26,370
+The two settings may well help there.
+
+269
+00:13:26,410 --> 00:13:28,710
+But ten questions can’t tell you.
+
+270
+00:13:29,340 --> 00:13:32,950
+Clara: So a difference without a
+range is half an answer.
+
+271
+00:13:33,150 --> 00:13:36,590
+Ben: Yes. And the range only
+covers the luck of the draw.
+
+272
+00:13:36,630 --> 00:13:39,470
+It doesn’t tell you whether
+these questions are like yours.
+
+273
+00:13:40,800 --> 00:13:42,310
+Clara: Now the test itself.
+
+274
+00:13:42,650 --> 00:13:45,810
+The project wrote the search,
+and it wrote the questions.
+
+275
+00:13:46,170 --> 00:13:48,590
+How do I know that it isn’t made to win?
+
+276
+00:13:48,770 --> 00:13:52,010
+Ben: You don’t. And it did go wrong, twice.
+
+277
+00:13:52,470 --> 00:13:56,770
+The first version had 51
+documents and 26 questions.
+
+278
+00:13:56,890 --> 00:13:59,010
+Vectors alone scored 96.
+
+279
+00:13:59,570 --> 00:14:01,270
+The mix scored 91.
+
+280
+00:14:01,640 --> 00:14:04,500
+Clara: So the test said: throw out the keywords.
+
+281
+00:14:05,060 --> 00:14:05,890
+Ben: It did.
+
+282
+00:14:05,990 --> 00:14:10,090
+But every question in it had been written
+to avoid the words in the answer.
+
+283
+00:14:10,310 --> 00:14:13,490
+That was on purpose,
+to test the search by meaning.
+
+284
+00:14:13,770 --> 00:14:16,590
+Clara: And then a keyword search
+never has a chance.
+
+285
+00:14:17,060 --> 00:14:22,650
+Ben: So the second version has 175
+documents and 144 questions,
+
+286
+00:14:22,850 --> 00:14:27,070
+and some of them use the exact name
+or number, the way people often do.
+
+287
+00:14:27,130 --> 00:14:31,330
+And there, the same search
+dropped from 91 to 83.
+
+288
+00:14:31,590 --> 00:14:32,850
+Clara: You said twice.
+
+289
+00:14:33,330 --> 00:14:34,150
+Ben: The dates.
+
+290
+00:14:34,650 --> 00:14:36,790
+In the new set, the notes
+with the answers were
+
+291
+00:14:36,830 --> 00:14:40,280
+67 days newer than the others, on average.
+
+292
+00:14:40,320 --> 00:14:41,940
+Clara: Did anybody want that?
+
+293
+00:14:42,010 --> 00:14:44,110
+Ben: No.
+
+294
+00:14:44,150 --> 00:14:46,450
+The project’s own write-up calls
+it an accident of authorship.
+
+295
+00:14:46,490 --> 00:14:50,610
+But a search that prefers new notes
+looks good on it, whatever you ask.
+
+296
+00:14:50,890 --> 00:14:57,710
+In November, the version with recency
+and importance won, 82.6 to 78.5.
+
+297
+00:14:57,750 --> 00:15:03,920
+Then the dates were shuffled,
+and it lost, 77.0 to 78.5.
+
+298
+00:15:03,960 --> 00:15:08,140
+Clara: So most of that win came from the
+test, and not from the search.
+
+299
+00:15:08,500 --> 00:15:12,470
+Ben: Yes. And you only see that when
+you try to break your own test.
+
+300
+00:15:12,750 --> 00:15:15,930
+Clara: So when somebody shows me a
+benchmark they wrote themselves?
+
+301
+00:15:16,460 --> 00:15:19,750
+Ben: Ask what they did to break it.
+Did they shuffle the dates?
+
+302
+00:15:19,950 --> 00:15:22,830
+Did they switch every
+setting off, one at a time?
+
+303
+00:15:23,050 --> 00:15:27,370
+And are there questions that use the
+exact words, and questions that don’t?
+
+304
+00:15:28,420 --> 00:15:31,180
+Clara: What happens when the answer
+isn’t in there at all?
+
+305
+00:15:31,280 --> 00:15:32,830
+Ben: You get results anyway.
+
+306
+00:15:33,150 --> 00:15:36,290
+A search like this returns
+the closest notes it has.
+
+307
+00:15:36,330 --> 00:15:38,210
+Even if none of them is close.
+
+308
+00:15:38,510 --> 00:15:40,380
+Clara: But then they’d have a low score.
+
+309
+00:15:40,700 --> 00:15:41,850
+Ben: That was the hope.
+
+310
+00:15:42,090 --> 00:15:45,390
+The test has 12 questions
+with no answer in the store.
+
+311
+00:15:45,430 --> 00:15:49,430
+Their best result scores 0.34 on average.
+
+312
+00:15:49,730 --> 00:15:53,840
+For the questions that do
+have an answer, it’s 0.47.
+
+313
+00:15:53,880 --> 00:15:56,330
+Clara: So I draw a line between the two.
+
+314
+00:15:56,490 --> 00:16:00,680
+Ben: Where? The best of those twelve gets 0.42.
+
+315
+00:16:00,720 --> 00:16:04,660
+And 46 questions with a real
+answer score less than that.
+
+316
+00:16:04,700 --> 00:16:07,570
+Clara: So a cut-off throws away good answers.
+
+317
+00:16:08,010 --> 00:16:10,210
+Ben: Or it lets the empty ones through.
+
+318
+00:16:10,250 --> 00:16:12,430
+There’s no line that separates them.
+
+319
+00:16:12,510 --> 00:16:15,190
+Clara: So who decides that there’s nothing there?
+
+320
+00:16:15,440 --> 00:16:16,340
+Ben: The model.
+
+321
+00:16:16,400 --> 00:16:20,280
+It reads the results, and it
+has to say: that’s not in here.
+
+322
+00:16:20,460 --> 00:16:22,670
+And our test doesn’t measure that step.
+
+323
+00:16:22,710 --> 00:16:24,120
+Clara: Is there one that does?
+
+324
+00:16:24,410 --> 00:16:26,650
+Ben: LongMemEval is a public one.
+
+325
+00:16:26,730 --> 00:16:29,730
+Declining to answer is one
+of the five things it tests.
+
+326
+00:16:30,050 --> 00:16:33,750
+Memoria hasn’t been run on it,
+or on anybody else’s benchmark.
+
+327
+00:16:33,940 --> 00:16:35,080
+Clara: That’s a gap.
+
+328
+00:16:35,380 --> 00:16:36,140
+Ben: It is.
+
+329
+00:16:36,300 --> 00:16:40,460
+So take the numbers in this episode
+for what they are: the project’s own.
+
+330
+00:16:41,640 --> 00:16:45,000
+Clara: Then let’s see all of it.
+How do I run this myself?
+
+331
+00:16:45,160 --> 00:16:46,130
+Ben: In the repository.
+
+332
+00:16:46,550 --> 00:16:50,130
+You install it, you build it,
+and then it’s one command.
+
+333
+00:16:50,430 --> 00:16:53,530
+It needs no key, and after
+the model is downloaded,
+
+334
+00:16:53,570 --> 00:16:56,530
+it took between 7 and 14 seconds here.
+
+335
+00:16:56,930 --> 00:17:01,330
+The first row is what you get
+when you install it. 83.7.
+
+336
+00:17:01,370 --> 00:17:07,290
+Keywords alone, 67.3. Vectors alone, 83.0.
+
+337
+00:17:07,329 --> 00:17:08,490
+Clara: And the other columns?
+
+338
+00:17:08,920 --> 00:17:11,700
+Ben: The next two count the
+same thing in other ways.
+
+339
+00:17:12,060 --> 00:17:15,860
+Then the time: 95% of these
+searches took 9 milliseconds
+
+340
+00:17:15,900 --> 00:17:20,400
+or less, on this machine,
+with 175 documents.
+
+341
+00:17:20,839 --> 00:17:22,819
+And the last column
+counts how often a wrong
+
+342
+00:17:22,859 --> 00:17:25,920
+note that looks right came
+before the right one.
+
+343
+00:17:26,040 --> 00:17:27,800
+Three times, out of 23.
+
+344
+00:17:28,170 --> 00:17:30,570
+Clara: The first row isn’t the best one, though.
+
+345
+00:17:30,750 --> 00:17:35,980
+Ben: No. The best one is importance
+without recency. 86.1.
+
+346
+00:17:36,020 --> 00:17:38,220
+Clara: So why isn’t that the default?
+
+347
+00:17:38,500 --> 00:17:40,080
+Ben: The lead could be chance.
+
+348
+00:17:40,260 --> 00:17:42,740
+The importance ratings in
+this test are made up.
+
+349
+00:17:42,960 --> 00:17:48,280
+And without recency, those questions
+about replaced notes go from 89 to 79.
+
+350
+00:17:48,540 --> 00:17:51,720
+That’s ten questions,
+so that could be chance, too.
+
+351
+00:17:51,790 --> 00:17:53,650
+Clara: So it’s a judgement call.
+
+352
+00:17:53,880 --> 00:17:57,500
+Ben: It is. And it’s in the table,
+so you can make a different one.
+
+353
+00:17:57,540 --> 00:17:59,260
+Clara: And now the bad ones, please.
+
+354
+00:17:59,630 --> 00:18:03,160
+Ben: The test prints its five
+worst questions every time.
+
+355
+00:18:03,220 --> 00:18:04,680
+Here’s the one from the beginning.
+
+356
+00:18:04,980 --> 00:18:08,400
+“How far back can the database
+be rewound after a mistake?”
+
+357
+00:18:08,470 --> 00:18:10,100
+Clara: And where is the answer?
+
+358
+00:18:10,260 --> 00:18:11,950
+Ben: In a note called “Backups”.
+
+359
+00:18:12,390 --> 00:18:14,890
+“Point-in-time recovery for 14 days”.
+
+360
+00:18:15,210 --> 00:18:19,250
+It lands in 13th place,
+and the first result is a daily log.
+
+361
+00:18:19,910 --> 00:18:22,580
+Clara: Nobody wrote “rewound” in that note.
+
+362
+00:18:22,690 --> 00:18:25,750
+Ben: No. And this model didn’t
+make the connection.
+
+363
+00:18:26,190 --> 00:18:27,130
+Two more.
+
+364
+00:18:27,450 --> 00:18:31,090
+“How big may a code change be
+before it has to be broken up?”
+
+365
+00:18:31,490 --> 00:18:34,730
+“Which database server should
+accountants’ reports query?”
+
+366
+00:18:35,230 --> 00:18:39,610
+In all three, the question and
+the note share almost no words.
+
+367
+00:18:39,900 --> 00:18:41,720
+Clara: So what do I do about it?
+
+368
+00:18:41,760 --> 00:18:43,690
+Ben: Search again, in other words.
+
+369
+00:18:43,830 --> 00:18:45,750
+An assistant can do that by itself,
+
+370
+00:18:45,930 --> 00:18:47,470
+and it’s one more call.
+
+371
+00:18:47,770 --> 00:18:51,510
+A bigger embedding model might help too,
+but we haven’t measured one.
+
+372
+00:18:52,660 --> 00:18:56,000
+Clara: I’m not going to write 144 questions.
+
+373
+00:18:56,440 --> 00:18:59,520
+What’s the smallest test
+that’s still worth doing?
+
+374
+00:18:59,690 --> 00:19:02,090
+Ben: Twenty questions that you’ve really asked.
+
+375
+00:19:02,270 --> 00:19:05,410
+For each one, write down
+which note should answer it.
+
+376
+00:19:05,450 --> 00:19:08,110
+Make a few of them exact names or numbers.
+
+377
+00:19:08,290 --> 00:19:11,090
+Pick a few where an old
+note is wrong by now.
+
+378
+00:19:11,130 --> 00:19:14,110
+And add two or three that
+have no answer at all.
+
+379
+00:19:14,150 --> 00:19:14,970
+Clara: And then?
+
+380
+00:19:15,130 --> 00:19:18,760
+Ben: Then you count how often the
+right note is in the first three.
+
+381
+00:19:18,800 --> 00:19:21,080
+That’s a number you can
+explain to anybody.
+
+382
+00:19:21,400 --> 00:19:24,540
+After that, change one setting,
+and count again.
+
+383
+00:19:24,650 --> 00:19:25,770
+Clara: Only one?
+
+384
+00:19:25,940 --> 00:19:27,010
+Ben: Only one.
+
+385
+00:19:27,210 --> 00:19:30,670
+This project once changed
+three things at the same time.
+
+386
+00:19:30,730 --> 00:19:33,950
+The weights, the dates,
+and the way keywords match.
+
+387
+00:19:34,170 --> 00:19:37,470
+The score went from 72
+to 91, and you can’t
+
+388
+00:19:37,510 --> 00:19:39,700
+tell from that which of the three did it.
+
+389
+00:19:39,740 --> 00:19:41,910
+Clara: But 20 questions aren’t many.
+
+390
+00:19:42,160 --> 00:19:44,850
+Ben: No. A small difference can be luck.
+
+391
+00:19:44,890 --> 00:19:47,350
+But if one version finds
+18 of them and the other
+
+392
+00:19:47,390 --> 00:19:50,390
+finds 9, you’ll see that
+without statistics.
+
+393
+00:19:50,800 --> 00:19:53,080
+Clara: And if it’s a product I’m about to buy?
+
+394
+00:19:53,450 --> 00:19:55,070
+Ben: Then it’s the same test.
+
+395
+00:19:55,210 --> 00:19:58,790
+Your notes, your questions,
+and you do it before you sign.
+
+396
+00:20:00,090 --> 00:20:02,510
+Clara: So, the question to take with you.
+
+397
+00:20:02,630 --> 00:20:04,550
+Does it find the right thing?
+
+398
+00:20:04,670 --> 00:20:08,140
+Ben: For Memoria: 83.7 out of 100.
+
+399
+00:20:08,400 --> 00:20:12,320
+On 175 documents that the
+project made up itself.
+
+400
+00:20:12,460 --> 00:20:18,660
+Against 67.3 for plain keywords,
+and 83.0 for vectors alone.
+
+401
+00:20:18,880 --> 00:20:20,720
+Clara: You gave me three things there.
+
+402
+00:20:20,760 --> 00:20:24,820
+A score, whose data it’s from,
+and what it’s compared with.
+
+403
+00:20:24,920 --> 00:20:27,690
+Ben: And if one of those is
+missing, ask for it.
+
+404
+00:20:27,730 --> 00:20:29,930
+A score with nothing
+next to it doesn’t tell
+
+405
+00:20:29,970 --> 00:20:32,110
+you whether the clever part does anything.
+
+406
+00:20:32,450 --> 00:20:35,750
+And a score on the vendor’s data
+doesn’t tell you about yours.
+
+407
+00:20:36,050 --> 00:20:39,200
+Clara: I’d add one. Show me a
+question it gets wrong.
+
+408
+00:20:39,440 --> 00:20:42,040
+Ben: And if they don’t have one,
+they haven’t looked.
+
+409
+00:20:42,240 --> 00:20:45,280
+Clara: Next time: which assistants can use it?
+
+410
+00:20:45,440 --> 00:20:50,000
+The server ran, all the tools worked,
+and there was still something wrong.
+
+411
+00:20:50,340 --> 00:20:53,930
+Ben: It had a note for the model.
+And the model never got it.
+
+412
+00:20:53,970 --> 00:20:57,770
+Clara: The fact sheet, the commands and the
+full transcript are linked below.
+
+413
+00:20:57,990 --> 00:20:59,130
+Thanks for watching.

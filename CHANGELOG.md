@@ -62,6 +62,19 @@ existing store gets a migration note here.
   from the newest message.** It went on from the place it had reached in the
   old mailbox, so it could skip new mail without an error, or read in old
   mail. A source already stuck like that picks up new mail again by itself.
+- **The dashboard's search says when it did not scan the whole store.** Above
+  `MEMORIA_VECTOR_SCAN_CAP` chunks (5,000 by default) the vector scan samples
+  the store. `memory_search` says so in its result, but the dashboard's
+  Memories and Wiki searches received the same counts and did not show them,
+  so a sampled search looked like a complete one. Both now show how many
+  chunks were scanned, above the results, and nothing when it was all of them.
+- **`memory_search` gives the right reason when it skips semantic search.**
+  When another server on the store rebuilds the index with a different
+  embedding provider, this one cannot compare its queries with the new
+  vectors and skips them. The note under the results blamed
+  `MEMORIA_VECTOR_SCAN_CAP` and advised raising it, which changes nothing. It
+  now names the other provider and says how to get semantic search back. The
+  note for a store above the limit is unchanged.
 - **An invalid `MEMORIA_VECTOR_SCAN_CAP` no longer breaks search.** The value
   was used unchecked: `abc` made every `memory_search` and dashboard search
   fail, `5,000` was read as 5, and `-1` scanned nothing. Anything but a whole

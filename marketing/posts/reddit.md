@@ -50,8 +50,9 @@ What that looks like in use:
   the whole folder.
 - To have it on a second machine you put the folder in a private git repo.
   Same-day entries from two machines merge without conflicts.
-- Search is semantic plus keyword, and the embeddings run locally. Nothing is
-  sent anywhere unless you opt in.
+- Search is semantic plus keyword, and both run locally by default. What the
+  assistant reads from the store goes to its model provider, like any other
+  tool result.
 - It is a standard MCP server, so if you also use Codex CLI, Gemini CLI or
   Cursor, they can read and write the same store.
 

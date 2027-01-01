@@ -1,0 +1,133 @@
+1
+00:00:01,000 --> 00:00:04,490
+Clara: Two machines changed the same
+decision in different ways.
+
+2
+00:00:04,650 --> 00:00:06,750
+This time we want git to refuse.
+
+3
+00:00:07,360 --> 00:00:09,550
+Ben: The decision is a note in Memoria,
+
+4
+00:00:09,830 --> 00:00:12,710
+an open-source memory
+server for AI assistants.
+
+5
+00:00:13,210 --> 00:00:17,590
+The laptop says: revisit this
+if we write 20 times as much.
+
+6
+00:00:17,970 --> 00:00:19,230
+The desktop says:
+
+7
+00:00:19,330 --> 00:00:20,530
+never revisit,
+
+8
+00:00:20,670 --> 00:00:21,890
+Postgres stays.
+
+9
+00:00:22,140 --> 00:00:23,980
+Clara: They can’t both be right.
+
+10
+00:00:24,170 --> 00:00:26,330
+Ben: And git can’t know which one is.
+
+11
+00:00:26,650 --> 00:00:28,210
+So the laptop pushes.
+
+12
+00:00:28,450 --> 00:00:29,830
+The desktop pulls,
+
+13
+00:00:29,990 --> 00:00:32,830
+the two versions clash,
+and the script calls off the merge.
+
+14
+00:00:32,870 --> 00:00:35,830
+Each machine keeps its own version.
+
+15
+00:00:36,010 --> 00:00:37,950
+Clara: Does it at least tell somebody?
+
+16
+00:00:38,150 --> 00:00:38,980
+Ben: It does.
+
+17
+00:00:39,160 --> 00:00:42,720
+It writes a note into today’s log,
+on the machine that pulled.
+
+18
+00:00:42,820 --> 00:00:44,100
+“Sync conflict”.
+
+19
+00:00:44,379 --> 00:00:49,000
+It names the file, and it says what to do:
+merge it by hand, and commit.
+
+20
+00:00:49,140 --> 00:00:51,220
+Clara: And until I get around to that?
+
+21
+00:00:51,360 --> 00:00:55,370
+Ben: Until someone merges it by hand,
+the desktop doesn’t sync at all.
+
+22
+00:00:55,470 --> 00:00:58,550
+We tried that with two more
+notes, one on each side.
+
+23
+00:00:58,690 --> 00:01:01,950
+Neither of them got through.
+So that’s a real cost.
+
+24
+00:01:02,410 --> 00:01:04,710
+Ask an assistant on the laptop
+and one on the desktop,
+
+25
+00:01:04,750 --> 00:01:07,250
+and you can get two different answers.
+
+26
+00:01:07,500 --> 00:01:11,560
+Clara: I’d still take that over one
+file with both sentences in it.
+
+27
+00:01:11,700 --> 00:01:12,760
+Ben: So would we.
+
+28
+00:01:12,880 --> 00:01:15,220
+Then the model would read
+“revisit” and “never
+
+29
+00:01:15,260 --> 00:01:18,380
+revisit” in the same note,
+and it would have to pick.
+
+30
+00:01:18,450 --> 00:01:22,330
+Clara: A log can keep both sides.
+A decision can’t.

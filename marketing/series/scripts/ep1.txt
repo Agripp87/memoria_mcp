@@ -1,0 +1,172 @@
+# Episode 1 | Why does my assistant forget?
+about: A model remembers nothing between two calls. Where can a memory live instead, and when don't you need one at all? With a decision that is written down on a laptop and found on a desktop.
+
+== open | Two machines, one question
+{cold}
+C: Two machines, one question. What does the job queue run on? {+} The laptop finds the answer straight away. Postgres, decided today. {+}{~.5} The desktop comes back with a coffee appointment. [C17]
+B: Nobody made a mistake. The decision was written down on one machine, and the other one was never told. By the end of this episode it will know, and you'll have seen how it found out.
+{title}
+
+== what | Five questions
+{duo}
+C: This is Five Questions for Any AI Memory. Five episodes, and each one gives you a question you can put to any product that says its AI remembers. I'm Clara. I ask what a tech lead would ask.
+B: I'm Ben. I answer from the code and from test runs. And something you should know right away: we're both AI voices, reading a script. So please don't take our word for anything. Every claim in this series has a line in a public fact sheet, with its source. The link is under the video.
+C: And who's behind the series?
+B: The Memoria project. Memoria is an open-source memory server for AI assistants, and it's our example all the way through. So assume we like it. The rule we work under is that the limit comes right after the claim.
+C: I'll hold you to that. {five} So what are the five?
+B: Where does the memory live, and what puts it back in front of the model? {+} Can I read it, correct it, and leave with it? {+} What does it score, on whose data, and against what? {+} Which assistants were tested with it, how, and on which version of the protocol? {+} And who can write to it, and how would I find out?
+C: And at the end of each episode, Memoria has to answer its own question.
+B: With the weak spots included. {one} Today is the first one. Why does my assistant forget?
+
+== 1.1 | The model remembers nothing | clip
+{calls}
+B: Here are two calls to the same model, a minute apart. {+} The first one says which database a project uses. {+} The second one asks.
+C: And the second one can't answer.
+B: It can't. Look at what's in it. One message: which database do we use? The word Postgres was in the other call, and nothing connects the two. {stateless} Anthropic's own documentation says it in one sentence. "By default, the Messages API is stateless, so you send the full conversation history with each request."{~.6} [A1]
+C: Stateless. Say that for the people who don't write software.
+B: It starts from zero every time. What it knows about your private project is what you put in that call. If it isn't in there, the model doesn't have it.
+C: But I use a chat app, and it knows what I said five minutes ago.
+B: {resend} Because the conversation gets sent again. {+} You write a second message, and your first one goes along with it. {+} You write a third, and everything before it goes too, including the model's own answers. It feels like a memory. It's a transcript that keeps getting read from the top. [A1]
+C: Every single time?
+B: Every time you press enter, for as long as it all fits. That's why a long chat and a short chat feel the same to you, and are a very different amount of reading for the model.
+C: Is that how every AI service works?
+B: {stored} It's the default in Claude's API. {+} Some services can keep the conversation for you. OpenAI's Responses API can store a response, and your next call points back to it. [A6] {+} And products build memory features on top. Either way, it's stored outside the model.
+C: So nothing I say changes the model itself.
+B: Not while you're talking to it. What changes is the text that gets put in front of it.
+C: {written} So when a product says it remembers you, ask where that is written down.
+
+== 1.2 | A million tokens is not a memory | clip
+{million}
+C: Most Claude models can take in a million tokens at once. [A2] So why would anyone still need a memory?
+B: Start with what that number measures. {window} It's the context window, and the documentation defines it as all the text a language model can reference when generating a response. {+} So your instructions are in there. {+} The conversation so far. {+} Every file it opened, and everything its tools sent back. {+} And the answer it's writing. [A7]
+C: And there's a lot of room. So put everything in. Every decision, every note, all of it.
+B: You could, and you'd meet two problems. {desk} The first one is that it gets cleared. From the Claude Code documentation: "Each Claude Code session begins with a fresh context window." [B1] A bigger window is a bigger desk. It's still empty the next morning.
+C: So I'd have to load everything again, every morning.
+B: Somebody has to, or something does it for you. And then you meet the second problem. {rot} A full window isn't read as well as a short one. Anthropic's documentation, word for word: "As token count grows, accuracy and recall degrade, a phenomenon known as context rot."{~.6} [A3]
+C: And that's the vendor's own documentation.
+B: It is. The same page as the million tokens. {+} The next sentence is the useful one. "This makes curating what's in context just as important as how much space is available."{~.6} [A3]
+C: How bad does it get?
+B: How much a full window hurts depends on the model and the task, so I won't give you a number. If it matters to you, measure it. Take a question you know the answer to, and ask it with a short context and with a very long one.
+C: Then the window isn't competing with a memory at all.
+B: They do different jobs. {jobs} One is about size, the other is about time. {+} The window decides what the model can read now. {+} Memory decides what is still there tomorrow.
+
+== 1.3 | Four places a memory can live | clip
+{places}
+C: When a product says its AI has a memory, there are four places it could mean. Take us through them.
+B: {+} One: the weights. That's what the model picked up in training. You didn't write it, and with a hosted model you can't correct one fact in it. [A5]
+C: So if it learned something wrong about my product, it stays wrong.
+B: In that model, yes. You can only work around it, by putting the right answer in front of it. {+} Which is place two, the context window. You and your tools fill it, the model reads it on every turn, and fixing a mistake is easy. You just say so. But it's gone when you start a new session. [B1]
+C: Three?
+B: {+} An instruction file. In Claude Code it's called <CLAUDE.md|Claude dot M D>. A person writes it, it's read at the start of every session, and if something in it is wrong, you edit the file. The documentation says to aim for under 200 lines. [B4]
+C: Why so short?
+B: Because all of it goes into the window, every time, whether today's work needs it or not. {+} So there's a fourth place. A store outside the model: a database, a service, or a folder of notes. It's only read when something searches it, so it can grow for years.
+C: And the catch?
+B: You just heard it. Something has to search, and the search has to find it.
+C: Where does Memoria sit?
+B: {+} In the fourth place. It's an open-source memory server, and its store is a folder of Markdown files on your disk. To fix a mistake, you edit the file. [C1, C2]
+C: And real products fit neatly into one of the four?
+B: No. This is our own way of sorting them, and products mix. {mixed} Claude Code's built-in memory loads an index when a session starts, and the documentation says Claude reads the other files "on demand". That's partly the third place and partly the fourth. [A5, B2, B6]
+C: So the label on the box doesn't tell me much. {lives} Where it lives does. It tells you how big it can get, and who can fix a mistake in it.
+
+== 1.x | Why not just CLAUDE.md?
+{rules}
+C: Let me push on number three. I already have a <CLAUDE.md|Claude dot M D>. It's one file, it's in the repository, everybody on the team can read it. Why isn't that enough?
+B: For rules, it is. Keep it. "Run the tests before you commit." "We use tabs." You want those in front of the model every single time.
+C: And what doesn't belong in there?
+B: {split} Decisions. {+} A team makes them all the time, and every one of them has a reason. Why Postgres and not Mongo. What we gave up. What would make us change our minds. You need each one rarely, and you never know when.
+C: And if I put them all in the instruction file, I'm past 200 lines pretty soon.
+B: And then you start cutting. It's tempting to keep the rule and cut the reason, because the rule is shorter. But the reason is what tells you when the rule has stopped making sense.
+C: So rules go in the file that's always read, and decisions go in the place that gets searched.
+B: That's the split. {store} And this is what the second place looks like. It's Memoria's demo store, 29 files of made-up notes. {+} Decisions. {+} Feedback on how somebody likes to work. {+} Projects, references, and a log for each day. [C1, C3]
+C: And how much of that does the model see when a session starts?
+B: None of it. It gets a list of tools it can call, and a short note on when to use them. If it never calls one, it never sees a word of this. [E9]
+C: That sounds like a problem.
+B: It's the first limit on the list, and we'll get to it. Before that, the more useful question is whether you need any of this at all.
+
+== 1.4 | You may not need this | clip
+{dont}
+B: Memoria is an open-source memory server for AI assistants. Here is when you should not install it.
+C: That's an unusual way to start.
+B: It saves everybody time. {noinstall} If you work in one repository, on one machine, with one assistant, the memory you already have is probably enough. {+} Claude Code keeps its own notes. The documentation says that's on by default in local sessions, and kept per repository. [B2] {+} They sit in a folder on that machine, by default in your home directory. [B3]
+C: And if I mostly use the chat app?
+B: {+} Then claude.ai has a memory too. It's on by default on Free, Pro, Max and Ultra, and you can review it and edit it in the settings. [B5]
+C: Fine. So who does need a separate store?
+B: Three cases. {three}{+} You work on more than one machine, and they should know the same things. {+} You use more than one assistant, and they should share one memory. {+} Or you want a history: what changed, when, and a way to undo it.
+C: These features change all the time, though. By the time somebody watches this, half of it could be different.
+B: It could. We checked the documentation on the date you see on screen, so check it again on yours.
+C: {keep} And if none of those three is your problem, keep what you have.
+
+== 1.d | One decision, two machines
+{hub}
+C: Back to the two machines from the start. One has the answer, one doesn't. Show me the whole path.
+B: A word on what you're about to see. Everything you see in a terminal was run for this episode, on made-up notes. And there's no chat in it. We call the memory server's tools directly, so you see exactly what an assistant would get back.
+C: Because a chat would dress it up.
+B: And because then you can run it yourself. The commands are in the fact sheet. {d1}{+} First question, on the laptop: why did we choose Postgres over Mongo?{~1.2} {+} And the first result is the decision, with a score of 0.604.{~.8} [C16]
+C: What's that number made of?
+B: Mostly how well the text matches the question, plus a little for how recent and how important the note is. Episode three takes it apart. {+} What I'd look at here is the line above the score. It's a file name. {d1file}
+C: So this is the memory. That's all it is.
+B: That's all it is. {+} A short header: a type, an importance from 1 to 10, some dates, some tags. {+} Then plain Markdown. The context, the decision, the trade-offs.{~1.0} [C1]
+C: {+} I like the last line. "Revisit if write volume 100 times."
+B: That's the line I'd want under every decision. {d2} Now something new happens. The team decides that the job queue moves to Postgres too, and somebody tells the assistant to remember it. {+} An assistant would call the write tool here. We call it ourselves.{~1.2} {+} And it's written. One file in the decisions folder.
+C: On the laptop. The desktop still has no idea.
+B: {d3}{+} Here's the desktop. What do we use for the job queue?{~1.0} {+} And this is the coffee appointment from the start. A calendar entry from December 16th, {+} with a relevance of 0.22.{~.8}
+C: Which means what?
+B: That it's a bad match. But look at how it's presented: result number one. Nothing on that screen says "I don't know". The search hands back the closest thing it has, and the model has to notice that it's no good. That gets its own segment in episode three. [D18]
+C: All right. How does the desktop find out?
+B: {sync} Not through a server in the middle. There's a git repository in the middle. {+} The laptop commits the new file and pushes it. {+} The desktop pulls. That's the whole mechanism. [C15]
+C: And I have to remember to do that?
+B: {+} In Claude Code, with the plugin installed, the pull runs when a session starts, and the push runs after the assistant stops. By default, at most once every 15 minutes. So it isn't live. If you get up and walk to the other desk, the note may not be there yet. [C15]
+C: And with another assistant?
+B: Then you schedule two shell scripts yourself. They're the two scripts we just ran. [E16] {d4}{+} Same desktop, same question, after the pull.{~1.0} {+} First result: the job queue decision, 0.622. It was written on the other machine.{~.8} [C17]
+C: So it knows.
+B: {d4file} And if you open the folder, it's a file like any other. A short header, and one sentence.{~.8} If that sentence is wrong, you fix it in an editor, on either machine, and the fix travels the same way. [C1, C2, C15]
+C: But you'd still say the desktop knows, and not the model.
+B: The desktop knows. The model doesn't know anything yet. It would get these few lines of text back from the search, and it would read them, and then it could answer. {read} That's the second half of today's question. Where does it live? In a file. What puts it in front of the model? A search result.
+C: And my notes went through whose cloud?
+B: Whichever git remote you chose. A private repository, a box in the office, that's up to you. But two things to be clear about. Whoever can push to that remote can change your memory. And whatever the assistant reads back goes to whoever runs the model, like any other text in the conversation. [C15, D3]
+C: So I wouldn't say that nothing leaves my machine.
+B: No. Please don't say that.
+
+== 1.l | What this does not fix
+{limits}
+C: Now the list I've been waiting for. What does this not fix?
+B: Five things. {+} One. The model has to decide to search. Nothing in Memoria forces it to. If it doesn't ask, the note might as well not exist.
+C: Can I make it ask?
+B: You can put a line in your instruction file. The server also sends every client a note about when to search, and that's a suggestion. Episode four has the story of how that note went to the wrong address. [E9]
+C: Two?
+B: {+} It can search, get the right note, and ignore it. It's text in a window, next to a lot of other text.
+C: I've met people like that.
+B: {+} Three. The search can be wrong. The project has a test for that, with 144 questions, and we'll show you some it gets completely wrong. That's episode three. [D4, D19]
+C: And four is the one that worries me.
+B: {+} Four. Somebody else can write to it. If an assistant can save a note, then text that fools the assistant can save one too. Next week's session reads it as if you'd written it. That's episode five. [F6]
+C: And the last one?
+B: {+} Five, and it's the easiest one to get wrong. The model hasn't learned anything. It's the same model as before. You've put better text in front of it.
+C: So when somebody says "it knows our codebase now"...
+B: Then it has read something about your codebase, recently. That's useful. It's just a different sentence.
+C: Is there another way to solve the first one? A product could push the memories in without waiting to be asked.
+B: Some do. Claude Code's built-in memory loads up to the first 200 lines of its index at the start of every session. [B2] So you don't depend on a search. What you pay is space in the window, every time, for lines you may not need today. {tradeoff}{+} Loaded at the start: always there, so it has to stay small. {+} Searched when needed: it can be large, and it can be missed.
+C: So neither one is free.
+B: Neither one is free. And if somebody shows you a memory with no limits, ask which of the two they've left out.
+
+== 1.m | What to do on Monday
+{monday}
+C: Say I've watched this far, and I don't want to install anything yet. What do I do on Monday?
+B: {+} First, look at the memory you already have. In Claude Code it's normally a folder called memory, under <.claude,|dot claude,> projects, in your home directory. Open the files, and read what it wrote down. [B3]
+C: And if it wrote down something wrong?
+B: Then you've just found out why it matters that you can read it. That's the next episode, by the way. {+} Second, find one decision that you've had to explain twice. Ask yourself whether one line in the instruction file would have covered it. If it would, write the line, and you're done.
+C: And if it wouldn't?
+B: {+} Then go back to the three cases. Several machines, several assistants, or a history you can undo. If one of them is yours, you know what you're looking for, and you know what to ask.
+C: And if somebody asks that question about Memoria?
+B: Then they should. So let's do it.
+
+== 1.q | The question to take with you
+{question}
+C: So here's the question to take with you. Where does the memory live, and what puts it back in front of the model?
+B: {+} Memoria's answer: in Markdown files on your disk, and a search that the model has to ask for.
+C: And when I ask somebody else, what am I listening for?
+B: A place and a moment. The place could be a file, a database, somebody's cloud. The moment could be the start of a session, or a search, or every message. If you get both, you can work out the rest yourself: how big it can get, who can read it, how you'd fix a mistake.
+C: And if I hear "it just learns about you"?
+B: Then ask what text goes back in, and whether you can see it.
+C: {next} Next time: who owns the memory. We delete the database on screen, and we make our two machines disagree.
+B: On purpose.
+C: The fact sheet, the commands and the full transcript are linked below. Thanks for watching.

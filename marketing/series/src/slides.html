@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Series slides</title>
+<!--
+  Draws one slide of the video series. shots.mjs loads this page, calls
+  show(slide, chrome) and stage(step), and takes the screenshots. Nothing on a
+  slide is decided here: the words and numbers come from slides/epN.mjs, and
+  every terminal line there is checked against captures/ by check.py.
+
+  Two layouts share the same slides: 1920x1080 for the episodes, and 1080x1920
+  (body.v) for the clips.
+-->
+<style>
+  :root {
+    --bg: #0e0f14; --panel: #161722; --line: #303146; --text: #edecf6; --soft: #c9c8dc;
+    --muted: #9c9cb4; --dim: #6c6c85; --accent: #a7a2ff; --green: #7fe0a4; --amber: #f0c674; --bar: #4b4c66;
+    --k: 1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Inter", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  body.v, html.v { width: 1080px; height: 1920px; }
+  .page { position: absolute; inset: 0;
+    background: radial-gradient(1100px 700px at 0% 100%, rgba(167,162,255,.10), transparent 60%),
+      radial-gradient(800px 600px at 100% 0%, rgba(127,224,164,.05), transparent 60%), var(--bg); }
+  .v .page { background: radial-gradient(900px 800px at 0% 100%, rgba(167,162,255,.12), transparent 62%),
+      radial-gradient(800px 700px at 100% 0%, rgba(127,224,164,.06), transparent 60%), var(--bg); }
+
+  /* chrome: the lines around the stage */
+  .top { position: absolute; left: 100px; right: 100px; top: 34px; display: flex; justify-content: space-between; font-size: 23px; color: var(--dim); letter-spacing: .005em; }
+  .top b { color: var(--muted); font-weight: 600; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; }
+  .host { position: absolute; top: 26px; height: 60px; display: flex; align-items: center; }
+  .host .n { font: 650 27px "Inter Display"; letter-spacing: -.01em; }
+  .host .a { font-size: 19px; color: var(--dim); margin-top: 3px; }
+  .host.off .n { color: var(--dim); }
+  .chap { position: absolute; right: 100px; top: 40px; font: 550 27px "Inter Display"; color: var(--muted); }
+  .v .top, .v .foot { display: none; }
+  .vt, .vs { display: none; }
+  .v .vt { display: block; position: absolute; left: 60px; right: 60px; top: 96px; }
+  .v .vt .s { font-size: 27px; color: var(--muted); font-weight: 550; }
+  .v .vt .t { font: 750 50px/1.12 "Inter Display"; letter-spacing: -.024em; margin-top: 12px; text-wrap: balance; }
+  .v .vs { display: block; position: absolute; left: 60px; right: 60px; top: 1604px; font-size: 25px; line-height: 1.5; color: var(--dim); text-align: center; }
+
+  .vh { display: none; } .v .vh { display: block; position: absolute; top: 1462px; height: 104px; }
+  .vh .n { font: 650 34px "Inter Display"; letter-spacing: -.01em; margin-top: 16px; } .vh .a { font-size: 23px; color: var(--muted); margin-top: 3px; }
+  .blank .top, .blank .foot, .blank .vt, .blank .vh, .blank .vs, .blank #stage { visibility: hidden; }
+  .sheet { position: absolute; left: 0; top: 0; width: 1080px; }
+  .sheet .cp { position: absolute; left: 60px; width: 960px; height: 200px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .sheet .cp p { font: 750 56px/1.22 "Inter Display"; letter-spacing: -.022em; text-wrap: balance; }
+  .lit .sheet .C { color: var(--accent); } .lit .sheet .B { color: var(--green); }
+
+  /* the stage */
+  #stage { position: absolute; left: 100px; top: 96px; width: 1720px; height: 836px; display: flex; flex-direction: column; justify-content: center; }
+  .v #stage { left: 50px; top: 268px; width: 980px; height: 960px; }
+  #fit { display: flex; flex-direction: column; justify-content: center; width: 100%; max-height: 100%; }
+  [data-s] { opacity: 0; } [data-s].on { opacity: 1; }
+  .dimmed { opacity: .34 !important; }
+  em { font-style: normal; color: var(--accent); }
+  i.g { font-style: normal; color: var(--green); } i.y { font-style: normal; color: var(--amber); }
+  code { font-family: "JetBrains Mono"; font-size: .88em; color: var(--accent); }
+  .h { font: 720 calc(58px*var(--k))/1.12 "Inter Display"; letter-spacing: -.026em; margin-bottom: calc(44px*var(--k)); text-wrap: balance; }
+  .v .h { font-size: calc(54px*var(--k)); margin-bottom: calc(38px*var(--k)); }
+  .note { font-size: calc(27px*var(--k)); line-height: 1.4; color: var(--muted); margin-top: calc(36px*var(--k)); }
+  .v .note { font-size: calc(28px*var(--k)); margin-top: calc(30px*var(--k)); }
+
+  /* say: one or more large lines */
+  .say p { font: 720 calc(92px*var(--k))/1.1 "Inter Display"; letter-spacing: -.034em; max-width: 1640px; text-wrap: balance; }
+  .say p + p { margin-top: calc(38px*var(--k)); }
+  .say p.s { font: 450 calc(42px*var(--k))/1.36 "Inter"; letter-spacing: -.012em; color: var(--muted); max-width: 1400px; }
+  .v .say p { font-size: calc(80px*var(--k)); } .v .say p.s { font-size: calc(40px*var(--k)); }
+
+  /* quote */
+  .quote { border-left: calc(7px*var(--k)) solid var(--accent); padding: calc(10px*var(--k)) 0 calc(10px*var(--k)) calc(56px*var(--k)); }
+  .quote p { font: 600 calc(66px*var(--k))/1.24 "Inter Display"; letter-spacing: -.024em; max-width: 1560px; }
+  .quote p + p { margin-top: calc(34px*var(--k)); }
+  .quote .src { font-size: calc(28px*var(--k)); color: var(--muted); margin-top: calc(44px*var(--k)); line-height: 1.4; }
+  .v .quote p { font-size: calc(58px*var(--k)); } .v .quote { padding-left: calc(38px*var(--k)); }
+
+  /* list */
+  .list { display: grid; gap: calc(24px*var(--k)); }
+  .list .it { display: grid; grid-template-columns: calc(84px*var(--k)) 1fr; align-items: baseline; }
+  .list .no { font: 600 calc(34px*var(--k)) "JetBrains Mono"; color: var(--accent); }
+  .list .tx { font: 600 calc(48px*var(--k))/1.2 "Inter Display"; letter-spacing: -.02em; }
+  .list .sub { font: 430 calc(31px*var(--k))/1.38 "Inter"; letter-spacing: -.005em; color: var(--muted); margin-top: calc(7px*var(--k)); }
+  .v .list { gap: calc(28px*var(--k)); } .v .list .it { grid-template-columns: calc(70px*var(--k)) 1fr; }
+  .list.plain .it { grid-template-columns: 1fr; }
+
+  /* windows: terminal and file */
+  .win { background: var(--panel); border: 1.5px solid var(--line); border-radius: calc(20px*var(--k)); overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.42); }
+  .wb { height: calc(56px*var(--k)); display: flex; align-items: center; gap: 11px; padding: 0 calc(26px*var(--k)); border-bottom: 1.5px solid var(--line); color: var(--muted); font: 500 calc(23px*var(--k)) "JetBrains Mono"; white-space: nowrap; }
+  .wb i { width: 13px; height: 13px; border-radius: 50%; background: #34354a; flex: none; }
+  .wb span { margin-left: 14px; } .wb .r { margin-left: auto; color: var(--dim); }
+  .wb.laptop i:first-child { background: var(--accent); } .wb.desktop i:first-child { background: var(--green); }
+  .mono { font-family: "JetBrains Mono"; font-size: calc(31px*var(--k)); line-height: 1.5; padding: calc(26px*var(--k)) calc(36px*var(--k)) calc(30px*var(--k)); color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+  .v .mono { font-size: calc(30px*var(--k)); padding: calc(24px*var(--k)) calc(28px*var(--k)) calc(28px*var(--k)); }
+  .mono .l { min-height: 1.5em; padding-left: 2ch; text-indent: -2ch; }
+  .mono .l.raw { padding-left: 0; text-indent: 0; }
+  .mono .cmd { color: var(--text); font-weight: 600; } .mono .ps { color: var(--green); font-weight: 600; }
+  .mono .b { color: var(--text); font-weight: 700; } .mono .c { color: var(--dim); }
+  .mono .hl { background: rgba(167,162,255,.17); box-shadow: 0 0 0 6px rgba(167,162,255,.17); border-radius: 3px; color: var(--text); }
+  .mono .add { color: var(--green); } .mono .del { color: #ff9aa8; } .mono .warn { color: var(--amber); }
+  .mono .cut { color: var(--dim); font-family: "Inter"; font-size: .82em; font-style: italic; }
+  .stack2 { display: grid; gap: calc(26px*var(--k)); }
+
+  /* two panels */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(36px*var(--k)); align-items: stretch; }
+  .v .two { grid-template-columns: 1fr; gap: calc(28px*var(--k)); }
+  .two .win .mono { font-size: calc(27px*var(--k)); } .v .two .win .mono { font-size: calc(28px*var(--k)); }
+  .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: calc(20px*var(--k)); padding: calc(38px*var(--k)) calc(42px*var(--k)); }
+  .card .ct { font: 650 calc(40px*var(--k))/1.18 "Inter Display"; letter-spacing: -.02em; margin-bottom: calc(18px*var(--k)); }
+  .card .ck { font: 600 calc(23px*var(--k)) "Inter"; color: var(--accent); margin-bottom: calc(14px*var(--k)); }
+  .card .li { font-size: calc(33px*var(--k)); line-height: 1.36; color: var(--soft); padding: calc(9px*var(--k)) 0; }
+  .card .li + .li { border-top: 1.5px solid #20212e; }
+
+  /* table */
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font: 550 calc(26px*var(--k)) "Inter"; color: var(--muted); padding: 0 calc(26px*var(--k)) calc(18px*var(--k)) 0; border-bottom: 1.5px solid var(--line); }
+  td { font: 450 calc(34px*var(--k))/1.3 "Inter"; letter-spacing: -.008em; color: var(--soft); padding: calc(24px*var(--k)) calc(26px*var(--k)) calc(24px*var(--k)) 0; border-bottom: 1.5px solid #20212e; vertical-align: top; }
+  td:first-child { font: 650 calc(38px*var(--k))/1.22 "Inter Display"; letter-spacing: -.018em; color: var(--text); }
+  td .m { font: 600 calc(23px*var(--k)) "Inter"; color: var(--green); display: block; margin-top: calc(8px*var(--k)); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: calc(26px*var(--k)); }
+  .v table, .v tbody { display: block; } .v thead { display: none; }
+  .v table.wide tr { display: grid; grid-template-columns: 1fr; padding: calc(20px*var(--k)) 0; border-bottom: 1.5px solid #20212e; }
+  .v table.wide td { display: grid; grid-template-columns: calc(250px*var(--k)) 1fr; padding: calc(3px*var(--k)) 0; border: 0; font-size: calc(30px*var(--k)); }
+  .v table.wide td:first-child { display: block; font-size: calc(39px*var(--k)); margin-bottom: calc(4px*var(--k)); }
+  .v table.wide td:not(:first-child)::before { content: attr(data-l); color: var(--dim); }
+  .v table.wide td .m { display: inline; margin-left: 14px; }
+  td .m.big { font: inherit; font-weight: 700; color: var(--text); margin: 0; } .v table.wide td .m.big { margin: 0; }
+
+  /* bars */
+  .bars { display: grid; gap: calc(30px*var(--k)); }
+  .bars .r { display: grid; grid-template-columns: calc(590px*var(--k)) 1fr calc(190px*var(--k)); align-items: center; column-gap: calc(30px*var(--k)); }
+  .bars .lb { font: 550 calc(35px*var(--k))/1.24 "Inter Display"; letter-spacing: -.014em; }
+  .bars .lb small { display: block; font: 430 calc(25px*var(--k))/1.35 "Inter"; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+  .bars .tr { height: calc(46px*var(--k)); position: relative; border-left: 2px solid var(--line); }
+  .bars .fl { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar); border-radius: 0 6px 6px 0; }
+  .bars .hi .fl { background: var(--accent); }
+  .bars .vl { font: 700 calc(46px*var(--k)) "Inter Display"; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v .bars .r { grid-template-columns: 1fr calc(200px*var(--k)); row-gap: calc(12px*var(--k)); }
+  .v .bars .lb { grid-column: 1 / 3; } .v .bars { gap: calc(36px*var(--k)); }
+
+  /* stats */
+  .stats { display: flex; gap: calc(90px*var(--k)); align-items: flex-start; flex-wrap: wrap; }
+  .stats .st { max-width: 620px; }
+  .stats .n { font: 760 calc(190px*var(--k))/1 "Inter Display"; letter-spacing: -.05em; }
+  .stats .n small { font-size: .4em; letter-spacing: -.02em; color: var(--muted); font-weight: 600; margin-left: .12em; }
+  .stats .t { font: 450 calc(36px*var(--k))/1.34 "Inter"; color: var(--muted); margin-top: calc(18px*var(--k)); }
+  .stats .hi .n { color: var(--accent); }
+  .v .stats { gap: calc(48px*var(--k)) calc(70px*var(--k)); } .v .stats .n { font-size: calc(170px*var(--k)); }
+
+  /* formula */
+  .fm { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(16px*var(--k)) calc(22px*var(--k)); }
+  .fm .p { text-align: center; } .fm .p b { display: block; font: 700 calc(84px*var(--k))/1.1 "Inter Display"; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .fm .p small { display: block; font-size: calc(26px*var(--k)); color: var(--muted); margin-top: calc(8px*var(--k)); }
+  .fm .o { font: 400 calc(76px*var(--k))/1.18 "Inter Display"; color: var(--dim); }
+  .fm .hi b { color: var(--accent); }
+
+  /* flow, venn, strip: drawn as SVG */
+  svg { display: block; width: 100%; overflow: visible; } svg text { font-family: "Inter"; }
+
+  /* chat stacks */
+  .reqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(40px*var(--k)); align-items: end; }
+  .reqs .rq { display: grid; gap: calc(12px*var(--k)); }
+  .reqs .cap { font: 600 calc(28px*var(--k)) "Inter"; color: var(--muted); margin-top: calc(14px*var(--k)); }
+  .bub { font-size: calc(28px*var(--k)); line-height: 1.32; padding: calc(16px*var(--k)) calc(24px*var(--k)); border-radius: calc(16px*var(--k)); background: #1d1e2a; color: var(--soft); border: 1.5px solid var(--line); }
+  .bub.me { background: rgba(167,162,255,.15); border-color: rgba(167,162,255,.34); color: var(--text); }
+  .bub.old { opacity: .62; }
+  .v .reqs { grid-template-columns: 1fr; gap: calc(26px*var(--k)); } .v .reqs .rq { grid-template-columns: 1fr; gap: calc(7px*var(--k)); }
+  .v .bub { font-size: calc(27px*var(--k)); padding: calc(9px*var(--k)) calc(20px*var(--k)); } .v .reqs .cap { margin-top: calc(4px*var(--k)); }
+
+  /* fill: a box that fills up */
+  .fill { display: grid; grid-template-columns: calc(700px*var(--k)) 1fr; gap: calc(80px*var(--k)); align-items: center; }
+  .fill .box { border: 3px solid var(--line); border-radius: calc(22px*var(--k)); padding: calc(18px*var(--k)); display: grid; gap: calc(12px*var(--k)); background: #11121a; }
+  .fill .seg { border-radius: calc(12px*var(--k)); display: flex; align-items: center; padding: 0 calc(28px*var(--k)); font: 600 calc(33px*var(--k)) "Inter Display"; letter-spacing: -.012em; background: #232434; }
+  .fill .seg.hi { background: rgba(167,162,255,.24); }
+  .v .fill { grid-template-columns: 1fr; gap: calc(40px*var(--k)); }
+
+  /* hosts, title, next */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+  .duo .o { height: calc(330px*var(--k)); }
+  .duo .n { font: 740 calc(84px*var(--k)) "Inter Display"; letter-spacing: -.035em; text-align: center; }
+  .duo .t { font-size: calc(33px*var(--k)); color: var(--muted); text-align: center; margin-top: calc(14px*var(--k)); line-height: 1.4; }
+  .duo .t b { color: var(--soft); font-weight: 600; }
+  .ttl .k { font: 600 calc(34px*var(--k)) "Inter"; color: var(--accent); margin-bottom: calc(30px*var(--k)); }
+  .ttl h1 { font: 790 calc(138px*var(--k))/1.0 "Inter Display"; letter-spacing: -.048em; text-wrap: balance; max-width: 1560px; }
+  .ttl .d { font: 450 calc(40px*var(--k))/1.4 "Inter"; color: var(--muted); margin-top: calc(44px*var(--k)); max-width: 1380px; }
+  .pic { position: relative; border-radius: calc(20px*var(--k)); overflow: hidden; border: 1.5px solid var(--line); box-shadow: 0 40px 90px rgba(0,0,0,.42); }
+  .pic img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span id="tl"></span><span id="tr"></span></div>
+  <div class="vt"><div class="s" id="vs1"></div><div class="t" id="vt1"></div></div>
+  <div id="stage"><div id="fit"></div></div>
+  <div class="foot">
+    <div class="host" id="hc" style="left:100px"><div style="margin-left:206px"><div class="n">Clara</div><div class="a">AI voice</div></div></div>
+    <div class="host" id="hb" style="left:470px"><div style="margin-left:206px"><div class="n">Ben</div><div class="a">AI voice</div></div></div>
+    <div class="chap" id="ch"></div>
+  </div>
+  <div class="vh" style="left:276px"><div class="n">Clara</div><div class="a">AI voice</div></div>
+  <div class="vh" style="left:776px"><div class="n">Ben</div><div class="a">AI voice</div></div>
+  <div class="vs" id="vstamp"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// *accent*, `code`, ~green~, newlines
+const md = (s) => esc(s).replace(/built-in/g, 'built\u2011in').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/~([^~]+)~/g, '<i class="g">$1</i>').replace(/\n/g, '<br>');
+const at = (n) => (n === undefined || n === null ? '' : ` data-s="${n}"`);
+const V = () => document.body.classList.contains('v');
+// A list entry is a string or {t, s, at}; without "at" it appears on its own step, counting from `from`.
+const steps = (items, from = 0) => { let n = from; return items.map((x) => { const o = typeof x === 'string' ? { t: x } : { ...x }; if (o.at === undefined) o.at = n; n = o.at + 1; return o; }); };
+const head = (s) => (s.h ? `<div class="h"${at(s.hAt)}>${md(s.h)}</div>` : '');
+const foot = (s) => (s.note ? `<div class="note"${at(s.noteAt)}>${md(s.note)}</div>` : '');
+const dots = (kind, title, right) => `<div class="wb ${kind || ''}"><i></i><i></i><i></i><span>${esc(title || '')}</span>${right ? `<span class="r">${esc(right)}</span>` : ''}</div>`;
+
+// Terminal and file lines. {cmd}, {out}, {cut}, or a plain string; hl marks part of a line, hlAt says from which step, hls is a list of [text, step].
+function lines(list, from = 0) {
+  let n = from;
+  return list.map((x) => {
+    const o = typeof x === 'string' ? { out: x } : x; const s = o.at ?? n; n = s;
+    const cls = o.c ? ` class="${o.c}"` : '';
+    if (o.cmd !== undefined) return `<div class="l"${at(o.hostAt ?? 0)}><span class="ps">$ </span><span class="cmd" data-type="${s}">${esc(o.cmd)}</span></div>`;
+    if (o.cut !== undefined) return `<div class="l raw"${at(s)}${o.dimAt !== undefined ? ` data-d="${o.dimAt}"` : ''}><span class="cut">${esc(o.cut)}</span></div>`;
+    let t = esc(o.out).replace(/\*\*([^*]+)\*\*/g, '<span class="b">$1</span>');
+    for (const [x, m] of o.hls ?? (o.hl ? [[o.hl, o.hlAt ?? s]] : [])) t = t.replace(esc(x), `<span class="mark" data-m="${m}">${esc(x)}</span>`);
+    return `<div class="l raw"${at(s)}${o.dimAt !== undefined ? ` data-d="${o.dimAt}"` : ''}><span${cls}>${t || ' '}</span></div>`;
+  }).join('');
+}
+const win = (w, from = 0) => `<div class="win"${at(w.at)}>${dots(w.kind, w.title, w.right)}<div class="mono"${w.size ? ` style="font-size:calc(${w.size}px*var(--k))"` : ''}>${lines(w.lines, w.from ?? w.at ?? from)}</div></div>`;
+const card = (c) => `<div class="card"${at(c.at)}>${c.k ? `<div class="ck">${md(c.k)}</div>` : ''}${c.t ? `<div class="ct"${at(c.tAt)}>${md(c.t)}</div>` : ''}${(c.li || []).map((l) => (typeof l === 'string' ? `<div class="li"${at(c.tAt)}>${md(l)}</div>` : `<div class="li"${at(l.at)}>${md(l.t)}</div>`)).join('')}</div>`;
+
+const T = {
+  title: (s) => `<div class="ttl"><div class="k">${md(s.k)}</div><h1>${md(s.t)}</h1>${s.d ? `<div class="d"${at(s.dAt)}>${md(s.d)}</div>` : ''}</div>`,
+  say: (s) => `<div class="say">${steps(s.p).map((p) => `<p${p.s ? ' class="s"' : ''}${at(p.at)}>${md(p.t ?? p.s)}</p>`).join('')}</div>`,
+  quote: (s) => `<div class="quote">${steps(s.q).map((p) => `<p${at(p.at)}>${md(p.t)}</p>`).join('')}<div class="src">${md(s.src)}</div></div>`,
+  list: (s) => head(s) + `<div class="list${s.plain ? ' plain' : ''}">${steps(s.it, s.from ?? 0).map((x, i) => `<div class="it"${at(x.at)}${x.dim !== undefined ? ` data-d="${x.dim}"` : ''}>${s.plain ? '' : `<div class="no">${s.nos ? s.nos[i] : i + 1}</div>`}<div><div class="tx">${md(x.t)}</div>${x.s ? `<div class="sub"${at(x.sAt)}>${md(x.s)}</div>` : ''}</div></div>`).join('')}</div>` + foot(s),
+  term: (s) => head(s) + (s.wins ? `<div class="stack2">${s.wins.map((w) => win(w)).join('')}</div>` : win(s)) + foot(s),
+  two: (s) => head(s) + `<div class="two">${s.a.lines ? win(s.a) : card(s.a)}${s.b.lines ? win(s.b) : card(s.b)}</div>` + foot(s),
+  table: (s) => head(s) + `<table class="wide"><thead><tr>${s.cols.map((c) => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${steps(s.rows.map((r) => ({ r: r.r || r, at: r.at })), s.from ?? 1).map((x) => `<tr${at(x.at)}>${x.r.map((c, i) => `<td data-l="${esc(s.cols[i])}">${typeof c === 'string' ? md(c) : md(c.t) + `<span class="m${c.big ? ' big' : ''}"${at(c.at)}>${md(c.m)}</span>`}</td>`).join('')}</tr>`).join('')}</tbody></table>` + foot(s),
+  bars: (s) => head(s) + `<div class="bars">${steps(s.b, s.from ?? 0).map((b) => `<div class="r${b.hi ? ' hi' : ''}"${s.frame ? '' : at(b.at)}><div class="lb">${md(b.t)}${b.s ? `<small>${md(b.s)}</small>` : ''}</div><div class="tr"><div class="fl"${s.frame ? at(b.at) : ''} style="width:${(100 * b.v) / (s.max || 100)}%"></div></div><div class="vl"${s.frame ? at(b.at) : ''}>${esc(b.l ?? b.v.toFixed(1))}</div></div>`).join('')}</div>` + foot(s),
+  stats: (s) => head(s) + `<div class="stats">${steps(s.n, s.from ?? 0).map((x) => `<div class="st${x.hi ? ' hi' : ''}"${at(x.at)}><div class="n">${esc(x.n)}${x.u ? `<small>${esc(x.u)}</small>` : ''}</div><div class="t">${md(x.t)}</div></div>`).join('')}</div>` + foot(s),
+  formula: (s) => head(s) + `<div class="fm">${s.f.map((x) => (x.o ? `<div class="o"${at(x.at)}>${esc(x.o)}</div>` : `<div class="p${x.hi ? ' hi' : ''}"${at(x.at)}><b>${esc(x.b)}</b><small>${md(x.s || '')}</small></div>`)).join('')}</div>` + foot(s),
+  reqs: (s) => head(s) + `<div class="reqs">${s.r.map((r, i) => `<div class="rq"${at(r.at ?? i)}>${r.m.map((m, j) => `<div class="bub ${m.me ? 'me' : ''} ${j < r.m.length - 1 ? 'old' : ''}">${md(m.t)}</div>`).join('')}<div class="cap">${md(r.c)}</div></div>`).join('')}</div>` + foot(s),
+  fill: (s) => `<div class="fill"><div class="box" style="height:calc(${V() ? 470 : 640}px*var(--k));grid-template-rows:${s.seg.map((x) => x.w + 'fr').join(' ')}">${s.seg.map((x, i) => `<div class="seg${x.hi ? ' hi' : ''}"${at(x.at ?? i + 1)}>${md(x.t)}</div>`).join('')}</div><div><div class="h">${md(s.h)}</div>${s.d ? `<div class="note" style="margin:0">${md(s.d)}</div>` : ''}</div></div>`,
+  duo: (s) => `<div class="duo">${s.o.map((o) => `<div><div class="o" data-orb="${o.w}"></div><div class="n">${md(o.n)}</div><div class="t">${md(o.t)}</div></div>`).join('')}</div>` + (s.note ? `<div class="note" style="text-align:center;margin-top:calc(60px*var(--k))"${at(s.noteAt)}>${md(s.note)}</div>` : ''),
+  pic: (s) => head(s) + `<div class="pic"><img src="${s.src}"></div>` + foot(s),
+  svg: (s) => head(s) + s.svg(V()) + foot(s),
+};
+
+let chromeOf = {};
+// A slide with captured output says which version ran and when. The others only carry the date.
+const ran = (s) => s.cap || s.a?.cap || s.b?.cap || (s.wins ?? []).some((w) => w.cap);
+const stampOf = (s, c) => s.stamp ?? (ran(s) ? c.stamp : 'December 2026');
+window.show = (slide, chrome) => {
+  chromeOf = chrome;
+  $('tl').innerHTML = `<b>Five Questions for Any AI Memory</b> · Episode ${chrome.ep}`; $('tr').textContent = stampOf(slide, chrome);
+  $('ch').textContent = chrome.chapter ?? '';
+  $('vs1').textContent = `Five Questions for Any AI Memory · Episode ${chrome.ep}`; $('vt1').innerHTML = md(chrome.clip ?? '');
+  const stamp = stampOf(slide, chrome); $('vstamp').innerHTML = `${esc(stamp)}${stamp.length > 38 ? '<br>' : ' · '}Clara and Ben are AI voices`;
+  const s = V() && slide.v ? { ...slide, ...slide.v } : slide;
+  $('fit').innerHTML = T[s.type](s);
+  document.querySelectorAll('[data-s]').forEach((e) => e.classList.add('on'));
+  // Shrink until everything fits, measured with every step visible, so nothing moves between steps.
+  const st = $('stage'), f = $('fit'); let k = s.scale ?? 1;
+  const over = () => f.scrollHeight > st.clientHeight + 1 || f.scrollWidth > st.clientWidth + 1 || [...f.querySelectorAll('.mono,.card,.seg,td')].some((e) => e.scrollWidth > e.clientWidth + 1);
+  f.style.maxHeight = 'none';
+  document.documentElement.style.setProperty('--k', k);
+  while (over() && k > 0.4) { k -= 0.02; document.documentElement.style.setProperty('--k', k.toFixed(3)); }
+  // Then grow a sparse slide, but never so far that a terminal line wraps where it did not before.
+  const rows = () => [...f.querySelectorAll('.mono .l, .quote p, .say p, .h')].reduce((n, e) => n + Math.round(e.offsetHeight / (parseFloat(getComputedStyle(e).lineHeight) || 1)), 0);
+  const r0 = rows(), top = s.max ?? 1.3;
+  if (s.scale === undefined && k === 1) while (k < top && f.scrollHeight < st.clientHeight * 0.74) {
+    k += 0.02; document.documentElement.style.setProperty('--k', k.toFixed(3));
+    if (over() || rows() > r0) { k -= 0.02; document.documentElement.style.setProperty('--k', k.toFixed(3)); break; }
+  }
+  let max = 0; document.querySelectorAll('[data-s],[data-m],[data-d],[data-type]').forEach((e) => { for (const a of ['s', 'm', 'd', 'type']) if (e.dataset[a] !== undefined) max = Math.max(max, parseInt(e.dataset[a])); });
+  return { steps: max + 1, k: +k.toFixed(2), overflow: over() };
+};
+// Shows a step. Returns where typed commands and voice orbs are, in page pixels, and which lines wait for a command to be finished.
+// With `wait`, the commands of this step are not typed yet and their output isn't there.
+window.stageAt = (n, wait = false) => {
+  document.querySelectorAll('[data-s]').forEach((e) => e.classList.toggle('on', +e.dataset.s <= n));
+  document.querySelectorAll('[data-m]').forEach((e) => e.classList.toggle('hl', +e.dataset.m <= n));
+  document.querySelectorAll('[data-d]').forEach((e) => { const [a, b = 99] = String(e.dataset.d).split('-').map(Number); e.classList.toggle('dimmed', a <= n && n <= b); });
+  const typed = [], held = [], done = new Map(), box = (b) => [b.left, b.top, b.right, b.bottom].map(Math.round);
+  document.querySelectorAll('[data-type]').forEach((e) => {
+    e.style.opacity = +e.dataset.type <= n - wait ? 1 : 0;
+    if (+e.dataset.type === n && n > 0) {
+      const node = e.firstChild, r = document.createRange(), out = [];
+      for (let i = 0; i < node.length; i++) { r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); if (b.width) out.push(box(b)); }
+      typed.push(...out); done.set(e, typed.length);
+    }
+  });
+  // Output comes after its command: a line that appears in this step, below a command typed in this step, waits for that many letters.
+  document.querySelectorAll('.mono').forEach((w) => {
+    let after = 0;
+    for (const l of w.children) {
+      const c = l.querySelector('[data-type]'), later = after && (done.has(c) || +l.dataset.s === n); l.style.visibility = later && wait ? 'hidden' : '';
+      if (later) { const b = l.getBoundingClientRect(); held.push([...box({ left: b.left - 8, top: b.top - 4, right: b.right + 8, bottom: b.bottom + 4 }), after]); }   // a highlight reaches a little beyond its line
+      if (done.has(c)) after = done.get(c);
+    }
+  });
+  const orbs = {}; document.querySelectorAll('[data-orb]').forEach((e) => { const b = e.getBoundingClientRect(); orbs[e.dataset.orb] = [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2), Math.round(b.height)]; });
+  return { typed, held, orbs };
+};
+// All captions of a clip under each other, 200 px each, on the background they will sit on. Returns the place of every word.
+window.captionSheet = (list) => {
+  const bg = document.createElement('div'); bg.className = 'sheet'; bg.style.height = 200 * list.length + 'px';
+  document.documentElement.style.height = document.body.style.height = 200 * list.length + 'px'; document.querySelector('.page').style.display = 'none'; document.body.style.background = document.documentElement.style.background = 'transparent';
+  bg.innerHTML = list.map(([w, ws], i) => `<div class="cp ${w}" style="top:${200 * i}px"><p>${ws.map((x) => `<span>${esc(x)}</span>`).join(' ')}</p></div>`).join('');
+  document.body.append(bg);
+  return [...bg.querySelectorAll('.cp')].map((c) => [...c.querySelectorAll('span')].map((e) => { const b = e.getBoundingClientRect(); return [Math.floor(b.left) - 2, Math.floor(b.top), Math.ceil(b.right) + 2, Math.ceil(b.bottom)]; }));
+};
+window.speaker = (w) => { $('hc').classList.toggle('off', w === 'B'); $('hb').classList.toggle('off', w === 'C'); };
+</script>
+</body>
+</html>

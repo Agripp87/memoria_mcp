@@ -15,6 +15,8 @@ change what does not sound like you. Nothing here has been posted anywhere.
 | [messaging.md](messaging.md) | Positioning, taglines, the five messages with their evidence, what not to claim, and paste-ready answers to the questions every thread will ask. |
 | [video/](video/) | The animated demo with narration: `demo.mp4` (84 seconds), `demo-30s.mp4` and `demo-30s.gif` (30 seconds), `demo-poster.png`. See below. |
 | [demo-video-script.md](demo-video-script.md) | Shot list for an optional live screen recording of the same story. |
+| [series/](series/) | A five-episode video series with twenty clips, spoken by two AI voices, for tech leaders and developers. Scripts, transcripts, captions, the slides and what to do before you publish. The video files are not in this repository. |
+| [series/facts.md](series/facts.md) | Every claim in the series with its source and how it was checked, and the commands for each demo. |
 | [posts/show-hn.md](posts/show-hn.md) | Show HN title options and the maintainer's first comment. |
 | [posts/reddit.md](posts/reddit.md) | Separate posts for r/ClaudeAI, r/ClaudeCode, r/mcp and r/selfhosted. |
 | [posts/x.md](posts/x.md) | A launch thread (seven posts and an optional eighth) and seven follow-ups, most matched to an image. |

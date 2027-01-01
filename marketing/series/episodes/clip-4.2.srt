@@ -1,0 +1,140 @@
+1
+00:00:01,000 --> 00:00:05,240
+Clara: This server had a note for AI assistants,
+on how to use its memory.
+
+2
+00:00:05,560 --> 00:00:08,840
+We tried three of them,
+and the model never got it.
+
+3
+00:00:09,000 --> 00:00:12,880
+Ben: It’s Memoria, an open-source
+memory server for AI assistants.
+
+4
+00:00:13,180 --> 00:00:16,640
+The note says when to search,
+and what’s worth writing down.
+
+5
+00:00:16,740 --> 00:00:21,500
+Up to version 0.3.2, it went out
+in a field called “description”.
+
+6
+00:00:21,960 --> 00:00:24,200
+That’s where a server says what it is.
+
+7
+00:00:24,260 --> 00:00:26,520
+The field for instructions was empty.
+
+8
+00:00:26,600 --> 00:00:28,130
+Clara: And nobody noticed?
+
+9
+00:00:28,510 --> 00:00:29,970
+Ben: There was nothing to notice.
+
+10
+00:00:30,110 --> 00:00:34,570
+The server started, all 17 tools
+were there, and there was no error.
+
+11
+00:00:34,720 --> 00:00:36,980
+Clara: So how do you find something like that?
+
+12
+00:00:37,150 --> 00:00:38,250
+Ben: At the other end.
+
+13
+00:00:38,290 --> 00:00:40,610
+We put a small program in
+the place of the model,
+
+14
+00:00:40,650 --> 00:00:43,310
+and it writes down what
+the assistant sends.
+
+15
+00:00:43,350 --> 00:00:45,750
+This is Codex, with the old version.
+
+16
+00:00:45,850 --> 00:00:49,890
+Here’s everything the model is
+told about this server: its name.
+
+17
+00:00:49,960 --> 00:00:50,990
+Clara: That’s all?
+
+18
+00:00:51,140 --> 00:00:54,690
+Ben: That’s all. It doesn’t see a
+tool until it looks for one.
+
+19
+00:00:54,950 --> 00:00:56,810
+And this is the new version.
+
+20
+00:00:56,910 --> 00:00:57,990
+There’s the note.
+
+21
+00:00:58,070 --> 00:01:02,090
+At first, Codex only passes
+on about 250 characters.
+
+22
+00:01:02,230 --> 00:01:04,530
+So the important part has to come first.
+
+23
+00:01:05,100 --> 00:01:06,200
+Clara: And the other two?
+
+24
+00:01:06,360 --> 00:01:07,480
+Ben: The same story.
+
+25
+00:01:07,540 --> 00:01:10,880
+With the old version, none of
+the three passed the note on.
+
+26
+00:01:10,920 --> 00:01:12,960
+With the new one, all three do.
+
+27
+00:01:13,080 --> 00:01:15,420
+Clara: So now the model does what it says.
+
+28
+00:01:15,860 --> 00:01:16,690
+Ben: It can.
+
+29
+00:01:16,730 --> 00:01:20,490
+It’s still a suggestion, and there
+are more assistants than these three.
+
+30
+00:01:20,570 --> 00:01:21,990
+Clara: And for my own server?
+
+31
+00:01:22,240 --> 00:01:24,560
+Ben: Don’t stop at what your server sends.
+
+32
+00:01:24,620 --> 00:01:26,380
+Check what the model receives.

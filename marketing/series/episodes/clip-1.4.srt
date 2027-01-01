@@ -1,0 +1,121 @@
+1
+00:00:01,000 --> 00:00:04,759
+Ben: Memoria is an open-source memory
+server for AI assistants.
+
+2
+00:00:05,160 --> 00:00:07,480
+Here is when you should not install it.
+
+3
+00:00:07,519 --> 00:00:09,720
+Clara: That’s an unusual way to start.
+
+4
+00:00:09,850 --> 00:00:11,759
+Ben: It saves everybody time.
+
+5
+00:00:12,080 --> 00:00:13,720
+If you work in one repository,
+
+6
+00:00:13,960 --> 00:00:16,280
+on one machine, with one assistant,
+
+7
+00:00:16,379 --> 00:00:19,220
+the memory you already
+have is probably enough.
+
+8
+00:00:19,740 --> 00:00:21,600
+Claude Code keeps its own notes.
+
+9
+00:00:21,700 --> 00:00:24,000
+The documentation says
+that’s on by default
+
+10
+00:00:24,040 --> 00:00:27,100
+in local sessions,
+and kept per repository.
+
+11
+00:00:27,519 --> 00:00:31,440
+They sit in a folder on that machine,
+by default in your home directory.
+
+12
+00:00:31,750 --> 00:00:34,190
+Clara: And if I mostly use the chat app?
+
+13
+00:00:34,300 --> 00:00:37,180
+Ben: Then claude.ai has a memory too.
+
+14
+00:00:37,379 --> 00:00:41,340
+It’s on by default on Free,
+Pro, Max and Ultra,
+
+15
+00:00:41,379 --> 00:00:43,980
+and you can review it and
+edit it in the settings.
+
+16
+00:00:44,259 --> 00:00:45,019
+Clara: Fine.
+
+17
+00:00:45,139 --> 00:00:47,500
+So who does need a separate store?
+
+18
+00:00:47,680 --> 00:00:48,590
+Ben: Three cases.
+
+19
+00:00:49,050 --> 00:00:52,550
+You work on more than one machine,
+and they should know the same things.
+
+20
+00:00:52,710 --> 00:00:56,389
+You use more than one assistant,
+and they should share one memory.
+
+21
+00:00:56,629 --> 00:01:01,640
+Or you want a history: what changed,
+when, and a way to undo it.
+
+22
+00:01:01,680 --> 00:01:03,750
+Clara: These features change
+all the time, though.
+
+23
+00:01:03,790 --> 00:01:07,670
+By the time somebody watches this,
+half of it could be different.
+
+24
+00:01:07,950 --> 00:01:08,500
+Ben: It could.
+
+25
+00:01:08,540 --> 00:01:10,800
+We checked the documentation
+on the date you
+
+26
+00:01:10,840 --> 00:01:13,580
+see on screen, so check it again on yours.
+
+27
+00:01:13,820 --> 00:01:17,130
+Clara: And if none of those three is
+your problem, keep what you have.

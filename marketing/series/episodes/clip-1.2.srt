@@ -1,0 +1,183 @@
+1
+00:00:01,000 --> 00:00:04,040
+Clara: Most Claude models can take
+in a million tokens at once.
+
+2
+00:00:04,080 --> 00:00:07,200
+So why would anyone still need a memory?
+
+3
+00:00:07,409 --> 00:00:09,629
+Ben: Start with what that number measures.
+
+4
+00:00:09,830 --> 00:00:13,750
+It’s the context window, and the
+documentation defines it as all
+
+5
+00:00:13,789 --> 00:00:17,550
+the text a language model can
+reference when generating a response.
+
+6
+00:00:17,810 --> 00:00:21,450
+So your instructions are in there.
+The conversation so far.
+
+7
+00:00:21,490 --> 00:00:24,730
+Every file it opened,
+and everything its tools sent back.
+
+8
+00:00:24,770 --> 00:00:27,370
+And the answer it’s writing.
+
+9
+00:00:27,500 --> 00:00:30,990
+Clara: And there’s a lot of room.
+So put everything in.
+
+10
+00:00:31,030 --> 00:00:34,110
+Every decision, every note, all of it.
+
+11
+00:00:34,190 --> 00:00:36,950
+Ben: You could, and you’d meet two problems.
+
+12
+00:00:37,229 --> 00:00:39,390
+The first one is that it gets cleared.
+
+13
+00:00:39,789 --> 00:00:41,489
+From the Claude Code documentation:
+
+14
+00:00:41,890 --> 00:00:45,870
+“Each Claude Code session begins
+with a fresh context window.”
+
+15
+00:00:46,169 --> 00:00:48,310
+A bigger window is a bigger desk.
+
+16
+00:00:48,489 --> 00:00:50,530
+It’s still empty the next morning.
+
+17
+00:00:50,620 --> 00:00:53,250
+Clara: So I’d have to load everything again,
+
+18
+00:00:53,370 --> 00:00:54,549
+every morning.
+
+19
+00:00:54,760 --> 00:00:58,400
+Ben: Somebody has to,
+or something does it for you.
+
+20
+00:00:58,520 --> 00:01:00,679
+And then you meet the second problem.
+
+21
+00:01:00,960 --> 00:01:04,099
+A full window isn’t read
+as well as a short one.
+
+22
+00:01:04,220 --> 00:01:05,739
+Anthropic’s documentation,
+
+23
+00:01:05,919 --> 00:01:07,120
+word for word:
+
+24
+00:01:07,340 --> 00:01:11,020
+“As token count grows,
+accuracy and recall degrade,
+
+25
+00:01:11,179 --> 00:01:13,739
+a phenomenon known as context rot.”
+
+26
+00:01:14,380 --> 00:01:16,479
+Clara: And that’s the vendor’s own documentation.
+
+27
+00:01:17,140 --> 00:01:20,340
+Ben: It is. The same page
+as the million tokens.
+
+28
+00:01:20,580 --> 00:01:22,759
+The next sentence is the useful one.
+
+29
+00:01:22,799 --> 00:01:25,679
+“This makes curating
+what’s in context just
+
+30
+00:01:25,720 --> 00:01:28,400
+as important as how much
+space is available.”
+
+31
+00:01:29,229 --> 00:01:30,859
+Clara: How bad does it get?
+
+32
+00:01:31,150 --> 00:01:33,789
+Ben: How much a full window
+hurts depends on the model
+
+33
+00:01:33,830 --> 00:01:36,570
+and the task,
+so I won’t give you a number.
+
+34
+00:01:36,630 --> 00:01:38,710
+If it matters to you, measure it.
+
+35
+00:01:38,750 --> 00:01:40,489
+Take a question you know the answer to,
+
+36
+00:01:40,530 --> 00:01:44,429
+and ask it with a short context
+and with a very long one.
+
+37
+00:01:44,520 --> 00:01:47,530
+Clara: Then the window isn’t competing
+with a memory at all.
+
+38
+00:01:47,789 --> 00:01:49,250
+Ben: They do different jobs.
+
+39
+00:01:49,570 --> 00:01:52,410
+One is about size,
+the other is about time.
+
+40
+00:01:52,690 --> 00:01:55,009
+The window decides what
+the model can read now.
+
+41
+00:01:55,049 --> 00:01:58,229
+Memory decides what is
+still there tomorrow.

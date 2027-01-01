@@ -1,0 +1,152 @@
+1
+00:00:01,000 --> 00:00:03,870
+Clara: This server asks before
+it reads your email.
+
+2
+00:00:04,110 --> 00:00:08,190
+Until November 2026,
+the assistant could answer for you.
+
+3
+00:00:08,379 --> 00:00:09,259
+Ben: It’s Memoria,
+
+4
+00:00:09,460 --> 00:00:12,480
+an open-source memory
+server for AI assistants.
+
+5
+00:00:12,720 --> 00:00:15,340
+It can read your mailbox, if you let it.
+
+6
+00:00:15,399 --> 00:00:18,560
+That part is experimental,
+and it’s off by default.
+
+7
+00:00:19,000 --> 00:00:21,879
+This is version 0.2.1.
+
+8
+00:00:21,919 --> 00:00:25,399
+We make the call that an assistant
+would make, to switch it on.
+
+9
+00:00:25,919 --> 00:00:26,980
+And it’s refused.
+
+10
+00:00:27,720 --> 00:00:29,120
+“User agreement required.”
+
+11
+00:00:29,360 --> 00:00:30,240
+Clara: Good.
+
+12
+00:00:30,279 --> 00:00:30,980
+Ben: Read to the end.
+
+13
+00:00:31,019 --> 00:00:36,019
+“Call memory sources with action
+agree and source email, to consent.”
+
+14
+00:00:36,440 --> 00:00:40,480
+It explains to the assistant
+how to say yes. And that works.
+
+15
+00:00:40,680 --> 00:00:42,480
+“User agreement recorded.”
+
+16
+00:00:42,720 --> 00:00:44,320
+No user was asked.
+
+17
+00:00:45,080 --> 00:00:46,070
+Clara: Ouch.
+
+18
+00:00:46,250 --> 00:00:47,940
+Ben: And there was a second hole.
+
+19
+00:00:48,019 --> 00:00:51,240
+Say you did agree, and your
+mail password is stored.
+
+20
+00:00:51,480 --> 00:00:55,700
+An assistant could change the mail server,
+and switch the mailbox on again.
+
+21
+00:00:55,860 --> 00:00:57,480
+We tried it with a made-up password,
+
+22
+00:00:57,519 --> 00:01:01,259
+and two small mail servers
+on our own machine.
+
+23
+00:01:01,299 --> 00:01:02,940
+And the wrong one got the password.
+
+24
+00:01:04,019 --> 00:01:05,460
+Clara: Is that still possible?
+
+25
+00:01:05,659 --> 00:01:10,910
+Ben: Not since version 0.3.1.
+The tool can’t say yes any more.
+
+26
+00:01:10,950 --> 00:01:13,710
+That takes the dashboard,
+or the server’s key.
+
+27
+00:01:13,810 --> 00:01:15,810
+And it can’t change the mail server.
+
+28
+00:01:16,930 --> 00:01:19,789
+But an update keeps what
+an old version stored.
+
+29
+00:01:20,070 --> 00:01:23,970
+So if you used the mailbox before
+that, change your mail password,
+
+30
+00:01:24,049 --> 00:01:27,389
+switch the mailbox off in the
+dashboard, and set it up again.
+
+31
+00:01:27,529 --> 00:01:30,060
+Clara: So now it asks me about everything?
+
+32
+00:01:30,399 --> 00:01:33,529
+Ben: No. This is about sources like email.
+
+33
+00:01:33,610 --> 00:01:38,009
+An assistant can still save a note,
+and Memoria doesn’t ask anybody.
+
+34
+00:01:38,230 --> 00:01:42,130
+Clara: An approval means nothing if the one
+being approved can press the button.

@@ -1,0 +1,1751 @@
+1
+00:00:00,800 --> 00:00:01,680
+Clara: Two machines,
+
+2
+00:00:01,820 --> 00:00:03,040
+one question.
+
+3
+00:00:03,220 --> 00:00:05,360
+What does the job queue run on?
+
+4
+00:00:05,600 --> 00:00:08,300
+The laptop finds the answer straight away.
+
+5
+00:00:08,460 --> 00:00:10,600
+Postgres, decided today.
+
+6
+00:00:11,240 --> 00:00:13,960
+The desktop comes back
+with a coffee appointment.
+
+7
+00:00:14,260 --> 00:00:15,940
+Ben: Nobody made a mistake.
+
+8
+00:00:16,100 --> 00:00:20,580
+The decision was written down on one machine,
+and the other one was never told.
+
+9
+00:00:20,740 --> 00:00:25,200
+By the end of this episode it will know,
+and you’ll have seen how it found out.
+
+10
+00:00:29,480 --> 00:00:32,800
+Clara: This is Five Questions for Any AI Memory.
+
+11
+00:00:32,840 --> 00:00:35,880
+Five episodes, and each one
+gives you a question you
+
+12
+00:00:35,920 --> 00:00:39,260
+can put to any product that
+says its AI remembers.
+
+13
+00:00:39,760 --> 00:00:40,600
+I’m Clara.
+
+14
+00:00:40,740 --> 00:00:42,800
+I ask what a tech lead would ask.
+
+15
+00:00:43,080 --> 00:00:43,930
+Ben: I’m Ben.
+
+16
+00:00:44,070 --> 00:00:46,670
+I answer from the code and from test runs.
+
+17
+00:00:46,710 --> 00:00:48,730
+And something you should know right away:
+
+18
+00:00:48,770 --> 00:00:51,490
+we’re both AI voices, reading a script.
+
+19
+00:00:51,530 --> 00:00:54,110
+So please don’t take
+our word for anything.
+
+20
+00:00:54,530 --> 00:00:58,490
+Every claim in this series has a line in
+a public fact sheet, with its source.
+
+21
+00:00:58,530 --> 00:01:00,900
+The link is under the video.
+
+22
+00:01:00,940 --> 00:01:02,790
+Clara: And who’s behind the series?
+
+23
+00:01:03,070 --> 00:01:04,629
+Ben: The Memoria project.
+
+24
+00:01:04,910 --> 00:01:08,729
+Memoria is an open-source memory
+server for AI assistants,
+
+25
+00:01:08,770 --> 00:01:11,050
+and it’s our example all the way through.
+
+26
+00:01:11,110 --> 00:01:12,790
+So assume we like it.
+
+27
+00:01:12,950 --> 00:01:16,730
+The rule we work under is that the
+limit comes right after the claim.
+
+28
+00:01:16,850 --> 00:01:18,190
+Clara: I’ll hold you to that.
+
+29
+00:01:18,290 --> 00:01:19,950
+So what are the five?
+
+30
+00:01:20,120 --> 00:01:23,900
+Ben: Where does the memory live, and what
+puts it back in front of the model?
+
+31
+00:01:23,960 --> 00:01:26,679
+Can I read it, correct it,
+and leave with it?
+
+32
+00:01:26,720 --> 00:01:30,160
+What does it score,
+on whose data, and against what?
+
+33
+00:01:30,200 --> 00:01:34,840
+Which assistants were tested with it, how,
+and on which version of the protocol?
+
+34
+00:01:35,040 --> 00:01:38,020
+And who can write to it,
+and how would I find out?
+
+35
+00:01:38,060 --> 00:01:42,440
+Clara: And at the end of each episode,
+Memoria has to answer its own question.
+
+36
+00:01:42,690 --> 00:01:44,470
+Ben: With the weak spots included.
+
+37
+00:01:44,650 --> 00:01:48,390
+Today is the first one.
+Why does my assistant forget?
+
+38
+00:01:49,660 --> 00:01:52,920
+Here are two calls to the
+same model, a minute apart.
+
+39
+00:01:53,040 --> 00:01:56,040
+The first one says which
+database a project uses.
+
+40
+00:01:56,240 --> 00:01:57,620
+The second one asks.
+
+41
+00:01:57,920 --> 00:02:00,380
+Clara: And the second one can’t answer.
+
+42
+00:02:00,590 --> 00:02:03,820
+Ben: It can’t. Look at what’s
+in it. One message:
+
+43
+00:02:03,980 --> 00:02:05,740
+which database do we use?
+
+44
+00:02:05,860 --> 00:02:09,820
+The word Postgres was in the other call,
+and nothing connects the two.
+
+45
+00:02:10,160 --> 00:02:13,560
+Anthropic’s own documentation
+says it in one sentence.
+
+46
+00:02:13,860 --> 00:02:17,080
+“By default,
+the Messages API is stateless,
+
+47
+00:02:17,120 --> 00:02:20,400
+so you send the full conversation
+history with each request.”
+
+48
+00:02:21,450 --> 00:02:22,470
+Clara: Stateless.
+
+49
+00:02:22,870 --> 00:02:25,110
+Say that for the people
+who don’t write software.
+
+50
+00:02:25,480 --> 00:02:27,930
+Ben: It starts from zero every time.
+
+51
+00:02:28,130 --> 00:02:32,030
+What it knows about your private
+project is what you put in that call.
+
+52
+00:02:32,230 --> 00:02:34,950
+If it isn’t in there,
+the model doesn’t have it.
+
+53
+00:02:34,990 --> 00:02:39,000
+Clara: But I use a chat app, and it knows
+what I said five minutes ago.
+
+54
+00:02:39,170 --> 00:02:41,800
+Ben: Because the conversation gets sent again.
+
+55
+00:02:42,080 --> 00:02:45,720
+You write a second message,
+and your first one goes along with it.
+
+56
+00:02:45,820 --> 00:02:49,100
+You write a third,
+and everything before it goes too,
+
+57
+00:02:49,140 --> 00:02:51,260
+including the model’s own answers.
+
+58
+00:02:51,560 --> 00:02:53,180
+It feels like a memory.
+
+59
+00:02:53,260 --> 00:02:56,350
+It’s a transcript that keeps
+getting read from the top.
+
+60
+00:02:56,390 --> 00:02:58,010
+Clara: Every single time?
+
+61
+00:02:58,180 --> 00:03:01,620
+Ben: Every time you press enter,
+for as long as it all fits.
+
+62
+00:03:01,680 --> 00:03:05,140
+That’s why a long chat and a
+short chat feel the same to you,
+
+63
+00:03:05,180 --> 00:03:08,260
+and are a very different amount
+of reading for the model.
+
+64
+00:03:08,370 --> 00:03:10,780
+Clara: Is that how every AI service works?
+
+65
+00:03:11,050 --> 00:03:13,200
+Ben: It’s the default in Claude’s API.
+
+66
+00:03:13,740 --> 00:03:16,740
+Some services can keep
+the conversation for you.
+
+67
+00:03:16,960 --> 00:03:19,640
+OpenAI’s Responses API
+can store a response,
+
+68
+00:03:19,680 --> 00:03:22,380
+and your next call points back to it.
+
+69
+00:03:22,560 --> 00:03:24,560
+And products build memory features on top.
+
+70
+00:03:24,600 --> 00:03:28,060
+Either way, it’s stored outside the model.
+
+71
+00:03:28,190 --> 00:03:31,140
+Clara: So nothing I say changes the model itself.
+
+72
+00:03:31,520 --> 00:03:33,180
+Ben: Not while you’re talking to it.
+
+73
+00:03:33,220 --> 00:03:36,450
+What changes is the text that
+gets put in front of it.
+
+74
+00:03:36,490 --> 00:03:41,070
+Clara: So when a product says it remembers you,
+ask where that is written down.
+
+75
+00:03:42,350 --> 00:03:45,390
+Most Claude models can take
+in a million tokens at once.
+
+76
+00:03:45,430 --> 00:03:48,550
+So why would anyone still need a memory?
+
+77
+00:03:48,760 --> 00:03:50,980
+Ben: Start with what that number measures.
+
+78
+00:03:51,180 --> 00:03:55,100
+It’s the context window, and the
+documentation defines it as all
+
+79
+00:03:55,140 --> 00:03:58,900
+the text a language model can
+reference when generating a response.
+
+80
+00:03:59,160 --> 00:04:02,800
+So your instructions are in there.
+The conversation so far.
+
+81
+00:04:02,840 --> 00:04:06,080
+Every file it opened,
+and everything its tools sent back.
+
+82
+00:04:06,120 --> 00:04:08,720
+And the answer it’s writing.
+
+83
+00:04:08,850 --> 00:04:12,340
+Clara: And there’s a lot of room.
+So put everything in.
+
+84
+00:04:12,380 --> 00:04:15,460
+Every decision, every note, all of it.
+
+85
+00:04:15,540 --> 00:04:18,300
+Ben: You could, and you’d meet two problems.
+
+86
+00:04:18,579 --> 00:04:20,740
+The first one is that it gets cleared.
+
+87
+00:04:21,140 --> 00:04:22,840
+From the Claude Code documentation:
+
+88
+00:04:23,240 --> 00:04:27,220
+“Each Claude Code session begins
+with a fresh context window.”
+
+89
+00:04:27,520 --> 00:04:29,660
+A bigger window is a bigger desk.
+
+90
+00:04:29,840 --> 00:04:31,880
+It’s still empty the next morning.
+
+91
+00:04:31,970 --> 00:04:34,600
+Clara: So I’d have to load everything again,
+
+92
+00:04:34,720 --> 00:04:35,900
+every morning.
+
+93
+00:04:36,110 --> 00:04:39,750
+Ben: Somebody has to,
+or something does it for you.
+
+94
+00:04:39,870 --> 00:04:42,030
+And then you meet the second problem.
+
+95
+00:04:42,310 --> 00:04:45,450
+A full window isn’t read
+as well as a short one.
+
+96
+00:04:45,570 --> 00:04:47,090
+Anthropic’s documentation,
+
+97
+00:04:47,270 --> 00:04:48,470
+word for word:
+
+98
+00:04:48,690 --> 00:04:52,370
+“As token count grows,
+accuracy and recall degrade,
+
+99
+00:04:52,530 --> 00:04:55,090
+a phenomenon known as context rot.”
+
+100
+00:04:55,730 --> 00:04:57,830
+Clara: And that’s the vendor’s own documentation.
+
+101
+00:04:58,490 --> 00:05:01,690
+Ben: It is. The same page
+as the million tokens.
+
+102
+00:05:01,930 --> 00:05:04,109
+The next sentence is the useful one.
+
+103
+00:05:04,150 --> 00:05:07,030
+“This makes curating
+what’s in context just
+
+104
+00:05:07,070 --> 00:05:09,750
+as important as how much
+space is available.”
+
+105
+00:05:10,580 --> 00:05:12,210
+Clara: How bad does it get?
+
+106
+00:05:12,500 --> 00:05:15,140
+Ben: How much a full window
+hurts depends on the model
+
+107
+00:05:15,180 --> 00:05:17,920
+and the task,
+so I won’t give you a number.
+
+108
+00:05:17,980 --> 00:05:20,060
+If it matters to you, measure it.
+
+109
+00:05:20,100 --> 00:05:21,840
+Take a question you know the answer to,
+
+110
+00:05:21,880 --> 00:05:25,780
+and ask it with a short context
+and with a very long one.
+
+111
+00:05:25,870 --> 00:05:28,880
+Clara: Then the window isn’t competing
+with a memory at all.
+
+112
+00:05:29,140 --> 00:05:30,600
+Ben: They do different jobs.
+
+113
+00:05:30,920 --> 00:05:33,760
+One is about size,
+the other is about time.
+
+114
+00:05:34,040 --> 00:05:36,359
+The window decides what
+the model can read now.
+
+115
+00:05:36,400 --> 00:05:39,580
+Memory decides what is
+still there tomorrow.
+
+116
+00:05:40,910 --> 00:05:45,740
+Clara: When a product says its AI has a memory,
+there are four places it could mean.
+
+117
+00:05:45,820 --> 00:05:47,120
+Take us through them.
+
+118
+00:05:47,270 --> 00:05:48,830
+Ben: One: the weights.
+
+119
+00:05:49,250 --> 00:05:51,290
+That’s what the model
+picked up in training.
+
+120
+00:05:51,530 --> 00:05:55,940
+You didn’t write it, and with a hosted
+model you can’t correct one fact in it.
+
+121
+00:05:55,980 --> 00:06:00,510
+Clara: So if it learned something wrong
+about my product, it stays wrong.
+
+122
+00:06:00,740 --> 00:06:02,320
+Ben: In that model, yes.
+
+123
+00:06:02,360 --> 00:06:06,000
+You can only work around it,
+by putting the right answer in front of it.
+
+124
+00:06:06,040 --> 00:06:08,980
+Which is place two, the context window.
+
+125
+00:06:09,080 --> 00:06:11,599
+You and your tools fill it,
+the model reads it
+
+126
+00:06:11,640 --> 00:06:14,599
+on every turn,
+and fixing a mistake is easy.
+
+127
+00:06:14,640 --> 00:06:18,060
+You just say so. But it’s gone
+when you start a new session.
+
+128
+00:06:18,200 --> 00:06:18,900
+Clara: Three?
+
+129
+00:06:19,040 --> 00:06:20,510
+Ben: An instruction file.
+
+130
+00:06:20,650 --> 00:06:22,570
+In Claude Code it’s called CLAUDE.md.
+
+131
+00:06:23,450 --> 00:06:26,810
+A person writes it, it’s read
+at the start of every session,
+
+132
+00:06:26,850 --> 00:06:29,790
+and if something in it is
+wrong, you edit the file.
+
+133
+00:06:29,930 --> 00:06:33,310
+The documentation says to
+aim for under 200 lines.
+
+134
+00:06:33,520 --> 00:06:34,750
+Clara: Why so short?
+
+135
+00:06:34,880 --> 00:06:36,659
+Ben: Because all of it goes into the window,
+
+136
+00:06:36,700 --> 00:06:40,700
+every time, whether today’s
+work needs it or not.
+
+137
+00:06:41,080 --> 00:06:42,880
+So there’s a fourth place.
+
+138
+00:06:43,000 --> 00:06:45,060
+A store outside the model:
+
+139
+00:06:45,220 --> 00:06:48,340
+a database, a service,
+or a folder of notes.
+
+140
+00:06:48,620 --> 00:06:53,120
+It’s only read when something searches it,
+so it can grow for years.
+
+141
+00:06:53,420 --> 00:06:54,260
+Clara: And the catch?
+
+142
+00:06:54,620 --> 00:06:55,790
+Ben: You just heard it.
+
+143
+00:06:55,850 --> 00:06:59,630
+Something has to search,
+and the search has to find it.
+
+144
+00:06:59,670 --> 00:07:01,370
+Clara: Where does Memoria sit?
+
+145
+00:07:01,580 --> 00:07:02,400
+Ben: In the fourth place.
+
+146
+00:07:02,440 --> 00:07:05,680
+It’s an open-source memory
+server, and its store
+
+147
+00:07:05,720 --> 00:07:08,680
+is a folder of Markdown
+files on your disk.
+
+148
+00:07:08,780 --> 00:07:11,320
+To fix a mistake, you edit the file.
+
+149
+00:07:11,490 --> 00:07:14,410
+Clara: And real products fit neatly
+into one of the four?
+
+150
+00:07:14,570 --> 00:07:18,590
+Ben: No. This is our own way of
+sorting them, and products mix.
+
+151
+00:07:18,990 --> 00:07:22,770
+Claude Code’s built-in memory loads
+an index when a session starts,
+
+152
+00:07:22,810 --> 00:07:26,870
+and the documentation says Claude
+reads the other files “on demand”.
+
+153
+00:07:27,230 --> 00:07:30,530
+That’s partly the third
+place and partly the fourth.
+
+154
+00:07:30,630 --> 00:07:33,090
+Clara: So the label on the box
+doesn’t tell me much.
+
+155
+00:07:33,130 --> 00:07:34,830
+Where it lives does.
+
+156
+00:07:34,870 --> 00:07:39,610
+It tells you how big it can get,
+and who can fix a mistake in it.
+
+157
+00:07:40,740 --> 00:07:44,450
+Let me push on number three.
+I already have a CLAUDE.md.
+
+158
+00:07:45,030 --> 00:07:47,370
+It’s one file, it’s in the repository,
+
+159
+00:07:47,730 --> 00:07:51,270
+everybody on the team can read it.
+Why isn’t that enough?
+
+160
+00:07:51,360 --> 00:07:53,090
+Ben: For rules, it is.
+
+161
+00:07:53,290 --> 00:07:54,070
+Keep it.
+
+162
+00:07:54,390 --> 00:07:56,430
+“Run the tests before you commit.”
+
+163
+00:07:56,710 --> 00:07:57,710
+“We use tabs.”
+
+164
+00:07:58,090 --> 00:08:01,310
+You want those in front of
+the model every single time.
+
+165
+00:08:01,350 --> 00:08:03,650
+Clara: And what doesn’t belong in there?
+
+166
+00:08:03,770 --> 00:08:04,650
+Ben: Decisions.
+
+167
+00:08:04,970 --> 00:08:08,950
+A team makes them all the time,
+and every one of them has a reason.
+
+168
+00:08:09,270 --> 00:08:11,130
+Why Postgres and not Mongo.
+
+169
+00:08:11,510 --> 00:08:12,630
+What we gave up.
+
+170
+00:08:12,730 --> 00:08:14,710
+What would make us change our minds.
+
+171
+00:08:14,990 --> 00:08:18,350
+You need each one rarely,
+and you never know when.
+
+172
+00:08:18,480 --> 00:08:23,640
+Clara: And if I put them all in the instruction
+file, I’m past 200 lines pretty soon.
+
+173
+00:08:23,770 --> 00:08:25,580
+Ben: And then you start cutting.
+
+174
+00:08:25,840 --> 00:08:29,980
+It’s tempting to keep the rule and cut
+the reason, because the rule is shorter.
+
+175
+00:08:30,140 --> 00:08:34,140
+But the reason is what tells you when
+the rule has stopped making sense.
+
+176
+00:08:34,419 --> 00:08:37,450
+Clara: So rules go in the file
+that’s always read,
+
+177
+00:08:37,490 --> 00:08:40,070
+and decisions go in the
+place that gets searched.
+
+178
+00:08:40,450 --> 00:08:41,710
+Ben: That’s the split.
+
+179
+00:08:41,909 --> 00:08:44,510
+And this is what the
+second place looks like.
+
+180
+00:08:44,570 --> 00:08:48,690
+It’s Memoria’s demo store,
+29 files of made-up notes.
+
+181
+00:08:48,830 --> 00:08:49,850
+Decisions.
+
+182
+00:08:50,270 --> 00:08:52,330
+Feedback on how somebody likes to work.
+
+183
+00:08:52,850 --> 00:08:53,990
+Projects, references,
+
+184
+00:08:54,210 --> 00:08:55,850
+and a log for each day.
+
+185
+00:08:55,950 --> 00:08:59,390
+Clara: And how much of that does the
+model see when a session starts?
+
+186
+00:08:59,670 --> 00:09:00,500
+Ben: None of it.
+
+187
+00:09:00,540 --> 00:09:04,500
+It gets a list of tools it can call,
+and a short note on when to use them.
+
+188
+00:09:04,540 --> 00:09:08,280
+If it never calls one,
+it never sees a word of this.
+
+189
+00:09:08,400 --> 00:09:10,020
+Clara: That sounds like a problem.
+
+190
+00:09:10,280 --> 00:09:13,250
+Ben: It’s the first limit on the
+list, and we’ll get to it.
+
+191
+00:09:13,290 --> 00:09:18,110
+Before that, the more useful question
+is whether you need any of this at all.
+
+192
+00:09:19,290 --> 00:09:23,050
+Memoria is an open-source memory
+server for AI assistants.
+
+193
+00:09:23,450 --> 00:09:25,770
+Here is when you should not install it.
+
+194
+00:09:25,810 --> 00:09:28,010
+Clara: That’s an unusual way to start.
+
+195
+00:09:28,140 --> 00:09:30,050
+Ben: It saves everybody time.
+
+196
+00:09:30,370 --> 00:09:32,010
+If you work in one repository,
+
+197
+00:09:32,250 --> 00:09:34,570
+on one machine, with one assistant,
+
+198
+00:09:34,670 --> 00:09:37,510
+the memory you already
+have is probably enough.
+
+199
+00:09:38,030 --> 00:09:39,890
+Claude Code keeps its own notes.
+
+200
+00:09:39,990 --> 00:09:42,290
+The documentation says
+that’s on by default
+
+201
+00:09:42,330 --> 00:09:45,390
+in local sessions,
+and kept per repository.
+
+202
+00:09:45,810 --> 00:09:49,730
+They sit in a folder on that machine,
+by default in your home directory.
+
+203
+00:09:50,040 --> 00:09:52,480
+Clara: And if I mostly use the chat app?
+
+204
+00:09:52,590 --> 00:09:55,470
+Ben: Then claude.ai has a memory too.
+
+205
+00:09:55,670 --> 00:09:59,630
+It’s on by default on Free,
+Pro, Max and Ultra,
+
+206
+00:09:59,670 --> 00:10:02,270
+and you can review it and
+edit it in the settings.
+
+207
+00:10:02,550 --> 00:10:03,310
+Clara: Fine.
+
+208
+00:10:03,430 --> 00:10:05,790
+So who does need a separate store?
+
+209
+00:10:05,970 --> 00:10:06,880
+Ben: Three cases.
+
+210
+00:10:07,340 --> 00:10:10,840
+You work on more than one machine,
+and they should know the same things.
+
+211
+00:10:11,000 --> 00:10:14,680
+You use more than one assistant,
+and they should share one memory.
+
+212
+00:10:14,920 --> 00:10:19,930
+Or you want a history: what changed,
+when, and a way to undo it.
+
+213
+00:10:19,970 --> 00:10:22,040
+Clara: These features change
+all the time, though.
+
+214
+00:10:22,080 --> 00:10:25,960
+By the time somebody watches this,
+half of it could be different.
+
+215
+00:10:26,240 --> 00:10:26,790
+Ben: It could.
+
+216
+00:10:26,830 --> 00:10:29,090
+We checked the documentation
+on the date you
+
+217
+00:10:29,130 --> 00:10:31,870
+see on screen, so check it again on yours.
+
+218
+00:10:32,110 --> 00:10:35,420
+Clara: And if none of those three is
+your problem, keep what you have.
+
+219
+00:10:36,770 --> 00:10:38,990
+Back to the two machines from the start.
+
+220
+00:10:39,070 --> 00:10:43,510
+One has the answer, one doesn’t.
+Show me the whole path.
+
+221
+00:10:43,600 --> 00:10:45,740
+Ben: A word on what you’re about to see.
+
+222
+00:10:45,800 --> 00:10:50,440
+Everything you see in a terminal was
+run for this episode, on made-up notes.
+
+223
+00:10:50,500 --> 00:10:52,600
+And there’s no chat in it.
+
+224
+00:10:52,660 --> 00:10:55,060
+We call the memory
+server’s tools directly,
+
+225
+00:10:55,100 --> 00:10:58,220
+so you see exactly what an
+assistant would get back.
+
+226
+00:10:58,310 --> 00:11:00,490
+Clara: Because a chat would dress it up.
+
+227
+00:11:00,680 --> 00:11:03,030
+Ben: And because then you can run it yourself.
+
+228
+00:11:03,170 --> 00:11:05,070
+The commands are in the fact sheet.
+
+229
+00:11:05,390 --> 00:11:07,430
+First question, on the laptop:
+
+230
+00:11:07,550 --> 00:11:10,130
+why did we choose Postgres over Mongo?
+
+231
+00:11:11,730 --> 00:11:16,830
+And the first result is the decision,
+with a score of 0.604.
+
+232
+00:11:17,470 --> 00:11:19,180
+Clara: What’s that number made of?
+
+233
+00:11:19,350 --> 00:11:22,060
+Ben: Mostly how well the text
+matches the question,
+
+234
+00:11:22,100 --> 00:11:25,800
+plus a little for how recent
+and how important the note is.
+
+235
+00:11:25,940 --> 00:11:27,920
+Episode three takes it apart.
+
+236
+00:11:28,080 --> 00:11:31,100
+What I’d look at here is
+the line above the score.
+
+237
+00:11:31,140 --> 00:11:32,400
+It’s a file name.
+
+238
+00:11:32,550 --> 00:11:35,610
+Clara: So this is the memory. That’s all it is.
+
+239
+00:11:35,850 --> 00:11:36,960
+Ben: That’s all it is.
+
+240
+00:11:37,000 --> 00:11:42,440
+A short header: a type, an importance
+from 1 to 10, some dates, some tags.
+
+241
+00:11:42,740 --> 00:11:47,340
+Then plain Markdown. The context,
+the decision, the trade-offs.
+
+242
+00:11:48,600 --> 00:11:50,080
+Clara: I like the last line.
+
+243
+00:11:50,420 --> 00:11:53,380
+“Revisit if write volume 100 times.”
+
+244
+00:11:53,780 --> 00:11:56,310
+Ben: That’s the line I’d want
+under every decision.
+
+245
+00:11:56,690 --> 00:11:58,550
+Now something new happens.
+
+246
+00:11:58,710 --> 00:12:02,050
+The team decides that the job
+queue moves to Postgres too,
+
+247
+00:12:02,090 --> 00:12:04,810
+and somebody tells the
+assistant to remember it.
+
+248
+00:12:04,850 --> 00:12:07,290
+An assistant would call
+the write tool here.
+
+249
+00:12:07,330 --> 00:12:08,590
+We call it ourselves.
+
+250
+00:12:10,250 --> 00:12:13,590
+And it’s written. One file
+in the decisions folder.
+
+251
+00:12:13,790 --> 00:12:14,810
+Clara: On the laptop.
+
+252
+00:12:14,970 --> 00:12:17,770
+The desktop still has no idea.
+
+253
+00:12:18,070 --> 00:12:19,070
+Ben: Here’s the desktop.
+
+254
+00:12:19,290 --> 00:12:21,290
+What do we use for the job queue?
+
+255
+00:12:21,790 --> 00:12:25,050
+And this is the coffee
+appointment from the start.
+
+256
+00:12:25,090 --> 00:12:30,240
+A calendar entry from December 16th,
+with a relevance of 0.22.
+
+257
+00:12:30,880 --> 00:12:32,300
+Clara: Which means what?
+
+258
+00:12:32,580 --> 00:12:34,150
+Ben: That it’s a bad match.
+
+259
+00:12:34,490 --> 00:12:35,990
+But look at how it’s presented:
+
+260
+00:12:36,410 --> 00:12:37,750
+result number one.
+
+261
+00:12:37,930 --> 00:12:40,650
+Nothing on that screen
+says “I don’t know”.
+
+262
+00:12:40,910 --> 00:12:43,430
+The search hands back the
+closest thing it has,
+
+263
+00:12:43,470 --> 00:12:46,150
+and the model has to
+notice that it’s no good.
+
+264
+00:12:46,370 --> 00:12:49,010
+That gets its own segment
+in episode three.
+
+265
+00:12:49,100 --> 00:12:51,950
+Clara: All right. How does the desktop find out?
+
+266
+00:12:52,180 --> 00:12:54,100
+Ben: Not through a server in the middle.
+
+267
+00:12:54,200 --> 00:12:56,340
+There’s a git repository in the middle.
+
+268
+00:12:56,520 --> 00:12:59,420
+The laptop commits the
+new file and pushes it.
+
+269
+00:12:59,460 --> 00:13:00,860
+The desktop pulls.
+
+270
+00:13:01,080 --> 00:13:02,640
+That’s the whole mechanism.
+
+271
+00:13:03,000 --> 00:13:05,210
+Clara: And I have to remember to do that?
+
+272
+00:13:05,390 --> 00:13:07,840
+Ben: In Claude Code, with the plugin installed,
+
+273
+00:13:07,940 --> 00:13:09,640
+the pull runs when a session starts,
+
+274
+00:13:09,680 --> 00:13:12,860
+and the push runs after
+the assistant stops.
+
+275
+00:13:13,100 --> 00:13:18,140
+By default, at most once every
+15 minutes. So it isn’t live.
+
+276
+00:13:18,200 --> 00:13:22,290
+If you get up and walk to the other desk,
+the note may not be there yet.
+
+277
+00:13:22,330 --> 00:13:24,080
+Clara: And with another assistant?
+
+278
+00:13:24,470 --> 00:13:27,330
+Ben: Then you schedule two
+shell scripts yourself.
+
+279
+00:13:27,550 --> 00:13:29,450
+They’re the two scripts we just ran.
+
+280
+00:13:29,490 --> 00:13:33,670
+Same desktop, same question,
+after the pull.
+
+281
+00:13:34,170 --> 00:13:35,170
+First result:
+
+282
+00:13:35,330 --> 00:13:38,550
+the job queue decision, 0.622.
+
+283
+00:13:38,590 --> 00:13:40,670
+It was written on the other machine.
+
+284
+00:13:41,610 --> 00:13:43,090
+Clara: So it knows.
+
+285
+00:13:43,660 --> 00:13:46,620
+Ben: And if you open the folder,
+it’s a file like any other.
+
+286
+00:13:46,660 --> 00:13:48,900
+A short header, and one sentence.
+
+287
+00:13:49,780 --> 00:13:52,640
+If that sentence is wrong,
+you fix it in an editor,
+
+288
+00:13:52,680 --> 00:13:56,460
+on either machine, and the
+fix travels the same way.
+
+289
+00:13:56,550 --> 00:14:00,170
+Clara: But you’d still say the desktop
+knows, and not the model.
+
+290
+00:14:00,420 --> 00:14:01,850
+Ben: The desktop knows.
+
+291
+00:14:01,990 --> 00:14:04,150
+The model doesn’t know anything yet.
+
+292
+00:14:04,190 --> 00:14:06,670
+It would get these few lines
+of text back from the search,
+
+293
+00:14:06,710 --> 00:14:09,730
+and it would read them,
+and then it could answer.
+
+294
+00:14:09,910 --> 00:14:12,150
+That’s the second half
+of today’s question.
+
+295
+00:14:12,430 --> 00:14:13,650
+Where does it live?
+
+296
+00:14:13,830 --> 00:14:14,690
+In a file.
+
+297
+00:14:14,870 --> 00:14:18,250
+What puts it in front of
+the model? A search result.
+
+298
+00:14:18,290 --> 00:14:20,600
+Clara: And my notes went through whose cloud?
+
+299
+00:14:20,900 --> 00:14:24,140
+Ben: Whichever git remote you chose.
+A private repository,
+
+300
+00:14:24,440 --> 00:14:26,880
+a box in the office, that’s up to you.
+
+301
+00:14:27,020 --> 00:14:29,000
+But two things to be clear about.
+
+302
+00:14:29,220 --> 00:14:32,360
+Whoever can push to that
+remote can change your memory.
+
+303
+00:14:32,560 --> 00:14:34,880
+And whatever the assistant
+reads back goes to whoever
+
+304
+00:14:34,920 --> 00:14:38,440
+runs the model, like any other
+text in the conversation.
+
+305
+00:14:38,740 --> 00:14:41,920
+Clara: So I wouldn’t say that
+nothing leaves my machine.
+
+306
+00:14:42,180 --> 00:14:44,370
+Ben: No. Please don’t say that.
+
+307
+00:14:45,530 --> 00:14:49,730
+Clara: Now the list I’ve been waiting for.
+What does this not fix?
+
+308
+00:14:50,040 --> 00:14:51,020
+Ben: Five things.
+
+309
+00:14:51,440 --> 00:14:54,460
+One. The model has to decide to search.
+
+310
+00:14:54,800 --> 00:14:56,700
+Nothing in Memoria forces it to.
+
+311
+00:14:56,760 --> 00:14:59,760
+If it doesn’t ask, the note
+might as well not exist.
+
+312
+00:15:00,040 --> 00:15:01,410
+Clara: Can I make it ask?
+
+313
+00:15:01,630 --> 00:15:03,890
+Ben: You can put a line in
+your instruction file.
+
+314
+00:15:03,950 --> 00:15:06,230
+The server also sends every client a note
+
+315
+00:15:06,270 --> 00:15:09,130
+about when to search,
+and that’s a suggestion.
+
+316
+00:15:09,510 --> 00:15:13,370
+Episode four has the story of how
+that note went to the wrong address.
+
+317
+00:15:13,550 --> 00:15:14,270
+Clara: Two?
+
+318
+00:15:14,430 --> 00:15:17,190
+Ben: It can search, get the
+right note, and ignore it.
+
+319
+00:15:17,230 --> 00:15:20,670
+It’s text in a window,
+next to a lot of other text.
+
+320
+00:15:20,850 --> 00:15:22,530
+Clara: I’ve met people like that.
+
+321
+00:15:22,680 --> 00:15:25,020
+Ben: Three. The search can be wrong.
+
+322
+00:15:25,400 --> 00:15:29,160
+The project has a test for
+that, with 144 questions,
+
+323
+00:15:29,280 --> 00:15:31,800
+and we’ll show you some
+it gets completely wrong.
+
+324
+00:15:31,960 --> 00:15:33,260
+That’s episode three.
+
+325
+00:15:33,340 --> 00:15:35,800
+Clara: And four is the one that worries me.
+
+326
+00:15:36,000 --> 00:15:38,650
+Ben: Four. Somebody else can write to it.
+
+327
+00:15:38,790 --> 00:15:40,810
+If an assistant can save a note, then text
+
+328
+00:15:40,850 --> 00:15:43,430
+that fools the assistant can save one too.
+
+329
+00:15:43,650 --> 00:15:46,250
+Next week’s session reads
+it as if you’d written it.
+
+330
+00:15:46,290 --> 00:15:47,760
+That’s episode five.
+
+331
+00:15:47,800 --> 00:15:49,010
+Clara: And the last one?
+
+332
+00:15:49,120 --> 00:15:52,190
+Ben: Five, and it’s the
+easiest one to get wrong.
+
+333
+00:15:52,270 --> 00:15:54,350
+The model hasn’t learned anything.
+
+334
+00:15:54,510 --> 00:15:56,290
+It’s the same model as before.
+
+335
+00:15:56,330 --> 00:15:58,330
+You’ve put better text in front of it.
+
+336
+00:15:58,370 --> 00:16:02,200
+Clara: So when somebody says “it
+knows our codebase now”...
+
+337
+00:16:02,460 --> 00:16:05,510
+Ben: Then it has read something
+about your codebase, recently.
+
+338
+00:16:05,810 --> 00:16:08,390
+That’s useful. It’s just
+a different sentence.
+
+339
+00:16:08,660 --> 00:16:11,040
+Clara: Is there another way to
+solve the first one?
+
+340
+00:16:11,080 --> 00:16:14,800
+A product could push the memories
+in without waiting to be asked.
+
+341
+00:16:15,170 --> 00:16:16,080
+Ben: Some do.
+
+342
+00:16:16,160 --> 00:16:18,600
+Claude Code’s built-in
+memory loads up to the first
+
+343
+00:16:18,640 --> 00:16:22,240
+200 lines of its index at
+the start of every session.
+
+344
+00:16:22,280 --> 00:16:24,300
+So you don’t depend on a search.
+
+345
+00:16:24,580 --> 00:16:26,720
+What you pay is space in the window,
+
+346
+00:16:26,760 --> 00:16:29,060
+every time, for lines
+you may not need today.
+
+347
+00:16:29,100 --> 00:16:33,800
+Loaded at the start: always there,
+so it has to stay small.
+
+348
+00:16:34,080 --> 00:16:37,800
+Searched when needed: it can be
+large, and it can be missed.
+
+349
+00:16:38,010 --> 00:16:40,060
+Clara: So neither one is free.
+
+350
+00:16:40,650 --> 00:16:41,850
+Ben: Neither one is free.
+
+351
+00:16:41,890 --> 00:16:44,550
+And if somebody shows you
+a memory with no limits,
+
+352
+00:16:44,590 --> 00:16:46,770
+ask which of the two they’ve left out.
+
+353
+00:16:47,960 --> 00:16:52,180
+Clara: Say I’ve watched this far,
+and I don’t want to install anything yet.
+
+354
+00:16:52,220 --> 00:16:53,500
+What do I do on Monday?
+
+355
+00:16:53,740 --> 00:16:56,550
+Ben: First, look at the
+memory you already have.
+
+356
+00:16:56,710 --> 00:16:59,090
+In Claude Code it’s normally
+a folder called memory,
+
+357
+00:16:59,130 --> 00:17:02,830
+under .claude, projects,
+in your home directory.
+
+358
+00:17:03,130 --> 00:17:05,770
+Open the files,
+and read what it wrote down.
+
+359
+00:17:05,940 --> 00:17:08,150
+Clara: And if it wrote down something wrong?
+
+360
+00:17:08,359 --> 00:17:12,099
+Ben: Then you’ve just found out why
+it matters that you can read it.
+
+361
+00:17:12,200 --> 00:17:13,980
+That’s the next episode, by the way.
+
+362
+00:17:14,440 --> 00:17:18,300
+Second, find one decision that
+you’ve had to explain twice.
+
+363
+00:17:18,680 --> 00:17:22,520
+Ask yourself whether one line in the
+instruction file would have covered it.
+
+364
+00:17:22,560 --> 00:17:25,380
+If it would, write the line,
+and you’re done.
+
+365
+00:17:25,470 --> 00:17:27,160
+Clara: And if it wouldn’t?
+
+366
+00:17:27,200 --> 00:17:29,630
+Ben: Then go back to the three cases.
+
+367
+00:17:29,710 --> 00:17:34,090
+Several machines, several assistants,
+or a history you can undo.
+
+368
+00:17:34,290 --> 00:17:36,330
+If one of them is yours,
+you know what you’re
+
+369
+00:17:36,370 --> 00:17:38,690
+looking for, and you know what to ask.
+
+370
+00:17:38,870 --> 00:17:41,530
+Clara: And if somebody asks that
+question about Memoria?
+
+371
+00:17:41,960 --> 00:17:43,010
+Ben: Then they should.
+
+372
+00:17:43,210 --> 00:17:44,290
+So let’s do it.
+
+373
+00:17:45,410 --> 00:17:47,820
+Clara: So here’s the question to take with you.
+
+374
+00:17:47,980 --> 00:17:52,300
+Where does the memory live, and what
+puts it back in front of the model?
+
+375
+00:17:52,540 --> 00:17:53,820
+Ben: Memoria’s answer:
+
+376
+00:17:54,160 --> 00:17:58,540
+in Markdown files on your disk,
+and a search that the model has to ask for.
+
+377
+00:17:58,640 --> 00:18:02,370
+Clara: And when I ask somebody else,
+what am I listening for?
+
+378
+00:18:02,530 --> 00:18:04,260
+Ben: A place and a moment.
+
+379
+00:18:04,380 --> 00:18:08,060
+The place could be a file,
+a database, somebody’s cloud.
+
+380
+00:18:08,360 --> 00:18:12,800
+The moment could be the start of a session,
+or a search, or every message.
+
+381
+00:18:12,940 --> 00:18:15,700
+If you get both, you can
+work out the rest yourself:
+
+382
+00:18:15,900 --> 00:18:19,440
+how big it can get, who can read it,
+how you’d fix a mistake.
+
+383
+00:18:19,640 --> 00:18:22,480
+Clara: And if I hear “it just learns about you”?
+
+384
+00:18:22,600 --> 00:18:26,590
+Ben: Then ask what text goes back in,
+and whether you can see it.
+
+385
+00:18:26,630 --> 00:18:29,240
+Clara: Next time: who owns the memory.
+
+386
+00:18:29,540 --> 00:18:33,960
+We delete the database on screen,
+and we make our two machines disagree.
+
+387
+00:18:34,340 --> 00:18:35,370
+Ben: On purpose.
+
+388
+00:18:35,720 --> 00:18:39,450
+Clara: The fact sheet, the commands and the
+full transcript are linked below.
+
+389
+00:18:39,670 --> 00:18:40,830
+Thanks for watching.

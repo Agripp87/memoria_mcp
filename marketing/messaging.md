@@ -91,8 +91,9 @@ Retrieval is hybrid: 0.7 vector cosine plus 0.3 BM25 keyword score, with small
 recency and importance priors (`0.8·relevance + 0.1·recency + 0.1·importance`).
 Embeddings are local by default (all-MiniLM-L6-v2, a one-time download of
 about 23 MB); nothing is sent to a remote embedding API unless
-`MEMORIA_EMBEDDINGS=openai` is set. The retrieval eval is in the repo and
-every search result reports how many chunks were scanned.
+`MEMORIA_EMBEDDINGS=openai` is set. The retrieval eval is in the repo, and when
+the vector scan covers only part of the store, `memory_search` says how many
+chunks it scanned.
 
 *Evidence:* `mcp-server/eval/README.md`. The shipped default scores 83.7
 nDCG@10 on 175 documents and 144 queries; keyword-only scores 67.3 and
@@ -233,9 +234,11 @@ repository, and claude.ai and other clients do not read it.*
 > git, and can be fixed by hand when the model writes something wrong.
 
 **"Does my data leave my machine?"**
-> Not by default. Embeddings are computed locally. OpenAI embeddings exist as
-> an option and need an explicit `MEMORIA_EMBEDDINGS=openai`; setting an
-> OpenAI key alone does not turn them on.
+> The notes your assistant reads do: they go to its model provider, like any
+> tool result. Memoria itself sends nothing by default. Embeddings are computed
+> locally. OpenAI embeddings exist as an option and need an explicit
+> `MEMORIA_EMBEDDINGS=openai`; setting an OpenAI key alone does not turn them
+> on. If you set up sync, the store goes to the git remote you chose.
 
 **"Is the search any good?"**
 > 83.7 nDCG@10 on a 175-document synthetic eval that is in the repo, against
@@ -244,8 +247,8 @@ repository, and claude.ai and other clients do not read it.*
 > lists what it does not show.
 
 **"How does it scale?"**
-> Past 5,000 chunks the vector scan samples the store and tells you it did,
-> in the result. It is built for one person's memory, not a team's. The
+> Past 5,000 chunks the vector scan samples the store, and `memory_search`
+> tells you it did. It is built for one person's memory, not a team's. The
 > hosted template is limited to one instance, and the README explains why.
 
 **"What about prompt injection, if it ingests email?"**

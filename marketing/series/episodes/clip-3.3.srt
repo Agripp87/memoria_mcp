@@ -1,0 +1,140 @@
+1
+00:00:01,000 --> 00:00:04,989
+Clara: The answer was in the notes,
+and five or six others came up before it.
+
+2
+00:00:05,029 --> 00:00:07,850
+The fix was where we cut the file.
+
+3
+00:00:08,050 --> 00:00:11,709
+Ben: This is one day in a log.
+It’s made up, for a test.
+
+4
+00:00:11,930 --> 00:00:14,850
+Twelve entries, and one of
+them is from the landlord.
+
+5
+00:00:15,209 --> 00:00:19,889
+The boiler gets serviced on the 22nd,
+and somebody has to let the engineer in.
+
+6
+00:00:19,949 --> 00:00:23,769
+And the question was: “When is the
+heating engineer visiting the flat?”
+
+7
+00:00:23,839 --> 00:00:25,379
+Clara: That’s not hard to find.
+
+8
+00:00:25,589 --> 00:00:26,949
+Ben: Not for a person.
+
+9
+00:00:26,990 --> 00:00:30,489
+But Memoria, an open-source
+memory server for AI assistants,
+
+10
+00:00:30,529 --> 00:00:33,610
+doesn’t compare your
+question with a whole file.
+
+11
+00:00:33,690 --> 00:00:35,350
+It compares it with pieces.
+
+12
+00:00:35,769 --> 00:00:41,209
+And the old version made a cut about every
+1,600 characters, wherever that was.
+
+13
+00:00:41,329 --> 00:00:44,170
+So the boiler was in one
+piece with the dentist,
+
+14
+00:00:44,210 --> 00:00:47,610
+the passport, a run along the
+canal, and the car insurance.
+
+15
+00:00:47,950 --> 00:00:50,029
+Eleven entries in one piece.
+
+16
+00:00:50,210 --> 00:00:52,450
+Clara: And one piece gets one vector.
+
+17
+00:00:52,809 --> 00:00:55,100
+Ben: One vector for eleven subjects.
+
+18
+00:00:55,279 --> 00:00:57,040
+And it didn’t match our question well.
+
+19
+00:00:57,080 --> 00:00:59,580
+Now there’s a cut at every entry.
+
+20
+00:00:59,659 --> 00:01:03,960
+Same question, and the log went from
+sixth or seventh place to first.
+
+21
+00:01:04,179 --> 00:01:06,039
+Clara: That’s one question, though.
+
+22
+00:01:06,210 --> 00:01:11,519
+Ben: So here are all 26 that are answered
+by a log entry. Before: 52.
+
+23
+00:01:12,019 --> 00:01:13,600
+After: 89.
+
+24
+00:01:14,620 --> 00:01:17,240
+100 would mean the right
+note always comes first.
+
+25
+00:01:17,600 --> 00:01:21,639
+And recency and importance are switched
+off here, so it’s only the matching.
+
+26
+00:01:21,750 --> 00:01:23,380
+Clara: And what did it cost?
+
+27
+00:01:23,730 --> 00:01:24,370
+Ben: It wasn’t free.
+
+28
+00:01:24,409 --> 00:01:29,050
+With those two switched back on,
+questions about short notes lost about 3
+
+29
+00:01:29,090 --> 00:01:33,809
+points, because newer log entries on
+the same subject can now outrank them.
+
+30
+00:01:33,909 --> 00:01:36,559
+Clara: So before I go and buy a bigger model?
+
+31
+00:01:36,720 --> 00:01:40,880
+Ben: Before you change the embedding model,
+look at where you cut the text.

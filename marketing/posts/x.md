@@ -56,7 +56,7 @@ A decision I record in the terminal is there when I open a chat on my phone.
 **5/** *(attach `card-search.png`)*
 
 ```
-Search is hybrid: local embeddings + BM25 keywords. Nothing leaves your machine by default.
+Search is hybrid: embeddings + BM25 keywords, both computed on your machine by default.
 
 The eval is in the repo. 83.7 nDCG@10 on a synthetic set vs 67.3 for keywords alone, with the caveats written next to the number.
 ```
