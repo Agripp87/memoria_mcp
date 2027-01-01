@@ -42,8 +42,20 @@ existing store gets a migration note here.
   folder now has a file watcher of its own, because Node's recursive one
   breaks on an unreadable folder.
 
+- **Memoria installs with npm 12.** npm 12 does not run the install scripts of
+  dependencies, and better-sqlite3 fetched its compiled module in one, so
+  `npx -y @agrippa87/memoria-mcp` ended with "Could not locate the bindings
+  file" in every client. better-sqlite3 13 ships the module in its package.
+  The command stays the same, an install that npm 12 left broken is replaced
+  on the next start, and no install needs a compiler any more.
+
 ### Changed
 
+- **Node 22.14 or newer is required, and glibc 2.34 or newer on Linux.** Both
+  come with better-sqlite3 13. Node 20 has had no security updates since April
+  2026. On an older Node, `npx` keeps installing 0.3.4, and a source or plugin
+  install stops with a message that names the version it needs. 32-bit ARM and
+  other platforms without a prebuilt module are no longer supported.
 - **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
   It now sets `required = true`: without it, Codex waits about a second for
   the server and then starts without the memory, silently. With the

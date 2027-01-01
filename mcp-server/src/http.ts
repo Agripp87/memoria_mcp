@@ -177,6 +177,10 @@ const TOKEN_DB_DIR = process.env.MEMORIA_TOKEN_DB_DIR || DATA_DIR;
 const TOKEN_DB_PATH = path.join(TOKEN_DB_DIR, "tokens.sqlite");
 
 import DatabaseConstructor from "better-sqlite3";
+import { assertNodeSupported } from "./native-module.js";
+
+// Before the token database below: on an older Node, opening it would crash.
+assertNodeSupported();
 
 fs.mkdirSync(TOKEN_DB_DIR, { recursive: true });
 // Create the file owner-only BEFORE SQLite opens it. Opening first and

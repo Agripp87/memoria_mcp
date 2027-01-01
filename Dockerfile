@@ -5,17 +5,13 @@
 # first reindex. The swallowed model prefetch hid this until 2026-09.
 FROM node:26-slim AS builder
 
-# Install build dependencies for better-sqlite3
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends python3 make g++ && \
-    rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-# Copy package files and install
+# Copy package files and install. No compiler and no install scripts needed:
+# better-sqlite3 ships its compiled module in the package.
 COPY mcp-server/package.json mcp-server/package-lock.json* ./mcp-server/
 WORKDIR /app/mcp-server
-RUN npm ci --ignore-scripts && npm rebuild better-sqlite3
+RUN npm ci --ignore-scripts
 
 # Copy source and build
 COPY mcp-server/tsconfig.json ./

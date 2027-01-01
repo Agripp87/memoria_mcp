@@ -97,7 +97,7 @@ Upgrading from an earlier version? See [Recent updates](#recent-updates) and the
 
 ### Prerequisites
 
-- Node.js 20+ (`better-sqlite3` requires it; CI tests on 22, the Docker image runs 26)
+- Node.js 22.14+ (`better-sqlite3` requires it; CI tests on 22, the Docker image runs 26). On Linux also glibc 2.34+, which Ubuntu 22.04, Debian 12 and RHEL 9 have.
 - npm
 - (Optional) an OpenAI API key for the highest-quality embeddings. Without one, a local `all-MiniLM-L6-v2` model provides semantic embeddings fully offline (one-time ~23 MB download).
 
@@ -129,7 +129,7 @@ npm install
 npm run build
 ```
 
-**From npm** (Node 20+):
+**From npm** (Node 22.14+):
 
 ```bash
 npm install -g @agrippa87/memoria-mcp
@@ -137,6 +137,8 @@ claude mcp add memoria -s user -- memoria-mcp
 # or, without a global install:
 claude mcp add memoria -s user -- npx -y @agrippa87/memoria-mcp
 ```
+
+With npm 12, Memoria 0.3.4 and older also need `--allow-scripts=better-sqlite3`, after `install -g` or after `npx -y`. Newer versions do not.
 
 ### Try it on fake data (30 seconds)
 
