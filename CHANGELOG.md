@@ -19,6 +19,22 @@ existing store gets a migration note here.
   number in digits is now ignored with a warning at startup, and the default
   of 5000 is used. `0` still turns the semantic scan off; the README now says
   so.
+- **Taking over a store no longer leaves files out of search.** When the
+  last server used another embedding provider, the session that takes over
+  rebuilds the index. If its periodic reindex was running at that moment,
+  the files that pass had already checked were not indexed again until the
+  next one, 5 minutes later by default. The rebuild now covers every file,
+  and `memory_search` says it is unfinished until the last one is back.
+
+- **A folder under `memories/` that cannot be read no longer stops the
+  servers.** The stdio server exited before it answered the client, and died
+  when a folder lost its read permission while it ran; the HTTP server
+  stopped re-indexing. Such a folder is now skipped, and logged once. What is
+  indexed of it stays searchable and keeps its access history, and
+  `MEMORY_INDEX.md` is not rebuilt while it links there. On Linux every
+  folder now has a file watcher of its own, because Node's recursive one
+  breaks on an unreadable folder.
+
 - **Memoria installs with npm 12.** npm 12 does not run the install scripts of
   dependencies, and better-sqlite3 fetched its compiled module in one, so
   `npx -y @agrippa87/memoria-mcp` ended with "Could not locate the bindings
