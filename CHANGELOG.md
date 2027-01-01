@@ -27,6 +27,15 @@ existing store gets a migration note here.
   restart in the middle of a rebuild, and stays while a file that failed to
   index waits for its retry.
 
+- **A folder under `memories/` that cannot be read no longer stops the
+  servers.** The stdio server exited before it answered the client, and died
+  when a folder lost its read permission while it ran; the HTTP server
+  stopped re-indexing. Such a folder is now skipped, and logged once. What is
+  indexed of it stays searchable and keeps its access history, and
+  `MEMORY_INDEX.md` is not rebuilt while it links there. On Linux every
+  folder now has a file watcher of its own, because Node's recursive one
+  breaks on an unreadable folder.
+
 ### Changed
 
 - **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**

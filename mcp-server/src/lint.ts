@@ -29,6 +29,38 @@ function isAutoCompiledPath(relPath: string): boolean {
   return /(^|[\\/])entities[\\/]/.test(relPath);
 }
 
+/**
+ * True if a link target is known to be gone. existsSync also says "no" for a
+ * file in a folder that may not be entered, and the report then advised
+ * removing links to memories that are still there.
+ */
+function isMissing(target: string): boolean {
+  try {
+    fs.statSync(target);
+    return false;
+  } catch (err) {
+    const { code } = err as NodeJS.ErrnoException;
+    return code !== "EACCES" && code !== "EPERM";
+  }
+}
+
+/** The files a MEMORY_INDEX.md links to, decoded, relative to memories/. */
+export function indexLinkTargets(indexText: string): Set<string> {
+  const targets = new Set<string>();
+  for (const [, link] of indexText.matchAll(/\]\(([^)]+\.md)(?:#[^)]*)?\)/g)) {
+    if (link.includes("://")) continue; // external link
+    let ref: string;
+    try {
+      ref = decodeURIComponent(link).trim();
+    } catch {
+      // A "%" not followed by hex: used to fail the whole lint report.
+      ref = link.trim();
+    }
+    if (ref.endsWith(".md")) targets.add(ref);
+  }
+  return targets;
+}
+
 export interface LintResult {
   contradictions: Array<{ fileA: string; fileB: string; similarity: number }>;
   contradictionScanned: number; // how many files were actually scanned
@@ -70,7 +102,7 @@ export async function runLint(
   const orphans = findOrphans(store, files, memoriesDir, getRelativePath);
   const staleCrossRefs = findStaleCrossRefs(files, memoriesDir, getRelativePath);
   const missingSummaries = findMissingSummaries(files, getRelativePath);
-  const gapTopics = await findGaps(store, memoriesDir);
+  const gapTopics = await findGaps(store, files, memoriesDir, getRelativePath);
   const indexDrift = findIndexDrift(files, memoriesDir, getRelativePath);
   const aliasCollisions = findAliasCollisions(files, getRelativePath);
   const lowConfidence = findLowConfidence(files, getRelativePath);
@@ -290,26 +322,8 @@ function findIndexDrift(
     return { missingFromIndex: ["(MEMORY_INDEX.md does not exist)"], staleInIndex: [] };
   }
 
-  // Markdown links in the index, decoded, and those pointing at files that
-  // no longer exist. A "%" not followed by hex used to throw from
-  // decodeURIComponent and fail the whole lint report.
-  const staleInIndex: string[] = [];
-  const linkRe = /\]\(([^)]+\.md)(?:#[^)]*)?\)/g;
-  const targets = new Set<string>();
-  let m: RegExpExecArray | null;
-  while ((m = linkRe.exec(indexText)) !== null) {
-    if (m[1].includes("://")) continue; // external link
-    let ref: string;
-    try {
-      ref = decodeURIComponent(m[1]).trim();
-    } catch {
-      ref = m[1].trim();
-    }
-    if (!ref.endsWith(".md") || targets.has(ref)) continue;
-    targets.add(ref);
-    const abs = path.resolve(memoriesDir, ref);
-    if (!fs.existsSync(abs)) staleInIndex.push(ref);
-  }
+  const targets = indexLinkTargets(indexText);
+  const staleInIndex = [...targets].filter((ref) => isMissing(path.resolve(memoriesDir, ref)));
 
   // Core (non-daily) files that should appear in the catalog: compared with
   // the decoded link targets, so names with spaces, parentheses or "%" (which
@@ -495,7 +509,7 @@ function findStaleCrossRefs(
     const relPath = getRelativePath(file);
     for (const ref of related) {
       const refPath = path.resolve(memoriesDir, String(ref));
-      if (!fs.existsSync(refPath)) {
+      if (isMissing(refPath)) {
         results.push({ file: relPath, brokenRef: String(ref) });
       }
     }
@@ -673,7 +687,12 @@ const STOP_WORDS = new Set([
   "null",
 ]);
 
-async function findGaps(store: MemoryStore, memoriesDir: string): Promise<string[]> {
+async function findGaps(
+  store: MemoryStore,
+  files: string[],
+  memoriesDir: string,
+  getRelativePath: (abs: string) => string,
+): Promise<string[]> {
   const dailyDir = path.join(memoriesDir, "daily");
   if (!fs.existsSync(dailyDir)) return [];
 
@@ -718,9 +737,9 @@ async function findGaps(store: MemoryStore, memoriesDir: string): Promise<string
   // keep this a filesystem-only pass; the search fallback below covers pages
   // whose filename and name diverge.)
   const coreBasenames: string[] = [];
-  for (const file of fs.readdirSync(memoriesDir, { recursive: true, encoding: "utf-8" })) {
-    const rel = String(file).split(path.sep).join("/");
-    if (!rel.endsWith(".md") || isDailyPath(rel) || rel === "MEMORY_INDEX.md") continue;
+  for (const file of files) {
+    const rel = getRelativePath(file);
+    if (isDailyPath(rel) || rel === "MEMORY_INDEX.md") continue;
     coreBasenames.push(path.basename(rel, ".md").toLowerCase());
   }
   const coveredByName = (term: string): boolean => coreBasenames.some((b) => b.includes(term));

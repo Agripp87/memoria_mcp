@@ -285,4 +285,22 @@ describe("a file without a content hash is not a rebuild by itself", () => {
     expect(unhashed(second)).toEqual(["project/b.md"]);
     expect(await search(second)).not.toContain("being rebuilt");
   });
+
+  it("a folder that cannot be read does not keep the note up for good", async () => {
+    const rebuilder = replacePrimary();
+    const list = fs.readdirSync;
+    (fs as any).readdirSync = (p: fs.PathLike, ...rest: any[]) => {
+      if (path.basename(String(p)) === "project") throw new Error("EACCES");
+      return (list as any)(p, ...rest);
+    };
+    try {
+      await tools.reindexAll(rebuilder);
+      expect(unhashed(second).sort()).toEqual(["project/a.md", "project/b.md"]);
+      expect(await search(second)).not.toContain("being rebuilt");
+    } finally {
+      (fs as any).readdirSync = list;
+    }
+    await tools.reindexAll(rebuilder); // readable again
+    expect(await search(second)).toContain("project/a.md");
+  });
 });
