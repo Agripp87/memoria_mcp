@@ -331,7 +331,7 @@ export function indexRebuildNote(store: MemoryStore): string | null {
  * Index every memory file (unchanged ones are skipped by hash) and drop the
  * index entries of deleted ones. One sweep runs at a time: a call while one
  * is running joins it, or with `fresh` (after a forced re-embed was asked
- * for) waits for it and then runs another.
+ * for, or the index was cleared) waits for it and then runs another.
  */
 export async function reindexAll(
   store: MemoryStore,
@@ -352,6 +352,11 @@ async function sweep(
   store: MemoryStore,
   shouldStop?: () => boolean,
 ): Promise<{ files: number; chunks: number; failed: string[] }> {
+  // Before the first file: a lock takeover can clear the index while this
+  // pass runs, the files it has already been through included. Getting to
+  // the end does not finish that rebuild, and search has to keep saying so
+  // until a pass that began after the clear does.
+  const rebuild = store.needsReindex;
   const files = getAllMemoryFiles();
   let chunks = 0;
   const failed: string[] = [];
@@ -388,7 +393,7 @@ async function sweep(
       files.map(getRelativePath),
       (rel) => fresh.has(rel) || isInside(now.unreadable, rel),
     );
-    if (failed.length === 0) store.needsReindex = false;
+    if (failed.length === 0 && rebuild) store.needsReindex = false;
   }
   return { files: files.length, chunks, failed };
 }
@@ -442,9 +447,13 @@ export function setupPrimaryTakeover(store: MemoryStore): NodeJS.Timeout | null 
         void resumeCollectorIfConfigured(store);
         for (const run of onPromotion) run();
         // Promotion found the index built by another provider and cleared
-        // it: rebuild now rather than at the next periodic sweep.
+        // it: rebuild now rather than at the next periodic sweep. `fresh`,
+        // because a sweep in flight has already skipped files as unchanged
+        // that were cleared after it; joining it left them unindexed until
+        // the next one. Not rare: the sweep timer starts together with this
+        // one, so by default every tenth check comes just after a sweep began.
         if (store.needsReindex) {
-          void reindexAll(store).catch((err) =>
+          void reindexAll(store, { fresh: true }).catch((err) =>
             process.stderr.write(
               `Memoria: rebuild after takeover failed: ${(err as Error).message}\n`,
             ),
