@@ -211,6 +211,21 @@ export function indexVersionOutdated(stored: string | undefined, provider: strin
  */
 const DAILY_CHUNKING = "entry";
 
+/**
+ * store_meta key that exists from the moment the index is cleared until every
+ * file has been indexed again; its value identifies that rebuild. It tells
+ * every server on the store, not only the one doing the rebuild, that search
+ * results are incomplete.
+ *
+ * Counting file_meta rows with no content hash would not do. Such a row also
+ * comes from forgetDailyLogHashes() and forgetContentHashes(), whose files'
+ * old chunks keep answering searches, and from trackAccess() on a file that is
+ * not indexed; a file that cannot be read keeps one after the rebuild has
+ * ended; and a first index starts with no rows at all. An older server
+ * ignores this key, as it does the daily_chunking one.
+ */
+const REBUILD_KEY = "index_rebuild";
+
 function contentHashOf(content: string): string {
   return crypto.createHash("sha256").update(content).digest("hex");
 }
@@ -546,18 +561,26 @@ export class MemoryStore {
           ? `Memoria: embedding provider changed (${stored.provider ?? "none"}→${currentProvider}, dim ${stored.dim ?? "?"}→${currentDim}). Will reindex.\n`
           : `Memoria: index format updated (v${stored.version ?? "1"}→v${INDEX_VERSION}). Will reindex.\n`,
       );
-      this.db.prepare("DELETE FROM chunks").run();
-      // Rebuild FTS after clearing chunks
-      try {
-        this.db.exec("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')");
-      } catch {
-        /* FTS5 not available */
-      }
-      // Forget the content hashes so every file is re-embedded, but keep the
-      // access history: file_meta is the only record of access_count and
-      // last_accessed, and wiping it made every memory look never-read
-      // (stale, decayed, recency 0) after an upgrade or provider switch.
-      this.db.prepare("UPDATE file_meta SET content_hash = NULL").run();
+      // One transaction: another server on the store sees the old index, or a
+      // cleared one that is marked as being rebuilt, and never an empty index
+      // that looks complete.
+      this.db
+        .transaction(() => {
+          this.db.prepare("DELETE FROM chunks").run();
+          // Rebuild FTS after clearing chunks
+          try {
+            this.db.exec("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')");
+          } catch {
+            /* FTS5 not available */
+          }
+          // Forget the content hashes so every file is re-embedded, but keep the
+          // access history: file_meta is the only record of access_count and
+          // last_accessed, and wiping it made every memory look never-read
+          // (stale, decayed, recency 0) after an upgrade or provider switch.
+          this.db.prepare("UPDATE file_meta SET content_hash = NULL").run();
+          this.setMeta(REBUILD_KEY, crypto.randomUUID());
+        })
+        .immediate();
       this.needsReindex = true;
     }
 
@@ -602,6 +625,39 @@ export class MemoryStore {
     const forget = this.db.prepare("UPDATE file_meta SET content_hash = NULL WHERE file = ?");
     for (const file of files) forget.run(file);
     return files.size;
+  }
+
+  /** The rebuild this index is waiting on, in whichever server; see REBUILD_KEY. */
+  pendingRebuild(): string | undefined {
+    return this.getMeta(REBUILD_KEY);
+  }
+
+  /** End that rebuild, unless the index has been cleared again since. */
+  finishRebuild(id: string): void {
+    this.assertWritable();
+    this.db.prepare("DELETE FROM store_meta WHERE key = ? AND value = ?").run(REBUILD_KEY, id);
+  }
+
+  /**
+   * How far the pending rebuild has got, or null when there is none or it has
+   * no file left to do. `listFiles` lists the files on disk: one that was
+   * never indexed (every file, in a first index) has no file_meta row.
+   */
+  rebuildProgress(listFiles: () => string[]): { done: number; total: number } | null {
+    if (this.pendingRebuild() === undefined) return null;
+    // Chunks count as done without a hash: a forced re-embed asked for during
+    // the rebuild forgets the hashes of files that are searchable again.
+    const rows = this.db
+      .prepare(
+        `SELECT file,
+                content_hash IS NOT NULL
+                  OR EXISTS (SELECT 1 FROM chunks WHERE chunks.file = file_meta.file) AS done
+         FROM file_meta`,
+      )
+      .all() as Array<{ file: string; done: 0 | 1 }>;
+    const done = rows.filter((r) => r.done === 1).length;
+    const total = new Set([...rows.map((r) => r.file), ...listFiles()]).size;
+    return done < total ? { done, total } : null;
   }
 
   /**
