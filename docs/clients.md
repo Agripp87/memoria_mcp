@@ -89,26 +89,40 @@ Open a PR that adds a section here (one client per PR is fine). Include the conf
 
 ## Codex CLI
 
-**Tested with:** Codex CLI 0.172.0 on Linux, Memoria 0.3.2 over stdio and over HTTP with a bearer key. Codex connected, offered all 17 tools to the model and completed a `memory_list` call. The test ran against a stand-in model endpoint, so OpenAI's API itself did not see the tool definitions.
+**Tested with:** Codex CLI 0.180.0 and Memoria 0.3.3 on Linux, on 31 December 2026, in `codex exec` and in the interactive screen, over stdio and over HTTP with a bearer key. Codex connected, listed all 17 tools and completed a `memory_list` call. It does not send the tools to the model up front: for each of the 12 models that `codex debug models` lists, the first request had one line about the server and none of the 17 tools, and the model has to look a tool up before it can call it. The test ran against a stand-in model endpoint, so OpenAI's API itself did not see the tool definitions.
+
+Run the server once in a terminal first. The first start downloads about 180 MB, on x64 Linux about 425 MB, and Codex stops a server that takes longer than 30 seconds. Press Ctrl+C when it says `Memoria: indexed N memory files.`:
+
+```bash
+npx -y @agrippa87/memoria-mcp
+```
+
+Then add it to Codex:
 
 ```bash
 codex mcp add memoria -- npx -y @agrippa87/memoria-mcp
 ```
 
-That writes this to `~/.codex/config.toml`, which you can also edit by hand:
+That writes the first three lines of this to `~/.codex/config.toml`. Add `required = true` by hand, directly under `args`: `codex mcp add` has no option for it, and removes it when you run it again.
 
 ```toml
 [mcp_servers.memoria]
 command = "npx"
 args = ["-y", "@agrippa87/memoria-mcp"]
+required = true
 
 # Optional: a store somewhere other than ~/.memoria
 [mcp_servers.memoria.env]
 MEMORIA_DIR = "/path/to/your/memory-store"
 ```
 
+`required = true` makes Codex wait for the server; without it, Codex waits about a second, then starts without the memory and does not say so.
+
+- **Is the memory there?** In the interactive screen, `/mcp` should say `memoria: connected (17 tools)`. If it says `failed`, that session stays without the memory: start a new one once the cause is fixed. `codex exec` prints nothing about a missing local server, so rely on `required = true` there.
+- **Slow starts.** `npx` took 0.8 to 0.9 seconds to start the server here, with everything already downloaded. Without `required = true`, the first request went out without the memory in 6 of 20 `codex exec` runs, and in 2 of 6 interactive ones with the question on the command line. From the second request on it was there. With `required = true`, all 18 runs had it from the start.
+- **Codex stops with an error that names `memoria`.** The server crashed, or did not answer in two tries of 30 seconds. Run the first command again to see why. `Could not locate the bindings file` comes from Memoria 0.3.4 and older. It means that a download was cut off, or that you have npm 12, which skips the step that installs the database module. Delete the `_npx` folder in npm's cache folder (`npm config get cache` prints the path; it only holds downloads) and run the command again. With npm 12, put `--allow-scripts=better-sqlite3` after `-y`, in both commands.
 - **Tool approval.** Codex asks before each MCP tool call, and in non-interactive runs (`codex exec`) it refuses them. To let Memoria's tools run without a prompt, add `default_tools_approval_mode = "approve"` under `[mcp_servers.memoria]`.
-- **Remote server.** `codex mcp add memoria --url https://<your-host>/mcp --bearer-token-env-var MEMORIA_API_KEY` uses the static API key from that environment variable.
+- **Remote server.** `codex mcp add memoria --url https://<your-host>/mcp --bearer-token-env-var MEMORIA_API_KEY` uses the static API key from that environment variable. `required = true` works there too.
 - **Standing instruction.** The server sends a short note on when to search and when to record. For anything stricter, put it in `AGENTS.md`, the way the README suggests for `CLAUDE.md`.
 
 ## Gemini CLI

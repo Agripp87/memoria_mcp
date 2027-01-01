@@ -97,7 +97,7 @@ Upgrading from an earlier version? See [Recent updates](#recent-updates) and the
 
 ### Prerequisites
 
-- Node.js 20+ (`better-sqlite3` requires it; CI tests on 22, the Docker image runs 26)
+- Node.js 22.14+ (`better-sqlite3` requires it; CI tests on 22, the Docker image runs 26). On Linux also glibc 2.34+, which Ubuntu 22.04, Debian 12 and RHEL 9 have.
 - npm
 - (Optional) an OpenAI API key for the highest-quality embeddings. Without one, a local `all-MiniLM-L6-v2` model provides semantic embeddings fully offline (one-time ~23 MB download).
 
@@ -129,7 +129,7 @@ npm install
 npm run build
 ```
 
-**From npm** (Node 20+):
+**From npm** (Node 22.14+):
 
 ```bash
 npm install -g @agrippa87/memoria-mcp
@@ -137,6 +137,8 @@ claude mcp add memoria -s user -- memoria-mcp
 # or, without a global install:
 claude mcp add memoria -s user -- npx -y @agrippa87/memoria-mcp
 ```
+
+With npm 12, Memoria 0.3.4 and older also need `--allow-scripts=better-sqlite3`, after `install -g` or after `npx -y`. Newer versions do not.
 
 ### Try it on fake data (30 seconds)
 
@@ -286,6 +288,10 @@ The collector is an autonomous sub-agent that gathers data from personal tools a
 | **Google Calendar** | `google-calendar` | All | Google Calendar via API. Multi-calendar, attendees, meeting links, syncToken incremental sync. |
 | **Google Drive** | `google-drive` | All | Monitors selected Drive folders. Extracts text from Docs, Sheets, plain text files. |
 
+A source's card in the dashboard shows its stored settings, for email the server, port, TLS, user and mailbox, but never a password or token.
+
+> **If you used the email source before 0.3.0,** change the mail password and check the server on that card before you enable the source again. Before 0.3.0 an assistant could change a source's settings and record consent for it, so after the update every built-in source stays off until you have agreed once more.
+
 ### Google Account Setup
 
 The three Google adapters share a single set of OAuth 2.0 credentials:
@@ -327,7 +333,7 @@ In the Memoria dashboard (Sources tab), click **Enable** on `google-gmail`, agre
 memory_sources action="configure" source="google-gmail" config={ "pollIntervalSec": 600 }
 ```
 
-The same credentials work for all three Google adapters. Credentials are stored encrypted (AES-256-GCM). Leaving a credential field blank when you configure a source later keeps the stored value. Gmail skips `SPAM`, `TRASH` and the Promotions tab (`CATEGORY_PROMOTIONS`; the tab names `PROMOTIONS`, `SOCIAL`, `UPDATES` and `FORUMS` are accepted too) unless you change the exclude list.
+The same credentials work for all three Google adapters. Credentials are stored encrypted (AES-256-GCM). When you configure a source later, the form starts with the stored settings; a password, client secret or token is not shown, and leaving its field empty keeps the stored one. Gmail skips `SPAM`, `TRASH` and the Promotions tab (`CATEGORY_PROMOTIONS`; the tab names `PROMOTIONS`, `SOCIAL`, `UPDATES` and `FORUMS` are accepted too) unless you change the exclude list.
 
 **4. Google Drive folder selection:**
 
@@ -614,6 +620,7 @@ memoria_mcp/
         ├── embeddings.ts      # OpenAI / local MiniLM / n-gram provider
         ├── chunker.ts         # Markdown -> chunks (by size; daily logs by entry)
         ├── atomic-fs.ts       # Atomic writes + exclusive create-or-append
+        ├── memory-tree.ts     # Lists and watches memories/, skipping unreadable folders
         ├── daily-format.ts    # Daily-log headers and UTC time labels
         ├── optimize.ts        # Decay, promotion, staleness, dedup
         ├── entities.ts        # Entity-page compilation (compile-don't-retrieve loop)
@@ -727,6 +734,8 @@ memories/daily/*.md merge=union
 ```
 
 With that in place, same-day entries from two devices merge silently and none are lost. Core memories (`user/`, `project/`, `decisions/`, …) deliberately keep the normal three-way merge: those files are edited rather than appended, so a both-sides change is a real disagreement that deserves a human. (Union merge keeps every entry but does not reorder them chronologically — see the [sync guide](scripts/sync/README.md#why-daily-logs-never-conflict).)
+
+**If a password ends up in a note, deleting the note is not enough.** Git keeps the old version on every machine and on the git server, and one machine with the old history can bring it back at its next sync. [If a secret was saved in a note](SECURITY.md#if-a-secret-was-saved-in-a-note) has the steps, in the order that works.
 
 **Object storage is optional.** If you also run a hosted instance backed by a bucket, drop an executable at `$MEMORIA_DIR/.memoria-mirror.sh` and set `MEMORIA_SYNC_ALLOW_STORE_MIRROR=true`; the pull then calls it before the git merge. (Without that opt-in it is never run: it lives inside the synced store, so anyone able to push to the store could otherwise run code on your machine.) A mirror copies files rather than merging them, so the pull only takes a bucket file that extends the local one, and the push to the bucket is off unless `MEMORIA_SYNC_MIRROR_PUSH=true` — see the [sync guide](scripts/sync/README.md#object-storage-optional).
 

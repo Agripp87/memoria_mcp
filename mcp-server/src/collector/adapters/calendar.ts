@@ -23,6 +23,7 @@ export class CalendarAdapter implements SourceAdapter {
     dependencies: [],
     requiredPermissions: ["Calendar access (granted on first run)"],
     builtIn: true,
+    shownSettings: ["lookAheadDays", "lookBehindDays", "includeAllDayEvents"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 300, // 5 minutes

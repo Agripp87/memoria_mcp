@@ -13,7 +13,7 @@ the repository: **<https://github.com/Agripp87/memoria_mcp>**
 
 ## Install
 
-Requires Node 20 or newer (`better-sqlite3` is a native module).
+Requires Node 22.14 or newer, and on Linux glibc 2.34 or newer (`better-sqlite3` is a native module).
 
 ```bash
 npm install -g @agrippa87/memoria-mcp

@@ -28,6 +28,7 @@ export class GoogleGmailAdapter implements SourceAdapter {
       "Gmail API enabled in Google Cloud Console",
     ],
     builtIn: true,
+    shownSettings: ["google_client_id", "labels", "excludeLabels"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 300, // 5 minutes

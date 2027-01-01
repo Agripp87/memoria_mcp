@@ -46,6 +46,7 @@ export class GoogleDriveAdapter implements SourceAdapter {
       "Google Drive API enabled in Google Cloud Console",
     ],
     builtIn: true,
+    shownSettings: ["google_client_id", "folderIds", "includeSharedDrives", "includeContent"],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 600, // 10 minutes

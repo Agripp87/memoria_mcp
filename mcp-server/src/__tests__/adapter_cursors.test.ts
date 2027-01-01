@@ -88,7 +88,9 @@ class FakeImapFlow {
   }
 }
 
-vi.mock("../collector/deps.js", () => ({
+vi.mock("../collector/deps.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../collector/deps.js")>()),
+  installDependencies: async () => ({ success: true, message: "" }),
   importDependency: async (name: string) => {
     if (name === "imapflow") return { ImapFlow: FakeImapFlow };
     throw new Error(`unexpected dependency ${name}`);
@@ -98,6 +100,8 @@ vi.mock("../collector/deps.js", () => ({
 const { EmailAdapter } = await import("../collector/adapters/email.js");
 const { GoogleGmailAdapter } = await import("../collector/adapters/google-gmail.js");
 const { CalendarAdapter } = await import("../collector/adapters/calendar.js");
+const { SourceRegistry } = await import("../collector/registry.js");
+const { encryptJSON } = await import("../collector/crypto.js");
 
 function emailConfig() {
   return {
@@ -214,6 +218,62 @@ describe("EmailAdapter", () => {
     await a.init(emailConfig());
     imap.failLock = true;
     await expect(a.poll()).rejects.toThrow(/email poll failed/);
+  });
+});
+
+describe("EmailAdapter after its mail server was changed (2026-12)", () => {
+  it("a cursor above every message does not hide new mail", async () => {
+    // Stored for everybody who corrected the server in an older version: the
+    // right server, and a cursor that was read on the wrong one.
+    const a = new EmailAdapter();
+    await a.init(emailConfig());
+    a.setCheckpoint("1:999999");
+    expect(await a.poll()).toEqual([]);
+    imap.messages.push({ uid: 120_005, seq: 5_001 }, { uid: 120_006, seq: 5_002 });
+    expect((await a.poll()).map((e) => e.id)).toEqual(["email-120005", "email-120006"]);
+  });
+
+  it("repeats nothing after the newest messages were deleted", async () => {
+    const a = new EmailAdapter();
+    await a.init(emailConfig());
+    a.setCheckpoint("1:120004");
+    imap.messages.splice(-2);
+    for (let i = 0; i < 3; i++) expect(await a.poll()).toEqual([]);
+    imap.messages.push({ uid: 120_005, seq: 4_999 });
+    expect((await a.poll()).map((e) => e.id)).toEqual(["email-120005"]);
+  });
+
+  // UIDs count within one mailbox. 0.2.x stored one without saying where it
+  // was read, and whoever changed the server chose it.
+  it.each([
+    ["999999", "skipped all new mail"],
+    ["120000", "read in old mail"],
+  ])("does not go on from %s, read on the old server: it %s", async (cursor) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "memoria-moved-"));
+    new SourceRegistry(dir); // creates the key
+    const old = { host: "imap.other.example", port: 1993, user: "u", password: "p" };
+    const config = { enabled: true, pollIntervalSec: 600, importanceThreshold: 1, settings: old };
+    fs.writeFileSync(
+      path.join(dir, "collector-config.enc"),
+      encryptJSON({
+        configs: { email: config },
+        checkpoints: { email: cursor },
+        customSources: [],
+        agreement: { agreedAt: "2026-09-25T08:27:23.509Z", sources: ["email"], version: 1 },
+        eventCounts: {},
+      }),
+    );
+    const registry = new SourceRegistry(dir);
+    const mine = { host: "imap.example.com", port: 993, password: "new" };
+    const saved = registry.updateSourceConfig("email", mine, "user");
+    registry.recordAgreement("email", saved.consentFingerprint!);
+    expect((await registry.enableSource("email", undefined, "user")).success).toBe(true);
+
+    const source = registry.getActiveAdapters().get("email")!;
+    expect((await source.poll()).map((e) => e.id)).toEqual(["email-120004"]);
+    imap.messages.push({ uid: 120_005, seq: 5_001 });
+    expect((await source.poll()).map((e) => e.id)).toEqual(["email-120005"]);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });
 

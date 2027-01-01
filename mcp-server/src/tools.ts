@@ -17,7 +17,7 @@ import {
 } from "./chunker.js";
 import { MemoryStore } from "./store.js";
 import { runOptimize } from "./optimize.js";
-import { runLint, formatLintReport } from "./lint.js";
+import { runLint, formatLintReport, indexLinkTargets } from "./lint.js";
 import { buildEntityPages } from "./entities.js";
 import {
   DAILY_ENTRY_BLOCK_SRC,
@@ -36,6 +36,7 @@ import { IngestionPipeline } from "./collector/ingestion.js";
 import { TemporalFusion, formatFusedActivity, type FusedActivity } from "./collector/fusion.js";
 import type { CustomSourceDefinition } from "./collector/adapters/custom.js";
 import { dailyLogPath, listDailyLogNames } from "./daily-paths.js";
+import { isNotFound, listTree, watchTree } from "./memory-tree.js";
 
 // ─── Path resolution ────────────────────────────────────────
 
@@ -201,20 +202,35 @@ export function readMemoryFile(filePath: string): { content: string; exists: boo
   }
 }
 
-export function getAllMemoryFiles(): string[] {
-  const files: string[] = [];
-  function walk(dir: string) {
-    if (!fs.existsSync(dir)) return;
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      // Dirents describe the entry itself: a symlink is neither a directory
-      // nor a file here, so linked folders and files are both skipped.
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && entry.name.endsWith(".md")) files.push(full);
-    }
+/** Folders already logged as unreadable; one that can be read again is forgotten. */
+let loggedUnreadable = new Set<string>();
+
+/**
+ * The memory files, and the folders that could not be read: relative, "" being
+ * memories/ itself. Each of those is logged once, not on every sweep.
+ */
+function listMemories(): { files: string[]; unreadable: string[] } {
+  const { files, unreadable } = listTree(MEMORIES_DIR);
+  for (const { dir, error } of unreadable) {
+    if (loggedUnreadable.has(dir)) continue;
+    process.stderr.write(
+      `Memoria: listing memories/${getRelativePath(dir)} failed (skipped until it can be read; ` +
+        `its index entries are kept, and MEMORY_INDEX.md is not rebuilt while it links there): ` +
+        `${error.message}\n`,
+    );
   }
-  walk(MEMORIES_DIR);
-  return files;
+  loggedUnreadable = new Set(unreadable.map(({ dir }) => dir));
+  return { files, unreadable: unreadable.map(({ dir }) => getRelativePath(dir)) };
+}
+
+/** Whether a memory (relative path) is in one of these folders, at any depth. */
+function isInside(folders: string[], relPath: string): boolean {
+  return folders.some((dir) => dir === "" || relPath.startsWith(`${dir}/`));
+}
+
+/** Every memory file, except those in a folder that cannot be read. */
+export function getAllMemoryFiles(): string[] {
+  return listMemories().files;
 }
 
 export async function reindexFile(store: MemoryStore, filePath: string): Promise<number> {
@@ -294,19 +310,25 @@ export async function indexAfterWrite(
   }
 }
 
-/** The sweep in progress, if any, and how far it has got. */
+/** The sweep in progress, if any. */
 let sweepInFlight: Promise<{ files: number; chunks: number; failed: string[] }> | null = null;
-const sweepProgress = { done: 0, total: 0 };
 
 /**
- * While a rebuild (provider or index format change) is still re-embedding
- * the store, a line saying search results may be incomplete; else null.
- * The server answers the client before that sweep finishes.
+ * While a rebuild (a first index, or a provider or index format change) is
+ * still re-embedding the store, a line saying search results may be
+ * incomplete; else null. The server answers the client before that sweep
+ * finishes.
+ *
+ * Read from the store, not from this process: the rebuild may be running in
+ * another server on the store. Until 2026-12 only the server doing it said
+ * so, and every other session went from results to "No matching memories
+ * found." without a reason.
  */
 export function indexRebuildNote(store: MemoryStore): string | null {
-  if (!store.needsReindex || !sweepInFlight) return null;
+  const progress = store.rebuildProgress(() => getAllMemoryFiles().map(getRelativePath));
+  if (!progress) return null;
   return (
-    `Note: the search index is being rebuilt (${sweepProgress.done} of ${sweepProgress.total} ` +
+    `Note: the search index is being rebuilt (${progress.done} of ${progress.total} ` +
     `files done); results may be incomplete until it finishes.`
   );
 }
@@ -315,7 +337,7 @@ export function indexRebuildNote(store: MemoryStore): string | null {
  * Index every memory file (unchanged ones are skipped by hash) and drop the
  * index entries of deleted ones. One sweep runs at a time: a call while one
  * is running joins it, or with `fresh` (after a forced re-embed was asked
- * for) waits for it and then runs another.
+ * for, or the index was cleared) waits for it and then runs another.
  */
 export async function reindexAll(
   store: MemoryStore,
@@ -336,11 +358,15 @@ async function sweep(
   store: MemoryStore,
   shouldStop?: () => boolean,
 ): Promise<{ files: number; chunks: number; failed: string[] }> {
+  // Before the first file: a lock takeover, or another server, can clear the
+  // index while this pass runs, the files it has already been through
+  // included. Getting to the end does not finish that rebuild, and search has
+  // to keep saying so until a pass that began after the clear does.
+  const mustReindex = store.needsReindex;
+  const rebuild = store.pendingRebuild();
   const files = getAllMemoryFiles();
   let chunks = 0;
   const failed: string[] = [];
-  sweepProgress.done = 0;
-  sweepProgress.total = files.length;
   for (const f of files) {
     if (shouldStop?.() || store.fenced) break;
     try {
@@ -351,7 +377,6 @@ async function sweep(
         `Memoria: indexing ${getRelativePath(f)} failed (skipped, retried on the next sweep): ${(err as Error).message}\n`,
       );
     }
-    sweepProgress.done++;
     // Let I/O in between files: with a synchronous provider (hash) the
     // awaits above never reach the event loop, and a whole-store sweep held
     // off the client's requests, the handshake included, until it finished.
@@ -363,9 +388,28 @@ async function sweep(
     // filesystem (macOS, Windows) also "found" a file under its old
     // spelling after a case-only rename, so the old key, with the text the
     // user had since removed, was never dropped.
-    const fresh = new Set(getAllMemoryFiles().map(getRelativePath));
-    store.retainFiles(files.map(getRelativePath), (rel) => fresh.has(rel));
-    if (failed.length === 0) store.needsReindex = false;
+    const now = listMemories();
+    const fresh = new Set(now.files.map(getRelativePath));
+    // What a folder that cannot be read holds is unknown, not deleted: its
+    // entries stay, and with them the access history, which is kept nowhere
+    // else.
+    store.retainFiles(
+      files.map(getRelativePath),
+      (rel) => fresh.has(rel) || isInside(now.unreadable, rel),
+    );
+    if (failed.length === 0) {
+      if (mustReindex) store.needsReindex = false;
+      try {
+        if (rebuild !== undefined) store.finishRebuild(rebuild);
+      } catch (err) {
+        // Another process held the write lock for longer than busy_timeout.
+        // The files are indexed all the same, and at startup an error here
+        // would exit the server.
+        process.stderr.write(
+          `Memoria: marking the index rebuild as finished failed (retried on the next sweep): ${(err as Error).message}\n`,
+        );
+      }
+    }
   }
   return { files: files.length, chunks, failed };
 }
@@ -419,9 +463,13 @@ export function setupPrimaryTakeover(store: MemoryStore): NodeJS.Timeout | null 
         void resumeCollectorIfConfigured(store);
         for (const run of onPromotion) run();
         // Promotion found the index built by another provider and cleared
-        // it: rebuild now rather than at the next periodic sweep.
+        // it: rebuild now rather than at the next periodic sweep. `fresh`,
+        // because a sweep in flight has already skipped files as unchanged
+        // that were cleared after it; joining it left them unindexed until
+        // the next one. Not rare: the sweep timer starts together with this
+        // one, so by default every tenth check comes just after a sweep began.
         if (store.needsReindex) {
-          void reindexAll(store).catch((err) =>
+          void reindexAll(store, { fresh: true }).catch((err) =>
             process.stderr.write(
               `Memoria: rebuild after takeover failed: ${(err as Error).message}\n`,
             ),
@@ -436,11 +484,15 @@ export function setupPrimaryTakeover(store: MemoryStore): NodeJS.Timeout | null 
   return timer;
 }
 
-function existsWithExactName(file: string): boolean {
+/**
+ * Whether the folder of `file` holds that exact name; undefined if the folder
+ * cannot be listed, which says nothing about the file.
+ */
+function existsWithExactName(file: string): boolean | undefined {
   try {
     return fs.readdirSync(path.dirname(file)).includes(path.basename(file));
-  } catch {
-    return false;
+  } catch (err) {
+    return isNotFound(err) ? false : undefined;
   }
 }
 
@@ -450,9 +502,8 @@ export function setupWatcher(store: MemoryStore): void {
   let watchDebounce: NodeJS.Timeout | null = null;
   const pendingChanges = new Set<string>();
 
-  fs.watch(MEMORIES_DIR, { recursive: true }, (_event, filename) => {
-    if (!filename || !filename.endsWith(".md")) return;
-    const fullPath = path.join(MEMORIES_DIR, filename);
+  const onChange = (fullPath: string) => {
+    if (!fullPath.endsWith(".md")) return;
     pendingChanges.add(fullPath);
 
     if (watchDebounce) clearTimeout(watchDebounce);
@@ -466,9 +517,10 @@ export function setupWatcher(store: MemoryStore): void {
           // By exact spelling: after a case-only rename, the old name still
           // "exists" on a case-insensitive filesystem; its key is dropped and
           // the new name, which has its own event, is indexed under its own.
-          if (existsWithExactName(file)) {
+          const exists = existsWithExactName(file);
+          if (exists) {
             await reindexFile(store, file);
-          } else {
+          } else if (exists === false) {
             store.removeFile(getRelativePath(file));
           }
         } catch (err) {
@@ -480,7 +532,19 @@ export function setupWatcher(store: MemoryStore): void {
         }
       }
     }, 1500);
-  });
+  };
+
+  // Not fatal: the periodic reindex finds what the watcher misses.
+  const logged = new Set<string>();
+  const onError = (err: Error) => {
+    if (logged.has(err.message)) return;
+    logged.add(err.message);
+    process.stderr.write(
+      `Memoria: file watcher error (the periodic reindex picks up what it misses): ${err.message}\n`,
+    );
+  };
+
+  watchTree(MEMORIES_DIR, onChange, onError);
 }
 
 // ─── Periodic reindex sweep ─────────────────────────────────
@@ -1308,6 +1372,7 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
         );
       }
 
+      const rebuilding = indexRebuildNote(store);
       const output = [
         `**Memory Store Health**`,
         ``,
@@ -1333,7 +1398,7 @@ export function registerTools(server: McpServer, store: MemoryStore): void {
         ...(warnings.length > 0
           ? [``, `**Health warnings:**`, ...warnings]
           : [``, `No health warnings.`]),
-        ...(indexRebuildNote(store) ? [``, indexRebuildNote(store)!] : []),
+        ...(rebuilding ? [``, rebuilding] : []),
       ].join("\n");
 
       return { content: [{ type: "text" as const, text: output }] };
@@ -1828,6 +1893,18 @@ function escapeTableCell(s: string): string {
 const INDEX_MANUAL_SENTINEL =
   "<!-- MEMORIA:MANUAL — content below is preserved across auto-rebuilds -->";
 
+/** Whether the generated part of MEMORY_INDEX.md links to memories in this folder. */
+function catalogLinksInto(dir: string): boolean {
+  if (dir === "") return true; // memories/ itself: every memory is in it
+  try {
+    const catalog = fs.readFileSync(path.join(MEMORIES_DIR, "MEMORY_INDEX.md"), "utf-8");
+    const links = indexLinkTargets(catalog.split(INDEX_MANUAL_SENTINEL)[0]);
+    return [...links].some((rel) => isInside([dir], rel));
+  } catch {
+    return false; // no catalog yet
+  }
+}
+
 /**
  * Rebuild MEMORY_INDEX.md as a navigable catalog grouped by type.
  * Inspired by Karpathy's index.md pattern for LLM wikis.
@@ -1835,9 +1912,17 @@ const INDEX_MANUAL_SENTINEL =
  * Idempotent: only writes when the generated content actually changes, so it is
  * safe to call on every reindex sweep without churning the file (or its git
  * history / the file watcher). Returns a summary string for tool output.
+ *
+ * Left alone while memories it lists are in a folder that cannot be read: a
+ * catalog without them would say they are gone, on every device it syncs to.
  */
 export function rebuildMarkdownIndex(): string {
-  const files = getAllMemoryFiles();
+  const { files, unreadable } = listMemories();
+  const hidden = unreadable.filter(catalogLinksInto);
+  if (hidden.length > 0) {
+    const folders = hidden.map((dir) => (dir === "" ? "memories/" : `${dir}/`)).join(", ");
+    return `Left MEMORY_INDEX.md as it is: it lists memories in ${folders}, which cannot be read now`;
+  }
   const today = new Date().toISOString().split("T")[0];
 
   interface IndexEntry {
@@ -2314,10 +2399,15 @@ export function registerCollectorTools(server: McpServer, store: MemoryStore): v
               const status = s.enabled ? "enabled" : "disabled";
               const installed = s.installed ? "installed" : "not installed";
               const error = s.error ? ` | ERROR: ${s.error}` : "";
+              // Over stdio nobody sees the dashboard, and the source just
+              // stops: say here too why, and where to switch it back on.
+              const lapsed = s.consentLapsed
+                ? `\n  Off until the user agrees again in the Memoria dashboard (Sources tab). ${s.consentLapsed}`
+                : "";
               return (
                 `- **${s.name}** (\`${s.id}\`) — ${status}, ${installed}\n` +
                 `  ${s.description}\n` +
-                `  Platforms: ${s.platforms.join(", ")} | Events: ${s.eventCount} | Last poll: ${s.lastPoll ?? "never"}${error}`
+                `  Platforms: ${s.platforms.join(", ")} | Events: ${s.eventCount} | Last poll: ${s.lastPoll ?? "never"}${error}${lapsed}`
               );
             })
             .join("\n\n");

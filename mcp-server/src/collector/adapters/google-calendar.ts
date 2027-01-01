@@ -32,6 +32,14 @@ export class GoogleCalendarAdapter implements SourceAdapter {
       "Google Calendar API enabled in Google Cloud Console",
     ],
     builtIn: true,
+    shownSettings: [
+      "google_client_id",
+      "calendarIds",
+      "lookAheadDays",
+      "lookBehindDays",
+      "includeAllDayEvents",
+      "includeDeclined",
+    ],
     defaultConfig: {
       enabled: false,
       pollIntervalSec: 300, // 5 minutes
