@@ -69,6 +69,13 @@ existing store gets a migration note here.
   the files that pass had already checked were not indexed again until the
   next one, 5 minutes later by default. The rebuild now covers every file,
   and `memory_search` says it is unfinished until the last one is back.
+- **Every server on a store says when the search index is being rebuilt.**
+  Only the server doing the rebuild did. A second session on the store went
+  from results to "No matching memories found." and then to partial results,
+  with no reason given, for as long as the rebuild took. `memory_search` and
+  `memory_stats` now read this from the store. The note also survives a
+  restart in the middle of a rebuild, and stays while a file that failed to
+  index waits for its retry.
 - **A folder under `memories/` that cannot be read no longer stops the
   servers.** The stdio server exited before it answered the client, and died
   when a folder lost its read permission while it ran; the HTTP server
