@@ -19,6 +19,12 @@ existing store gets a migration note here.
   number in digits is now ignored with a warning at startup, and the default
   of 5000 is used. `0` still turns the semantic scan off; the README now says
   so.
+- **Taking over a store no longer leaves files out of search.** When the
+  last server used another embedding provider, the session that takes over
+  rebuilds the index. If its periodic reindex was running at that moment,
+  the files that pass had already checked were not indexed again until the
+  next one, 5 minutes later by default. The rebuild now covers every file,
+  and `memory_search` says it is unfinished until the last one is back.
 - **Every server on a store says when the search index is being rebuilt.**
   Only the server doing the rebuild did. A second session on the store went
   from results to "No matching memories found." and then to partial results,
