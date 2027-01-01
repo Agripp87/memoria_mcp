@@ -533,6 +533,29 @@ describe("a source's stored settings in the dashboard (2026-12)", () => {
     page.dom.window.close();
   });
 
+  it("marks characters that make a server look like a known one", async () => {
+    // One Cyrillic letter: on screen it is the same name.
+    const page = await openSources(
+      registryWith("email", { ...redirected, host: "im\u0430p.example.com" }),
+    );
+    expect(page.card("email").textContent).toContain("Server: im[U+430]p.example.com");
+    expect(page.card("email").textContent).toMatch(/can look like an ordinary letter/);
+    await page.open("enable-source", "email");
+    const form = page.dom.window.document.getElementById("modal-content")!;
+    expect(form.textContent).toContain("Server: im[U+430]p.example.com");
+    // The field keeps the real name: saving must not store the marked one.
+    expect(page.field("cfg-host").value).toBe("im\u0430p.example.com");
+    page.dom.window.close();
+
+    const plain = await openSources(registryWith("email", redirected));
+    await plain.open("configure-source", "email");
+    const plainForm = plain.dom.window.document.getElementById("modal-content")!;
+    for (const shown of [plain.card("email"), plainForm]) {
+      expect(shown.textContent).not.toMatch(/look like an ordinary/);
+    }
+    plain.dom.window.close();
+  });
+
   it("does not open a form it cannot fill", async () => {
     const page = await openSources(registryWith("email", redirected));
     page.listing = () => ({ error: "held by pid 42" });

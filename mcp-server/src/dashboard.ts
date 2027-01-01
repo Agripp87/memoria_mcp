@@ -1286,6 +1286,21 @@ const SETTING_NAMES = {
 // To these an empty list means everything, not nothing.
 const EMPTY_LIST = { labels: 'all mail', folderIds: 'all', contactFilter: 'all' };
 
+// These say where a source logs in. A look-alike or invisible character must
+// not pass for a server or account the user knows.
+const IDENTITY_SETTINGS = ['host', 'user', 'google_client_id'];
+const spelledOut = (value) =>
+  String(value).replace(/[^ -~]/gu, c => '[U+' + c.codePointAt(0).toString(16).toUpperCase() + ']');
+
+function lookAlikeNote(source) {
+  const marked = IDENTITY_SETTINGS
+    .filter(key => /[^ -~]/.test((source.settings || {})[key] || ''))
+    .map(key => SETTING_NAMES[key] + ': ' + spelledOut(source.settings[key]));
+  return marked.length
+    ? marked.join(', ') + '. A character shown as [U+...] can look like an ordinary letter. Make sure this is really yours.'
+    : '';
+}
+
 function settingLines(source) {
   return Object.entries(source.settings || {}).map(([key, value]) => {
     let text = value;
@@ -1293,6 +1308,7 @@ function settingLines(source) {
     else if (value === false && key === 'secure') text = 'only if the server offers it';
     else if (typeof value === 'boolean') text = value ? 'yes' : 'no';
     else if (value === '' || value === null || value === undefined) text = 'not set';
+    else if (IDENTITY_SETTINGS.includes(key)) text = spelledOut(value);
     return (SETTING_NAMES[key] || key) + ': ' + text;
   });
 }
@@ -1325,6 +1341,9 @@ async function loadSources() {
           (s.configured && s.settings
             ? '<div class="source-meta source-settings">' +
               settingLines(s).map(line => '<span>' + escapeHtml(line) + '</span>').join('') + '</div>'
+            : '') +
+          (s.configured && lookAlikeNote(s)
+            ? '<div class="source-note">' + escapeHtml(lookAlikeNote(s)) + '</div>'
             : '') +
           (s.restartNeeded
             ? '<div class="source-note">New settings are stored but not in use yet: the source runs with the previous ones until you disable and enable it, or Memoria restarts.</div>'
@@ -1493,10 +1512,12 @@ async function configureSource(id, enableAfter = false) {
     ],
     'calendar': [...calendar, ...schedule],
   }[id] || schedule;
-  const note = !source.consentLapsed ? '' :
+  const lookAlike = lookAlikeNote(source);
+  const note = (lookAlike ? '<div class="source-note" style="margin:0 0 14px">' + escapeHtml(lookAlike) + '</div>' : '') +
+    (!source.consentLapsed ? '' :
     '<div class="source-note" style="margin:0 0 14px">Check every setting before you agree again.' +
     (id === 'email' ? ' If you used this source before 0.3.0, change the mail password at your provider and enter the new one here.' : '') +
-    (id.startsWith('google-') ? ' The client ID must be one you created yourself.' : '') + '</div>';
+    (id.startsWith('google-') ? ' The client ID must be one you created yourself.' : '') + '</div>');
 
   document.getElementById('modal-content').innerHTML = \`
     <h3>Configure: \${escapeHtml(id)}</h3>

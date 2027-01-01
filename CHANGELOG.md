@@ -30,7 +30,8 @@ existing store gets a migration note here.
 - **The dashboard shows each built-in source's stored settings**, except
   passwords and tokens, and says when a running source does not use them yet.
   "Configure" starts with them, and has fields for the ones that had none,
-  such as TLS and the mailbox.
+  such as TLS and the mailbox. Characters in a server or user name that can
+  look like ordinary letters are marked.
 - **The Codex CLI section of `docs/clients.md` was tested again, with 0.180.0.**
   It now sets `required = true`: without it, Codex waits about a second for
   the server and then starts without the memory, silently. With the
