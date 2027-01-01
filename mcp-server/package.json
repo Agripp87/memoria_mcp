@@ -98,6 +98,6 @@
   },
   "overrides": {
     "sharp": "^0.35.5",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.33"
   }
 }
