@@ -12,8 +12,8 @@
  *   1. stdout is the JSON-RPC transport. Every byte npm and tsc emit must be
  *      redirected to stderr or the stream is corrupted and the server looks
  *      broken to the client.
- *   2. Nothing here may hang forever. A first install compiling better-sqlite3
- *      from source can take a while; the client's startup timeout is the real
+ *   2. Nothing here may hang forever. A first install downloads about 180 MB
+ *      and can take a while; the client's startup timeout is the real
  *      limit, so we log progress to stderr and let the user see it.
  *
  * For an npm install, `npx -y @agrippa87/memoria-mcp` is the simpler
@@ -44,7 +44,7 @@ const lockfile = path.join(root, "package-lock.json");
 const hasLock = existsSync(lockfile);
 const marker = path.join(nodeModules, ".memoria-install-ok");
 const installLock = path.join(root, ".install.lock");
-// A first install compiles better-sqlite3 and can take minutes; a lock older
+// A first install can take minutes on a slow connection; a lock older
 // than this is from a launcher that died without releasing it.
 const INSTALL_LOCK_MAX_MS = 10 * 60_000;
 
@@ -53,7 +53,7 @@ function note(msg) {
 }
 
 // What a finished install records in its marker: the lockfile it installed
-// and the Node ABI the native module (better-sqlite3) was built for.
+// and the Node ABI it was installed with, for native modules.
 function expectedMarker() {
   const deps = readFileSync(hasLock ? lockfile : path.join(root, "package.json"));
   const hash = createHash("sha256").update(deps).digest("hex");
@@ -153,8 +153,7 @@ function runInstall() {
       `dependency install FAILED (${install.error ? install.error.message : `exit ${install.status}`}). ` +
         "Install by hand:\n" +
         `  cd ${root}\n` +
-        "  npm install\n" +
-        "better-sqlite3 is a native module — a compiler toolchain may be required.",
+        "  npm install",
     );
     return false;
   }

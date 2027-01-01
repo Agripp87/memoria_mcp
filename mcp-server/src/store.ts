@@ -12,6 +12,7 @@
  */
 
 import Database from "better-sqlite3";
+import { assertNodeSupported, nativeModuleError } from "./native-module.js";
 import { acquireStoreLock, StoreInUseError } from "./store-lock.js";
 import { Chunk, hasDailyEntryHeading } from "./chunker.js";
 import { embed, embedBatch, cosineSimilarity, getDimension, getProvider } from "./embeddings.js";
@@ -306,18 +307,11 @@ export class MemoryStore {
       );
     }
     try {
+      assertNodeSupported();
       this.db = new Database(dbPath);
-    } catch (err: any) {
+    } catch (err) {
       this.releaseLock();
-      if (err.message?.includes("Could not locate") || err.code === "MODULE_NOT_FOUND") {
-        throw new Error(
-          `Failed to load better-sqlite3 native module. ` +
-            `Try running: npm rebuild better-sqlite3\n` +
-            `Original error: ${err.message}`,
-          { cause: err },
-        );
-      }
-      throw err;
+      throw nativeModuleError(err) ?? err;
     }
     try {
       this.dimension = getDimension();

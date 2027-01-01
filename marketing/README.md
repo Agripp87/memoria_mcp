@@ -228,6 +228,6 @@ publishing the plugin from a subdirectory, would fix it.
 ## Keeping this current
 
 The copy quotes facts from the README and the eval write-up: 17 tools, 83.7
-nDCG@10, Node 20, the install commands, the demo URL. When one changes, search
+nDCG@10, Node 22.14, the install commands, the demo URL. When one changes, search
 this directory for the old value. [messaging.md](messaging.md) lists each
 quoted fact with its source.
